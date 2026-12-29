@@ -21,7 +21,19 @@ The gold strip tracks level XP and weapon mastery. Hunt Briar Wolves to the west
 
 Every 12 mastery marks add 3 attack power. At rank 1 every third basic attack becomes a circular cleave or a fan of shards. Rank 3 expands the special attack. Bosses grant four marks. Stand on the central sun to recover life and flasks. Leaving your hero there when you log out earns up to six rested kills, each worth 50% extra base XP.
 
-Choose **Hero → Travel to wilderness** to visit the original procedural map. Travel resets the current position and active enemies. Older characters start at the sanctuary with their earned stats and equipment. Recent ordinary kill locations are tracked only in the wilderness.
+Choose **Hero → Travel to wilderness** to visit the original procedural map. Travel resets the current position and active enemies. Pre-Vale characters keep their original wilderness position. Recent ordinary kill locations are tracked only in the wilderness.
+
+## Veyra and the four relics
+
+Select Veyra during play. Each contract counts kills automatically. Forge a completed relic to earn 40 gold and equip it. Only one relic is active at a time. Wolfstep improves movement and evasion, Ironheart reduces incoming damage, Starwell restores mana on kills and Hollow Sun increases damage. The Crownless becomes enraged below half health. Watch for the wider red warning circle.
+
+## Save compatibility
+
+The Save vault appears on the title screen and under Hero. It offers downloads and restores for past imports, the last autosave, legacy slots and snapshots taken before switching saves. Each import is stored before activation. Existing v1 slots remain untouched. Unsupported or invalid data cannot silently become a new character. If storage is unavailable, export your current hero immediately. Avoid playing the same character in multiple tabs.
+
+Saves are local to the browser profile and site. Keep downloaded JSON copies outside the browser. Clearing site data, private browsing and device loss can remove the vault. Older game builds cannot read v2 exports.
+
+For future releases, keep existing storage keys and old decoders readable, archive originals before changes and test with earlier saves. Run `python save_test.py` from the repository root with Playwright and Chromium installed. The suite uses an isolated local browser profile and synthetic saves.
 
 ## Development
 
