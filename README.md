@@ -27,6 +27,14 @@ Choose **Hero → Travel to wilderness** to visit the original procedural map. T
 
 Select Veyra during play. Each contract counts kills automatically. Forge a completed relic to earn 40 gold and equip it. Only one relic is active at a time. Wolfstep improves movement and evasion, Ironheart reduces incoming damage, Starwell restores mana on kills and Hollow Sun increases damage. The Crownless becomes enraged below half health. Watch for the wider red warning circle.
 
+## Guardian trials
+
+At level 5, select Trial or open Hero. Beat the Rimewarden, Veil Mother and Sun Tyrant at levels 5, 10 and 15. They rotate every five levels after that. Clear earlier encounters first. Each win gives gold, XP and a permanent +2 damage.
+
+The guardian samples recent velocity, attack frequency, distance and roll direction. It can lead your path, guard, punish a repeated roll, close a gap or besiege a stationary hero. A per-fight score tracks whether each tactic lands. Repeated misses encourage a feint or a forked strike. The marked region locks when the wind-up begins. Stay out of red, use the center of a ring, and wait for blue guards to expire.
+
+Retreat through Hero. Reloading ends the trial and clears tactical memory. Character saves preserve cleared trials, the ordinary hunt and the pre-trial location. You keep your loot on defeat.
+
 ## Save compatibility
 
 The Save vault appears on the title screen and under Hero. It offers downloads and restores for past imports, the last autosave, legacy slots and snapshots taken before switching saves. Each import is stored before activation. Existing v1 slots remain untouched. Unsupported or invalid data cannot silently become a new character. If storage is unavailable, export your current hero immediately. Avoid playing the same character in multiple tabs.
