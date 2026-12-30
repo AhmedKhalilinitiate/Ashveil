@@ -23,7 +23,9 @@ Kills persist inside each chamber. Reloading restores surviving enemies at full 
 
 ### Equipment and skills
 
-Hero → Pack holds 24 items plus three equipped pieces. Compare and equip a weapon, plate and focus. Sell spare items or pay gold to temper equipped gear up to legendary rarity. Excess ordinary drops sell automatically. Forge upgrades remain tied to the slot when swapping equipment.
+Hero → Pack holds 24 items plus three equipped pieces. Compare and equip a weapon, plate and focus. Sell spare items or pay gold to temper equipped gear up to legendary rarity. Tap a loot label or press E near a drop. Hero → Pack → Lost loot collects items left in any region, even after a reload. The 150-drop reserve converts the oldest non-Unique to gold at capacity. If all 150 are Unique, new drops convert to gold.
+
+Normal gear drops have a 1% Unique chance. Boss and trial victories have a 12% chance. Emberwake grants circular cleaves, Winterglass splits every shard, Gravekeeper’s Mail heals on kills and Hourglass of Ash halves evade cooldown. Chamber caches remain separate. Run `python floor_test.py` with Playwright Chromium to verify pickup and persistence. Forge upgrades remain tied to the slot when swapping equipment.
 
 Hero → Skills grants one point every two levels through level 12. Each class has three two-step paths. Unlock the first node to reach the second, and reset for free. The existing talents use separate points.
 
