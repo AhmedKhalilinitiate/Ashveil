@@ -51,7 +51,26 @@ floorMesh.material.onBeforeCompile=shader=>{
  diffuseColor.rgb=mix(mix(ice,stone*vec3(1.19,.87,.67),heat*.43),forest*1.45,vegetation*.84);
  `)
 }
-floorMesh.receiveShadow=true;scene.add(floorMesh)
+// Keep the identical full-resolution plane for picking, but draw bounded tiles so
+// the renderer can discard distant triangles at the same render resolution.
+const terrainTiles=new T.Group;scene.add(terrainTiles)
+const cols=148,rows=122,chunk=16;
+for(let y0=0;y0<rows;y0+=chunk)for(let x0=0;x0<cols;x0+=chunk){
+ const w=min(chunk,cols-x0),h=min(chunk,rows-y0),geo=new T.BufferGeometry
+ for(let [name,attr] of Object.entries(plane.attributes)){
+  const n=attr.itemSize,a=new Float32Array((w+1)*(h+1)*n)
+  for(let j=0;j<=h;j++){
+   const from=((y0+j)*(cols+1)+x0)*n
+   a.set(attr.array.subarray(from,from+(w+1)*n),j*(w+1)*n)
+  }
+  geo.setAttribute(name,new T.BufferAttribute(a,n))
+ }
+ const idx=[]
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){let a=j*(w+1)+i,b=a+w+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ geo.setIndex(idx);geo.computeBoundingSphere()
+ const tile=new T.Mesh(geo,floorMesh.material);tile.receiveShadow=true;terrainTiles.add(tile)
+}
+floorMesh.receiveShadow=true
 let batches={},dummy=new T.Object3D,lambert=new T.MeshLambertMaterial({flatShading:true}),fire=new T.MeshBasicMaterial()
 const shapes={stone:new T.DodecahedronGeometry(1),block:new T.BoxGeometry(1,1,1),cone:new T.ConeGeometry(1,1,5),pillar:new T.CylinderGeometry(1,1,1,8),gem:new T.OctahedronGeometry(1),tile:new T.CylinderGeometry(1,1,1,36)}
 function part(shape,x,y,z,w,h,d,col,rot=0,tilt=0,hot=false){
@@ -477,7 +496,7 @@ function begin(){
 
  outer.visible=onTrail()||archiveRoom()
  if(outer.visible)landscape(archiveRoom()?3:trailPlan().region)
- skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible;scenery.visible=floorMesh.visible=!crypt();for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
+ skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible;scenery.visible=terrainTiles.visible=!crypt();for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
  if(atAsh()){
  const tint=p.ash.won?(p.ash.oath===1?0xffb15e:0x55e6ed):0xe8ddff
  starCore.material.color.setHex(tint);sun.color.setHex(tint)
@@ -519,5 +538,5 @@ function render(){
  trail=trail.filter(t=>time-t.time<.115).slice(-10)
 
 }
-return {trail:()=>trail,rig:()=>model.body,point,pick,begin,render,faces,lightSpots,economy,quality:()=>cheap?(budgetRatio<.86?"Performance":"Balanced"):"High",metrics:()=>({calls:r.info.render.calls,triangles:r.info.render.triangles,pixelRatio:r.getPixelRatio()})}
+return {trail:()=>trail,rig:()=>model.body,point,pick,begin,render,faces,lightSpots,economy,quality:()=>cheap?(budgetRatio<.86?"Performance":"Balanced"):"High",metrics:()=>({calls:r.info.render.calls,triangles:r.info.render.triangles,pixelRatio:r.getPixelRatio(),terrainTiles:terrainTiles.children.length})}
 }

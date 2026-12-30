@@ -178,10 +178,12 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  const talisman=new T.Mesh(new T.OctahedronGeometry(4),new T.MeshBasicMaterial({color:gem}))
  talisman.visible=!!focusTier;body.add(talisman)
  const ease=x=>(x=min(1,max(0,x)),x*x*(3-2*x))
+ let poseClock=0,poseStride=stride,blendRun=0
  function pose(){
+  const delta=max(0,min(.12,max(time-poseClock,Math.abs(stride-poseStride)/12.88)));poseClock=time;poseStride=stride;blendRun+=(speed-blendRun)*(1-Math.exp(-delta*18))
   const a=1-swing/.36,load=ease(a/.21),cut=ease((a-.2)/.34),rest=ease((a-.53)/.47),
     slash=load-2*cut+rest,force=sin(a*PI)**2,sign=combo%2?1:-1,
-    run=speed,t=stride,step=cos(t)*run,roll=dash>0&&!mage?1-dash/.235:0,tuck=sin(PI*roll),
+    run=blendRun,t=stride,step=cos(t)*run,roll=dash>0&&!mage?1-dash/.235:0,tuck=sin(PI*roll),
     pitch=.055+.24*run+.25*force+.46*tuck,twist=-step*.22+sign*slash*(mage?.24:.56),
     h=48-run*(2+1.65*cos(2*t))-force*4-10*tuck
   pelvis.position.set(1.25*step,h,2*force);pelvis.rotation.y=-step*.11
@@ -190,17 +192,18 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
   cape.rotation.set(.12+.08*sin(time*4)+run*.24,-twist*.45,-.1*step)
   tail.rotation.set(.18+.19*sin(6*time)+.14*run,.14*cos(4*time),.09*sin(5*time))
   for(let {s,thigh,shin,foot,upper,arm,hand} of limbs){
-   let u=(t/(2*PI)+(s<0?.5:0))%1,k=max(0,(u-.42)/.58),lift=sin(k*PI)*run,
-    travel=(u<.42?21-100*u:-21+42*ease(k))*run,
+   let u=(t/(2*PI)+(s<0?.5:0))%1,k=max(0,(u-.52)/.48),lift=sin(k*PI)*run,
+    travel=(u<.52?22-44*u/.52:-22+44*ease(k))*run,
     forward=run>.03?(cos(heading)*vx+sin(heading)*vy)/(hypot(vx,vy)||1):1,
     across=run>.03?(sin(heading)*vx-cos(heading)*vy)/(hypot(vx,vy)||1):0,
     z=travel*forward+5*s*(1-run)-10*tuck,
     len=h-4.8-14*lift-7*tuck,bend=acos(min(.998,hypot(z,len)/46)),angle=atan2(-z,len)
-   thigh.rotation.set(angle-bend,0,s*.05+across*travel*.013);shin.rotation.x=2*bend;foot.rotation.set(-angle-bend+.62*lift,s*.09,-across*travel*.013)
+   thigh.rotation.set(angle-bend,0,s*.05+across*travel*.013);shin.rotation.x=2*bend;foot.rotation.set(-angle-bend+.62*lift+.17*sin(PI*min(1,u/.52))*run,s*.09,-across*travel*.013)
    let reach=dual?(s===sign?force:.1*force):s>0?force:guard?.53:mage?force*.87:0
    upper.rotation.set(.19+s*.58*step-.94*reach-.55*tuck,0,s*(.19+.23*force))
    arm.rotation.x=-.76-.21*run-.36*reach-.65*tuck
-   if(pistol&&s===1){upper.rotation.x=-.3-1.06*force;arm.rotation.x=-.95+.72*force}
+   if(pistol&&s===1){upper.rotation.x=-.3-1.06*force;arm.rotation.x=-.95+.72*force+.18*sin(PI*ease((a-.37)/.21))}
+   if(lance&&s===1){upper.rotation.x-=.24*force;arm.rotation.x+=.28*force}
    hand.rotation.x=.1
   }
   // Keep the blade axis independent of forearm flexion.
