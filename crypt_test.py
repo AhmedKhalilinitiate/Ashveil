@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     page.get_by_text('Enter crypt',exact=True).click()
     page.wait_for_function('mobs.length===4')
     if os.getenv('SCREENSHOTS'):page.screenshot(path='crypt.jpg')
-    js('hit(mobs[0],10000);menu()')
+    js('mobs[0].arrival=0;hit(mobs[0],10000);take(p.floorLoot[0]);menu()')
     page.reload()
     page.locator('#classes button').first.tap()
     page.wait_for_function('mobs.length>0')
