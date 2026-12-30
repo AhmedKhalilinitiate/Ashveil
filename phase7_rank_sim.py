@@ -4,11 +4,13 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
- a=b.new_page()
- a.add_init_script("""let seedSim=1;Math.random=()=>((seedSim=Math.imul(seedSim,1664525)+1013904223>>>0)/4294967296);window.requestAnimationFrame=()=>{}""")
- a.on("dialog",lambda d:d.accept())
- a.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').resolve().as_uri())
- print(a.evaluate("""()=>{
+ results=[]
+ for rank in [1,4,5,8]:
+  a=b.new_page()
+  a.add_init_script("""let seedSim=1;Math.random=()=>((seedSim=Math.imul(seedSim,1664525)+1013904223>>>0)/4294967296);window.requestAnimationFrame=()=>{}""")
+  a.on("dialog",lambda d:d.accept())
+  a.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').resolve().as_uri())
+  results.extend(a.evaluate("""rank=>{
  let out=[];save=()=>true;sound=false
  function clearCamp(aware){
   let complete=p.trail.second?63:7
@@ -30,7 +32,7 @@ with sync_playwright() as pw:
   }
   return p.fallen===complete&&live
  }
- for(let rank of [1,4,5,8])for(let k of [0,1])for(let style of (k?[0,1,2]:[0,1,2,3]))for(let night of [false,true])for(let aware of [true,false]){
+ for(let k of [0,1])for(let style of (k?[0,1,2]:[0,1,2,3]))for(let night of [false,true])for(let aware of [true,false]){
   let wins=0,clean=0,gold=0,xp=0,seconds=0
   for(let i=0;i<5;i++){
    time=0;lastImpact=-1;seedSim=i+1;start(k);p.style=style;p.seed=700+i;p.l=[0,8,0,0,14,16,0,0,20][rank];p.skill=rank===8?120:rank*12;p.gear=rank===8?[8,7,6]:rank===1?[3,2,1]:rank===4?[5,4,3]:[6,5,4];p.hp=life();p.night=night
@@ -46,4 +48,6 @@ with sync_playwright() as pw:
   out.push(['rank'+rank,stance()[0],night?'Nightfall':'Hunt',aware?'react':'attack',wins,clean,gold/5,xp/5,Math.round(seconds/5)])
  }
  return out
- }"""))
+ }""",rank))
+  a.close()
+ print(results)
