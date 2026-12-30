@@ -1,4 +1,4 @@
-# Ashveil · The Hollow Crypt
+# Ashveil · Counterstrike
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
@@ -6,6 +6,7 @@ A single-player browser action RPG. Choose the Cinder Knight for sweeping fire a
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
+| Camera | Mouse wheel or Z | Hero → Camera |
 | Move | WASD or click | Left stick or tap |
 | Attack | Hold J or click a foe | Hold attack or tap a foe |
 | Special | K | Inferno or Nova |
@@ -75,3 +76,11 @@ For future releases, keep existing storage keys and old decoders readable, archi
 ## Development
 
 Open index.html directly or serve it with a static HTTP server. No external assets, dependencies or build step. GitHub Pages serves the repository root. Run `python terrain_test.py` with Playwright Chromium to check WebGL terrain, enemy mechanics and a save outside the original map.
+
+## Counterstrike
+
+Hold attack while stationary to pursue a nearby visible enemy. Release to stop assisted pursuit. Tapping an enemy locks pursuit until you move, evade or defeat it.
+
+The Crownless rotates between a crushing blow, a hollow ring with a safe center and a line of fire. Dodge from a marked impact zone within the final 210 ms of a strike to gain 15 mana and charge a double-damage basic attack for 2.5 seconds. The attack button glows green when charged. Pool damage and charging animals do not trigger counters.
+
+WebGL heroes use 18 bones each. Classic mode keeps the earlier renderer. Change view distance independently of character saves. Run `python counter_test.py` with Playwright and Chromium to test both rigs, timing, hazard geometry, touch controls and all three zoom settings.
