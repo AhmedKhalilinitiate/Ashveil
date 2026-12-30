@@ -424,6 +424,60 @@ const ArchiveRules = /* @__PURE__ */ (() => {
   }
   return { ARCHIVE, freshArchive, readArchive, advanceArchive, serpentRipples, keeperCast, dangerAt, nearestShelf, resolveArchiveCast };
 })();
+const BriarArt = /* @__PURE__ */ (() => {
+  function drawBriarWolf({ limb, poly, pose, run, stride: stride2, rise, time: time2, elite, reduced: reduced2 }) {
+    const { arc, coil, rest, hit: hit2, fall, swing: swing2 } = pose, { sin: sin2, cos: cos2, PI, max: max2, min: min2 } = Math;
+    const grey = elite ? [139, 102, 71] : [103, 112, 122], saddle = elite ? [83, 49, 37] : [49, 54, 64], belly = [177, 157, 131], dark = [39, 35, 38], rust = elite ? [218, 151, 67] : [148, 75, 57], fang = [236, 217, 179], eye = [255, 132, 63];
+    const hip = 32 + rise - 8 * coil - 7 * rest - 22 * fall, shoulder = 36 + rise - 16 * coil - 10 * rest + 5 * hit2 - 27 * fall;
+    const reach = 30 + 10 * swing2 + 8 * arc - 7 * hit2 - 5 * coil, headZ = shoulder + 4 + 4 * arc - 4 * fall;
+    const ring = ([y, z, w, h]) => [[0, y, z + h], [w * 0.72, y, z + h * 0.62], [w, y, z], [w * 0.67, y, z - h * 0.72], [0, y, z - h], [-w * 0.67, y, z - h * 0.72], [-w, y, z], [-w * 0.72, y, z + h * 0.62]];
+    function loft(sections, upper, side, lower) {
+      const rr = sections.map(ring);
+      for (let j = 0; j < rr.length - 1; j++) for (let i = 0; i < 8; i++) {
+        const k = (i + 1) % 8, col = i === 0 || i === 7 ? upper : i === 3 || i === 4 ? lower : side;
+        poly([rr[j][i], rr[j][k], rr[j + 1][k], rr[j + 1][i]], col, [1.13, 1.05, 0.86, 0.81, 0.74, 0.85, 0.97, 1.08][i]);
+      }
+      poly(rr[0], side, 0.83);
+      poly(rr[rr.length - 1], side, 0.94);
+    }
+    for (const s of [-1, 1]) for (const front of [-1, 1]) {
+      let gait = stride2 + (s * front < 0 ? PI : 0), swingLeg = max2(0, sin2(gait)) * run, step2 = cos2(gait) * run;
+      let root = [s * (front > 0 ? 10 : 9), front * 17, front > 0 ? shoulder : hip];
+      let pawY = front * 21 - 13 * step2 + front * (18 * arc + 7 * coil + 11 * fall);
+      let pawZ = 3 + 14 * swingLeg + 8 * arc, wide = s * (10 + 7 * fall);
+      let knee = [wide, front > 0 ? root[1] - 7 : root[1] + 11, max2(pawZ + 10, root[2] * 0.55 + 3 * swingLeg)];
+      let hock = [wide, pawY + (front > 0 ? -3 : -10), max2(pawZ + 3, knee[2] * 0.48)];
+      limb(root, knee, front > 0 ? 6.7 : 8.5, 4.5, grey, 0.86);
+      limb(knee, hock, 4.5, 2.7, saddle, 0.78);
+      limb(hock, [wide, pawY, pawZ + 2], 2.7, 3.2, grey, 0.77);
+      limb([wide, pawY - 4, pawZ + 2], [wide, pawY + 5, pawZ], 4.8, 3.6, dark, 0.68);
+      if (!reduced2) for (const toe of [-1, 1]) poly([[wide + toe * 2, pawY + 3, pawZ + 1], [wide + toe * 2.7, pawY + 7, pawZ], [wide + toe * 0.7, pawY + 6, pawZ]], fang, 0.68);
+    }
+    loft([[-27, hip - 1, 7, 9], [-12, hip, 11, 11], [3, (hip + shoulder) / 2 - 1, 10, 10], [16, shoulder, 15, 15], [24, shoulder - 1, 12, 12], [reach - 1, headZ, 8.5, 8]], saddle, grey, belly);
+    loft([[reach - 7, headZ + 2, 8, 8], [reach + 1, headZ + 3, 10.5, 9], [reach + 8, headZ, 7.1, 5.7], [reach + 18, headZ - 3, 4.9, 3.3]], saddle, grey, belly);
+    let jawOpen = 3 + coil * 5 + arc * 9 + swing2 * 3;
+    loft([[reach + 2, headZ - 5, 5.8, 3.5], [reach + 12, headZ - 7 - jawOpen, 4.6, 2.4], [reach + 17, headZ - 6 - jawOpen, 3.5, 1.9]], dark, belly, dark);
+    limb([0, reach + 17, headZ - 2.5], [0, reach + 21, headZ - 3], 4.6, 3.3, dark, 0.67);
+    for (let s of [-1, 1]) {
+      const earA = [s * 6, reach - 3, headZ + 7], earB = [s * 11, reach - 6, headZ + 8], tip = [s * 11, reach - 9 - 10 * coil, headZ + 22 - 10 * coil];
+      poly([earA, earB, tip], saddle, 1.13);
+      poly([earA, tip, [s * 8, reach - 6, headZ + 8]], rust, 0.94);
+      poly([[s * 9.7, reach + 1, headZ + 4], [s * 9.2, reach + 6, headZ + 3], [s * 8.7, reach + 3, headZ + 1]], dark);
+      poly([[s * 9.8, reach + 2, headZ + 3.3], [s * 9.4, reach + 5, headZ + 3], [s * 9.2, reach + 3, headZ + 2.1]], eye, 1.12);
+      poly([[s * 4.9, reach + 13, headZ - 5], [s * 5.3, reach + 15, headZ - 6], [s * 4.8, reach + 14, headZ - 8 - jawOpen * 0.55]], fang, 1.08);
+      for (let j = 0; j < (reduced2 ? 2 : 4); j++) {
+        let y = 21 - j * 8, z = shoulder + 9 + 2 * coil, x = s * (7 + j * 0.7);
+        poly([[x, y, z], [x + s * 6, y - 7, z - 1], [x + s * 3, y - 10, z + 9 - j * 1.6]], j % 2 ? rust : saddle, 1.04);
+        poly([[x, y, z], [x + s * 3, y - 10, z + 9 - j * 1.6], [x - s * 4, y - 7, z - 2]], grey, 0.9);
+      }
+    }
+    const wave = 7 * sin2(time2 * 3.4 + stride2 * 0.35) * (1 - fall);
+    limb([0, -24, hip], [wave * 0.45, -39, hip - 1 - 8 * coil], 4.7, 6.6, saddle, 0.82);
+    limb([wave * 0.45, -39, hip - 1 - 8 * coil], [wave, -55, hip - 9 + 8 * arc], 6.6, 5.2, grey, 0.88);
+    limb([wave, -55, hip - 9 + 8 * arc], [wave * 1.4, -68, hip - 16 + 11 * arc], 5.2, 0.5, saddle, 0.82);
+  }
+  return { drawBriarWolf };
+})();
 const atAsh = () => (p == null ? void 0 : p.room) === 7;
 const testimony = [
   { x: -207, y: -42, title: "Oruun", color: "#ffcb79", text: "I stole the dawn because the stars were falling. The Keeper drowned the valley to hide what she had done." },
@@ -2882,40 +2936,7 @@ function hero(m = null) {
       limb([0, lean, 85 + z], [0, lean - 9, 102 + z], 4, 0, edge);
     }
   } else if (huntFoe(m) && m.type === 5) {
-    const { arc, coil, rest, hit: hit2, fall, swing: swing2 } = pose;
-    const fur = m.elite ? [170, 115, 66] : [99, 113, 132], mane = [42, 46, 61], ash = [167, 172, 177], ivory = [249, 213, 158], eye = [255, 63, 13];
-    const hip = 31 + rise - 5 * coil - 6 * rest - 19 * fall, shoulder = 34 + rise - 15 * coil - 9 * rest + 6 * hit2 - 25 * fall, throat = shoulder + 4 + arc * 6 - 5 * fall, reach = 29 + 9 * swing2 - 7 * hit2 - 5 * coil;
-    for (let s of [-1, 1]) {
-      for (let front of [-1, 1]) {
-        const gait = t + (s * front < 0 ? M.PI : 0), lift = max(0, sin(gait)) * run, y = front * 19, x = s * (8 + fall * 6), paw = y - 11 * cos(gait) * run + front * (17 * arc + 5 * coil + 9 * fall), z = 3 + lift * 11 + arc * 10;
-        let root = [x, y, front > 0 ? shoulder : hip], joint = [x, y - front * 7 + (paw - y) * 0.32, root[2] * 0.61 + lift * 4], ankle = [x, paw - 3, z + 5], toe = [x, paw, z];
-        limb(root, joint, 7.8, 4.6, fur);
-        limb(joint, ankle, 4.6, 2.6, mane);
-        limb(ankle, toe, 2.6, 3.3, ash);
-        limb(toe, [x, paw + 7, z], 4, 2.8, fur, 0.7);
-      }
-    }
-    limb([0, -23, hip], [0, -4, hip - 2], 11, 9, fur);
-    limb([0, -6, hip - 2], [0, 17, shoulder], 10, 15, fur);
-    limb([0, 11, shoulder], [0, reach - 3, throat], 16, 10, mane);
-    for (let i = -2; i <= 2; i++) {
-      const y = 16 - M.abs(i) * 2;
-      limb([i * 5, y, shoulder + 7], [i * 8, y - 15, shoulder + 18 - M.abs(i) * 5], 5.3, 0, i % 2 ? fur : ash);
-    }
-    limb([0, reach - 6, throat], [0, reach + 6, throat], 11, 8, fur);
-    limb([0, reach + 3, throat - 1], [0, reach + 16, throat - 4], 6, 4, ash);
-    limb([0, reach + 14, throat - 4], [0, reach + 18, throat - 3], 4, 3, mane);
-    limb([0, reach, throat - 6], [0, reach + 14, throat - 9 - 6 * (coil + arc)], 5, 2.7, mane);
-    for (let s of [-1, 1]) {
-      limb([s * 6, reach - 3, throat + 5], [s * 11, reach - 7 - 8 * coil, throat + 18 - 6 * coil], 4.5, 0, mane);
-      limb([s * 5, reach + 8, throat + 1], [s * 9, reach + 3, throat + 4], 2, 1.3, eye);
-      limb([s * 4, reach + 12, throat - 5], [s * 4, reach + 11, throat - 12], 1.7, 0, ivory);
-      limb([s * 8, 12, shoulder + 7], [s * 15, 10, shoulder + 16], 3, 0, ivory);
-      if (!reduced) limb([s * 7, reach + 4, throat - 2], [s * 8, reach + 13, throat - 4], 1.1, 0.5, mane);
-    }
-    let wave = 7 * sin(time * 4 + t * 0.4);
-    limb([0, -20, hip], [wave, -37, hip - 3], 4, 7, mane);
-    limb([wave, -37, hip - 3], [wave * 1.5, -54, hip - 13 + run * 10 + 12 * arc], 7, 1, ash);
+    BriarArt.drawBriarWolf({ limb, poly, pose, run, stride: t, rise, time, elite: !!m.elite, reduced });
   } else if (huntFoe(m) && m.type === 2) {
     const { coil, swing: swing2, rest, hit: hit2, fall, u } = pose, bash = ((_a = m.cast) == null ? void 0 : _a.bash) || rest && m.lastBash, brace = bash ? coil : 0, drive = bash ? u + rest : 0, cut = bash ? 0 : swing2, windup = bash ? 0 : coil, z = rise - 9 * brace - 5 * drive - 32 * fall, lean = 4 + run * 6 + drive * 10 + cut * 7 - hit2 * 11 - 19 * fall, plate = m.hit > 0 ? [212, 182, 145] : [81, 87, 100], edge = m.elite ? [249, 180, 75] : [193, 158, 106], mail = [37, 35, 41], sash = [133, 34, 24], steel = [174, 186, 199], rune = brace || drive ? [96, 231, 255] : [230, 102, 43];
     for (let s of [-1, 1]) {
