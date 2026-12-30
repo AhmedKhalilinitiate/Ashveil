@@ -2394,9 +2394,16 @@ function wild() {
 let heading = 1.57, stride = 0, speed = 0, vx = 0, vy = 0, swing = 0, special = 0, dash = 0, direction = 0, combo = 0, queued = null;
 const clamp = (n, a, b) => min(max(n, a), b), turn = (a, b) => atan2(sin(b - a), cos(b - a));
 const ringX = Array.from({ length: 7 }, (_, i) => cos(i * 0.8976)), ringY = Array.from({ length: 7 }, (_, i) => sin(i * 0.8976));
+function regionalFoe(m) {
+  return m && !m.divine && !m.trial && [4, 6, 7, 8].includes(m.type);
+}
+function regionalPose(m) {
+  let a = m.cast, fall = m.died === void 0 ? 0 : clamp((time - m.died) / 0.43, 0, 1), wind = a ? clamp(1 - a.t / (a.duration || 1), 0, 1) : 0;
+  return { fall, coil: wind, hit: clamp(m.hit / 0.12, 0, 1), arc: 0, swing: 0 };
+}
 function hero(m = null) {
   var _a;
-  let pose = huntFoe(m) ? posture(m) : null, jump = pose ? pose.arc * 38 : 0;
+  let pose = huntFoe(m) ? posture(m) : regionalFoe(m) ? regionalPose(m) : null, jump = pose ? pose.arc * 38 : 0;
   let mage = m ? m.type === 3 || m.type === 7 || m.trial && (duel == null ? void 0 : duel.style) === 1 : p.k, f = m ? m.facing : heading, run = m ? m.pace : speed, t = m ? m.step : stride, attack = m ? m.cast ? clamp(m.cast.t / 0.43, 0, 1) : 0 : clamp(swing / 0.36, 0, 1), wind = sin(attack * 3.14), rise = 2 * absSin(t) * run + sin(time * 3) * 0.72 - 4 * wind, metal = mage ? [45, 80, 129] : [54, 61, 74], trim = mage ? [163, 203, 228] : [193, 145, 78], cloth = mage ? [16, 45, 94] : [108, 13, 19], dark = [20, 18, 22], light = mage ? [115, 234, 255] : [255, 113, 32], faces = [];
   if (m) {
     metal = [88, 74, 66];
@@ -2678,26 +2685,95 @@ function hero(m = null) {
       limb([0, 0, z], [0, 0, z - 6], 12 - 2 * j, 9 - 2 * j, j % 2 ? bronze : stone);
     }
   } else if (!m) adventurer();
-  else if ((m == null ? void 0 : m.type) === 6) {
-    let hide = [67, 44, 40], iron = [96, 79, 68], lava = [255, 94, 30], ivory = [247, 199, 121];
-    let h = 35 + rise - 8 * wind;
-    for (let s of [-1, 1]) for (let j of [-1, 1]) {
-      let a = t + (s * j < 0 ? 3.14159 : 0), k = 19 * j, l = k - 11 * cos(a) * run, y = 5 + 9 * max(0, sin(a)) * run;
-      limb([s * 11, k, h], [s * 11, l, y], 9, 4, hide);
-      limb([s * 11, l, y], [s * 11, l + 5, y - 2], 5, 5, dark);
-    }
-    limb([0, -28, h], [0, 21, h + 3], 16, 23, hide);
-    for (let i = 0; i < 5; i++) {
-      let a = -19 + i * 8;
-      limb([0, a, h + 8], [0, a + 6, h + 8], 17, 19, iron);
-      limb([0, a, h + 17], [0, a - 10, h + 32], 5, 0.3, lava);
-    }
-    limb([0, 20, h], [0, 42, h - 8], 20, 11, hide);
-    limb([0, 39, h - 8], [0, 48, h - 9], 10, 8, dark);
-    for (let s of [-1, 1]) {
-      limb([s * 7, 40, h - 12], [s * 20, 47, h - 3], 5, 3, ivory);
-      limb([s * 20, 47, h - 3], [s * 22, 45, h + 10], 3, 0, ivory);
-      limb([s * 8, 39, h + 1], [s * 13, 34, h + 3], 3, 2, lava);
+  else if (regionalFoe(m)) {
+    const { coil, fall, hit: hit2 } = pose, dead = 1 - fall, elite = m.elite ? [252, 191, 83] : null;
+    if (m.type === 6) {
+      const hide = [75, 46, 42], basalt = [48, 42, 42], copper = elite || [187, 104, 54], lava = [255, 101, 36], ivory = [244, 218, 168];
+      let rush = m.dashTime > 0 ? 1 : 0, h = 35 + rise - 9 * coil - 7 * rush - 23 * fall, head = h - 6 - 8 * coil;
+      for (let s of [-1, 1]) for (let j of [-1, 1]) {
+        let gait = t + (s * j < 0 ? M.PI : 0), y = j * 19 - 11 * cos(gait) * run, z = 4 + 8 * max(0, sin(gait)) * run;
+        limb([s * 12, j * 20, h], [s * 12, y - 4, z + 9], 9, 5, hide);
+        limb([s * 12, y - 4, z + 9], [s * 12, y + 5, z], 5, 4, basalt);
+      }
+      limb([0, -29, h], [0, 19, h + 3], 17, 23, hide);
+      for (let j = 0; j < 5; j++) {
+        let y = -22 + j * 9;
+        limb([0, y, h + 10], [0, y + 6, h + 11], 17, 18, basalt);
+        limb([0, y, h + 18], [0, y - 8, h + 29 + 5 * coil], 4, 0, copper);
+      }
+      limb([0, 20, h], [0, 42, head], 19, 11, hide);
+      limb([0, 40, head], [0, 51, head - 2], 10, 8, basalt);
+      for (let s of [-1, 1]) {
+        limb([s * 7, 41, head - 5], [s * 20, 51, head + 1], 5, 3, ivory);
+        limb([s * 20, 51, head + 1], [s * 23, 47, head + 14], 3, 0, ivory);
+        limb([s * 8, 39, head + 5], [s * 13, 34, head + 8], 3, 1.8, lava);
+        limb([s * 15, 12, h + 8], [s * 20, 17, h + 17], 3, 0, copper);
+      }
+      limb([0, -28, h + 5], [6 * sin(time * 4), -45, h + 14], 3, 0, hide);
+    } else if (m.type === 7) {
+      const bark = [51, 58, 43], moss = [91, 119, 60], bone = elite || [184, 180, 135], spore = [155, 248, 93], shade = [32, 38, 35];
+      let h = 39 + rise + 6 * coil - 34 * fall, lean = 6 + coil * 8 - hit2 * 8;
+      limb([0, -4, h - 17], [0, lean, h + 18], 10, 15, bark);
+      for (let j = 0; j < 7; j++) {
+        let a = j * M.PI * 2 / 7, b = a + 0.9, r = 20 + 4 * sin(time * 2 + j);
+        poly([[9 * cos(a), 9 * sin(a), h], [9 * cos(b), 9 * sin(b), h], [r * cos(b), r * sin(b) - 8, 5 + 4 * sin(time + j)], [r * cos(a), r * sin(a) - 8, 5 + 4 * sin(time + j)]], j % 2 ? moss : shade);
+      }
+      limb([0, lean, h + 16], [0, lean - 5, h + 34], 12, 5, moss);
+      limb([0, lean + 6, h + 19], [0, lean + 11, h + 26], 8, 7, bone);
+      for (let s of [-1, 1]) {
+        limb([s * 8, lean, h + 29], [s * 17, lean - 6, h + 44], 4, 1, bark);
+        limb([s * 17, lean - 6, h + 44], [s * 23, lean - 3, h + 48], 1, 0, bone);
+        limb([s * 2, lean + 11, h + 24], [s * 6, lean + 12, h + 25], 1.4, 1, spore);
+        let elbow = [s * (22 + 4 * coil), lean + 2, h + 10 + coil * 14], hand = [s * (28 - 12 * coil), lean + 17, h - 4 + coil * 23];
+        limb([s * 12, lean, h + 15], elbow, 6, 4, bark);
+        limb(elbow, hand, 4, 2, moss);
+        for (let j = -1; j <= 1; j++) limb(hand, [hand[0] + j * 3, hand[1] + 8, hand[2] + 4], 1.4, 0, bone);
+        if (!fall) limb([hand[0], hand[1] + 6, hand[2] + 8], [hand[0], hand[1] + 6, hand[2] + 15 + coil * 7], 2 + coil * 3, 0, spore);
+      }
+    } else if (m.type === 8) {
+      const ice = [74, 135, 159], slate = [37, 69, 88], edge = elite || [166, 221, 235], crystal = [147, 248, 255];
+      let h = 41 + rise - 35 * fall, flap = sin(time * (m.pace > 0 ? 8 : 4.5) + m.step) * 17 * dead, spread = 1 + 0.13 * coil;
+      limb([0, -20, h - 5], [0, 17, h + 8], 12, 14, slate);
+      limb([0, 14, h + 8], [0, 25, h + 18], 11, 8, ice);
+      limb([0, 24, h + 17], [0, 39, h + 12], 7, 0, edge);
+      for (let s of [-1, 1]) {
+        let root = [s * 8, -2, h + 5], joint = [s * 32 * spread, -10, h + 16 + flap], tip = [s * 61 * spread, -21, h + 3 + flap * 0.8];
+        limb(root, joint, 5, 4, slate);
+        limb(joint, tip, 4, 1, ice);
+        for (let j = 0; j < 5; j++) {
+          let a = [s * (14 + j * 8) * spread, -5 - j * 3, h + 5 + flap * j / 5], b = [s * (20 + j * 8) * spread, -30 - j * 4, h - 10 + flap * j / 5];
+          poly([root, a, b], j % 2 ? ice : slate);
+          limb(a, b, 2.4, 0, edge);
+        }
+        limb([s * 5, 25, h + 21], [s * 7, 29, h + 21], 1.8, 1.5, crystal);
+        limb([s * 6, 3, h - 9], [s * 9, 9, h - 24], 2.5, 1.6, slate);
+        limb([s * 9, 9, h - 24], [s * 13, 14, h - 27], 1.5, 0, edge);
+      }
+      for (let j = -1; j <= 1; j++) limb([j * 4, -13, h - 3], [j * 12, -45, h - 17], 3, 0, edge);
+    } else {
+      const iron = [62, 47, 58], edge = elite || [161, 126, 86], ember = [255, 111, 42], bone = [208, 190, 149], voidCol = [27, 22, 33];
+      let z = rise - 36 * fall, lean = 5 + 13 * coil - 10 * hit2, hot = m.hp < m.max * 0.5;
+      for (let s of [-1, 1]) {
+        let step2 = s * cos(t) * run, knee = [s * 11, step2 * 7 + 5, 25 + z * 0.4], toe = [s * (12 + fall * 7), step2 * 13, 4];
+        limb([s * 9, 0, 45 + z], knee, 7, 5, iron);
+        limb(knee, toe, 5, 4, edge);
+        limb(toe, [toe[0], toe[1] + 9, 3], 4, 3, voidCol);
+        let root = [s * 15, lean, 67 + z], tip = [s * 37, -10, 82 + z + coil * 11];
+        limb(root, tip, 8, 3, iron);
+        for (let j = 0; j < 3; j++) poly([root, tip, [s * (24 + j * 10), -21, 43 + z + j * 5]], j % 2 ? edge : iron);
+        limb([s * 11, lean, 78 + z], [s * 17, lean - 5, 104 + z], 5, 0, bone);
+        let elbow = [s * (22 + coil * 5), lean - 5, 53 + z + coil * 19], hand = [s * (24 - 9 * coil), lean + 14, 45 + z + coil * 25];
+        limb(root, elbow, 7, 5, voidCol);
+        limb(elbow, hand, 5, 4, iron);
+        limb(hand, [hand[0] + s * 10, hand[1] + 27, hand[2] + 20], 5, 1, hot ? ember : edge);
+      }
+      limb([0, 0, 40 + z], [0, lean, 68 + z], 12, 17, iron, 0.8);
+      limb([0, lean + 8, 51 + z], [0, lean + 10, 63 + z], 4, 3, ember);
+      for (let j = 0; j < 3; j++) limb([0, lean, 45 + z + j * 5], [0, lean, 47 + z + j * 5], 13 + j, 13 + j, edge, 0.8);
+      limb([0, lean, 67 + z], [0, lean + 2, 85 + z], 10, 10, bone);
+      limb([0, lean + 9, 74 + z], [0, lean + 10, 81 + z], 7, 5, voidCol);
+      for (let s of [-1, 1]) limb([s * 2, lean + 12, 78 + z], [s * 7, lean + 11, 79 + z], 1.5, 1.2, ember);
+      limb([0, lean, 85 + z], [0, lean - 9, 102 + z], 4, 0, edge);
     }
   } else if (huntFoe(m) && m.type === 5) {
     const { arc, coil, rest, hit: hit2, fall, swing: swing2 } = pose;
@@ -2729,6 +2805,7 @@ function hero(m = null) {
       limb([s * 5, reach + 8, throat + 1], [s * 9, reach + 3, throat + 4], 2, 1.3, eye);
       limb([s * 4, reach + 12, throat - 5], [s * 4, reach + 11, throat - 12], 1.7, 0, ivory);
       limb([s * 8, 12, shoulder + 7], [s * 15, 10, shoulder + 16], 3, 0, ivory);
+      if (!reduced) limb([s * 7, reach + 4, throat - 2], [s * 8, reach + 13, throat - 4], 1.1, 0.5, mane);
     }
     let wave = 7 * sin(time * 4 + t * 0.4);
     limb([0, -20, hip], [wave, -37, hip - 3], 4, 7, mane);
@@ -2769,6 +2846,7 @@ function hero(m = null) {
     }
     limb([x, y + 4, h], [x, y + 10, h], 7, 3, edge);
     limb([x, y + 10, h], [x, y + 14, h], 3, 1, rune);
+    if (!reduced) for (let s of [-1, 1]) poly([[x, y + 7, h + 13], [x + s * 9, y + 6, h + 4], [x, y + 8, h - 9]], brace ? rune : edge, 0.8);
     const hand = [23 - 18 * cut, lean + 13 + 14 * cut - 10 * windup, 46 + z + 31 * windup - 6 * cut], tip = [hand[0] + 14 - 44 * cut, hand[1] + 36 - 59 * windup, hand[2] + 24 + 16 * windup - 33 * cut];
     limb([17, lean, 62 + z], [23, lean - 5, 46 + z + 19 * windup], 6, 5, mail);
     limb([23, lean - 5, 46 + z + 19 * windup], hand, 6, 4, plate);
@@ -2788,6 +2866,7 @@ function hero(m = null) {
     limb([0, lean, 74 + z], [0, lean - 9, 88 + z], 12, 1, veil);
     limb([0, lean + 6, 70 + z], [0, lean + 13, 69 + z], 10, 8, voidCol);
     limb([0, lean + 14, 64 + z], [0, lean + 15, 74 + z], 1, 3, fire);
+    if (!reduced) for (let s of [-1, 1]) poly([[s * 2, lean + 15, 71 + z], [s * 7, lean + 12, 74 + z], [s * 5, lean + 13, 66 + z]], bone);
     for (let s of [-1, 1]) {
       limb([s * 8, lean, 75 + z], [s * 18, lean - 3, 89 + z], 4, 2, gold);
       limb([s * 18, lean - 3, 89 + z], [s * 14, lean, 99 + z], 2, 0, bone);
@@ -3981,10 +4060,12 @@ function sprite(m) {
     enemyBar(m, x, y, i === 4 ? 150 : 99);
     return;
   }
-  if (i === 8) glow(0, -36, 112, "#ff842380");
-  if (i > 5 && m.max) {
-    beast(m);
+  if (regionalFoe(m)) {
+    if (m === focus) circle(0, 0, 28, "#ffd384", false);
+    g.scale(i === 4 ? 1.45 : i === 6 ? 1.08 : 1, i === 4 ? 1.45 : i === 6 ? 1.08 : 1);
+    hero(m);
     g.restore();
+    enemyBar(m, x, y, i === 4 ? 154 : i === 7 ? 110 : 91);
     return;
   }
   if (m.type === 2 && m.guard > time) {
@@ -4106,7 +4187,7 @@ function scene3() {
   }
   for (let m of fallenBodies) {
     let a = min(1, (time - m.died) / 0.48);
-    meshFace = engine.faces(m, m.facing, m.type === 4 ? 1.78 : 0.97, huntFoe(m) ? 0 : -1.52 * a * a * (3 - 2 * a));
+    meshFace = engine.faces(m, m.facing, m.type === 4 ? 1.78 : 0.97, huntFoe(m) || regionalFoe(m) ? 0 : -1.52 * a * a * (3 - 2 * a));
     hero(m);
     meshFace = null;
   }
@@ -4390,7 +4471,7 @@ function draw() {
     }
     if (target) circle(target.x, target.y, 15, "#ffdf99", false);
     for (let m of mobs) if (m.hp > 0 && m.cast && !m.vael && !m.cast.eclipse && !huntFoe(m)) danger(m.cast);
-    for (let m of fallenBodies) if (huntFoe(m)) {
+    for (let m of fallenBodies) if (huntFoe(m) || regionalFoe(m)) {
       g.save();
       g.translate(m.x, m.y);
       g.globalAlpha = clamp((m.died + 0.82 - time) * 3, 0, 1);
