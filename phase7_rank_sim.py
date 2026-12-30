@@ -43,7 +43,7 @@ with sync_playwright() as pw:
    }
    seconds+=time-t
   }
-  out.push(['rank'+rank+'-level'+p.l,stance()[0],night?'Nightfall':'Hunt',aware?'react':'attack',wins,clean,gold/5,xp/5,Math.round(seconds/5)])
+  out.push(['rank'+rank,stance()[0],night?'Nightfall':'Hunt',aware?'react':'attack',wins,clean,gold/5,xp/5,Math.round(seconds/5)])
  }
  return out
  }"""))

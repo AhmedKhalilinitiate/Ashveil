@@ -2,7 +2,7 @@
 
 **Direction** — An original dark fantasy action RPG in which each ancient site teaches a combat skill, reveals a piece of the world's history and changes how an existing hero can fight. A player should be able to finish a short hunt on a phone, export the hero and carry on at a desktop.
 
-## Current milestone · Phase 6 · The Shifting Wilds (playable, acceptance open)
+## Current milestone · Phase 7 · Reliability and polish (playable, acceptance open)
 
 The playable foundation includes two classes, seven fighting styles, farming, ground loot, a three-room crypt, adaptive trials, Hunt and Nightfall. Chapter I adds the Court of First Light. The court is a short, repeatable encounter. It does not establish the scale or quality of a finished campaign.
 
@@ -76,9 +76,17 @@ The first pass let the attack controller clear 133 of 140 Nightfall runs. Increa
 
 The browser checks import two synthetic Phase 5 saves, compare serialized fields, reload in both camps, exercise the northern crossing and the button, retry after death, open all three rematches, reject invalid records and check return to the sanctuary. The rematch checks use forced damage and advance the final seal to verify state transitions. They do not measure rematch difficulty. The story simulation separately reached both endings across 28 runs. Ten regression suites passed during development, covering earlier saves, storage faults, combat, controls, gear, loot, Nightfall, terrain and chapters I and III.
 
-## Phase 7 · First reliability slice (staged)
+## Phase 7 · First reliability slice (published)
 
 A frame exception pauses combat and prevents later autosaves from replacing the last successful checkpoint. A recovery dialog offers the stored original bytes for download and an explicit Classic retry. The same protection applies to both the full and lightweight mobile entry points. The screen vignette is cached by size and critical-health state. Menu buttons have larger minimum targets and visible keyboard focus. This is not a release-candidate sign-off; physical phone confirmation, broader character/terrain art, combat cue recognition and measured economy tuning remain required.
+
+## Phase 7 · Second polish slice (published)
+
+[PR6](https://github.com/AhmedKhalilinitiate/Ashveil/pull/6) shipped region-sensitive terrain texture blending, distinct armor/cloth/gem materials, critical feedback and automatic rendering budget adjustment; rank 5–8 expedition pressure increased while rank 1–4, rewards and saves were unchanged. [CI](https://github.com/AhmedKhalilinitiate/Ashveil/actions/runs/52795504392) compared 560 seeded runs: rank 8 responsive 35/35 before and after, attack-only 35→29/35. Software frame p95 in Nightfall improved 133.3→116.7ms with adaptive pixel ratio 0.86→0.72. Real device and external player acceptance remain open.
+
+## Phase 7 · Core polish candidate
+
+Bounded terrain mesh chunks retain the same original vertices, normals, material, UVs and picking plane; the renderer can cull distant triangles without reducing pixel resolution. Pose refinement incorporates distance-derived stride blending and toe-off, with recoil/thrust cues. Keyboard menu focus, action buttons and five-level saved volume preferences are independent of character saves. Compare equal-quality geometry counts, actual picking and sustained frame profile; sample intermediate and high-rank expeditions and rematches. No release-candidate sign-off or world expansion.
 
 ## Next development session
 
