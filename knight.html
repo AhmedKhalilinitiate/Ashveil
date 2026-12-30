@@ -2342,6 +2342,7 @@ const clamp = (n, a, b) => min(max(n, a), b), turn = (a, b) => atan2(sin(b - a),
 const ringX = Array.from({ length: 7 }, (_, i) => cos(i * 0.8976)), ringY = Array.from({ length: 7 }, (_, i) => sin(i * 0.8976));
 function hero(m = null) {
   var _a;
+  let pose = huntFoe(m) ? posture(m) : null, jump = pose ? pose.arc * 38 : 0;
   let mage = m ? m.type === 3 || m.type === 7 || m.trial && (duel == null ? void 0 : duel.style) === 1 : p.k, f = m ? m.facing : heading, run = m ? m.pace : speed, t = m ? m.step : stride, attack = m ? m.cast ? clamp(m.cast.t / 0.43, 0, 1) : 0 : clamp(swing / 0.36, 0, 1), wind = sin(attack * 3.14), rise = 2 * absSin(t) * run + sin(time * 3) * 0.72 - 4 * wind, metal = mage ? [45, 80, 129] : [54, 61, 74], trim = mage ? [163, 203, 228] : [193, 145, 78], cloth = mage ? [16, 45, 94] : [108, 13, 19], dark = [20, 18, 22], light = mage ? [115, 234, 255] : [255, 113, 32], faces = [];
   if (m) {
     metal = [88, 74, 66];
@@ -2389,7 +2390,6 @@ function hero(m = null) {
     let a = x * sin(f) + y * cos(f), b = y * sin(f) - x * cos(f);
     return [a, 0.61 * b - 0.792 * z, 0.792 * b + 0.61 * z];
   }
-  let pose = huntFoe(m) ? posture(m) : null, jump = pose ? pose.arc * 38 : 0;
   function poly(points2, color, shade = 1, depth2 = 0) {
     if (pose == null ? void 0 : pose.hit) shade += pose.hit * 0.55;
     if (jump) points2 = points2.map(([x, y, z]) => [x, y, z + jump]);
