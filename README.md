@@ -1,8 +1,18 @@
-# Ashveil · The Seal Forge
+# Ashveil · Observatory of Ash
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
 A single-player browser action RPG. Choose the Cinder Knight for sweeping fire attacks or the Frostweaver for chilling projectiles. Defeat eight fallen to summon the Crownless. Dodge red warnings and earn gear, talent points and gold.
+
+## Chapter III · Age of the Lost Gods
+
+After the Drowned Keeper, return to Sunfall sanctuary. Open **Hero → Observatory of Ash → Ascend to the Observatory**. Visit both tablets, west and east. Use Listen beside each one, then stand at the central lens and select Take oath. The order of witnesses is up to you.
+
+**The oath is permanent for that hero.** Export your save before choosing if you want a branch point. Rekindling the sun grants 5% maximum life on a perfect evade after victory. Releasing the river grants 12 extra mana instead. Both classes can take either oath. Each ending has a different sky, consequence for the valley and final refuge location.
+
+Vael seals part of his life until each warning resolves. Enter the turquoise ring, move vertically away from the three stars, reach a glowing outer bank for the tide and find the final shelter. You can also time an evade. Victory awards one Unique ground drop, 185 gold, 225 XP and six mastery marks. Standard Lost loot capacity rules apply. Revisit the Observatory to read your ending. The finale awards its prize once per hero.
+
+Both testimonies, the oath and victory are checkpoints. Defeat, retreat or reloading during a fight resets Vael to full life. Existing saves without Chapter III work unchanged. Export before rolling back to older versions, which cannot preserve new fields or load room 7.
 
 ## Phase 4 · The Seal Forge
 
@@ -36,10 +46,12 @@ node build.mjs
 python -m pip install playwright
 python -m playwright install chromium
 python phase2_test.py
+python phase5_test.py
+python phase5_sim.py
 python combat_profile.py
 ```
 
-Edit `game` for simulation, shared enemy poses, Classic graphics and UI. The WebGL renderer and player skeleton live in `realm.js` and `champion.js`. The build embeds the eight images from `artwork.json`, the engine and the Three.js license into `index.html`. Commit the generated page with the source. Set CHROME_PATH to use an existing Chromium. The tests use synthetic exports in `first-light-2026-12-30.json`. The profile accepts an optional path to another release.
+Chapter III rules and UI live in `observatory.js`. Edit `game` for simulation, shared enemy poses, Classic graphics and UI. The WebGL renderer and player skeleton live in `realm.js` and `champion.js`. The build embeds the eight images from `artwork.json`, the engine and the Three.js license into `index.html`. Commit the generated page with the source. Set CHROME_PATH to use an existing Chromium. The tests use synthetic exports in `first-light-2026-12-30.json`. The profile accepts an optional path to another release.
 
 ## First Age · Chapter I
 

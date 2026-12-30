@@ -2,7 +2,7 @@
 
 **Direction** — An original dark fantasy action RPG in which each ancient site teaches a combat skill, reveals a piece of the world's history and changes how an existing hero can fight. A player should be able to finish a short hunt on a phone, export the hero and carry on at a desktop.
 
-## Current milestone · Phase 4 Seal Forge playable milestone (acceptance open)
+## Current milestone · Phase 5 · Observatory of Ash (playable, acceptance open)
 
 The playable foundation includes two classes, seven fighting styles, farming, ground loot, a three-room crypt, adaptive trials, Hunt and Nightfall. Chapter I adds the Court of First Light. The court is a short, repeatable encounter. It does not establish the scale or quality of a finished campaign.
 
@@ -52,11 +52,19 @@ Five seeds per weapon style with scripted evasion produced 35/35 Court clears at
 
 [Spellcraft and equipment reference](docs/phase4-seal-forge.md): after Archive victory, unlock six specialized branches of the existing three First Light powers, seven style-specific relics, a bounded irreversible spare-item salvage economy and visibly differentiated armor silhouettes. Optional validated save state preserves old equipment, first-light choices, Archives, inventory and uncollected loot. Previously saved v2 characters import unchanged until using spellcraft. Human/device gates from Phases 2–3 remain open; Phase 4 balance is also subject to real-player testing.
 
+## Phase 5 · Age of the Lost Gods
+
+The Observatory is the closing site of the First Age. Oruun, Neris and Vael give contradictory accounts of the disaster. Two tablet checkpoints lead to a permanent oath. The choice changes the final refuge, the sky after victory and a perfect-evade blessing. Chapter III adds a standalone WebGL arena, a Classic drawing, a two-winged boss and a once-only reward. All characters can choose either ending. Previous release for rollback is `f8a546b51da489ca609de5de2041cedc52ddfda8`. Back up current exports before rolling back.
+
+**Browser evidence** — `phase5_test.py` uses two synthetic exports made with the previous Seal Forge build. It checks witness order, progression locks, both oaths, death recovery, cast boundaries, blessings, re-entry, reward duplication, malformed saves and equipment retention. `phase5_sim.py` runs fresh heroes from First Light through both Archive fights and the finale. Four seeds per weapon style completed all four encounters on Hunt, 28 out of 28 runs. The script uses no gear upgrades, reads attack positions directly and enters the Court immediately. This verifies that the story can be completed. Human difficulty, discovery and physical-device performance need separate checks.
+
 ## Next development session
 
-1. Keep Phase 2, Phase 3 and Phase 4 quality acceptance open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
+1. Keep Phase 2 through Phase 5 quality acceptance open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
 2. Give five first-time players two encounters per enemy without coaching. Ask what predicted each attack and how to avoid it. Record correct answers separately for each enemy. Revise any cue scoring below four of five.
 3. Retest Court reversal, Archive tide/shortcut and Seal Forge build choices with both classes. Replace the reused crypt architecture with unique submerged structures, add bespoke keeper animation and directional water cues; verify pilot and device results before widening the world.
+
+4. Check whether new players can find the tablets, understand that the oath is permanent, recognize the four seals and describe their ending. Compare Nightfall and Hunt before setting replay rewards for Phase 6.
 
 ## Standing release checks
 

@@ -229,6 +229,62 @@ for(let {shape,mat,all} of slabs.values()){
  let mesh=new T.InstancedMesh(shapes[shape],mat,all.length);all.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.castShadow=mesh.receiveShadow=true;court.add(mesh)
 }
 let tiles=pavement.clone();tiles.material=pavement.material.clone();tiles.material.color.setHex(0xc39c73);court.add(tiles)
+// The Orrery. Static brass instruments share instance batches.
+const skyHall=new T.Group(),lens=new T.Group()
+scene.add(skyHall);skyHall.add(lens)
+let disk=pavement.clone();disk.material=pavement.material.clone();disk.material.color.setHex(0x4d5072);skyHall.add(disk)
+const azur=new T.MeshBasicMaterial({color:0x7adfe7}),nightStone=new T.MeshStandardMaterial({color:0x29243f,metalness:.36,roughness:.49})
+slabs.clear()
+for(let i=0;i<96;i++){
+ let a=i*PI/48,s=sin(a),c=cos(a)
+ for(let rad of [73,96,165,228,245]){
+  slab('block',gold,s*rad,1,c*rad,rad*.067,1.5,rad===165?4:1.6,a)
+ }
+ slab('block',i%8?ochre:azur,s*207,1,c*207,i%8?2:5,2,i%8?10:31,a)
+ if(i%8===0){
+  slab('gem',sunstone,s*120,2,c*120,4,2,14,a)
+  slab('block',gold,s*130,1,c*130,1,2,65,a)
+ }
+}
+for(let side of [-1,1]){
+ for(let j=-5;j<=5;j++){
+  let x=j*70,z=side*285
+  slab('block',nightStone,x,5,z,69,17,27)
+  slab('block',gold,x,15,z,69,3,25)
+  if(side<0&&j%2===0){
+   let h=j?134:52
+   slab('pillar',basalt,x,h*.5,z,16,h,16)
+   for(let y of [23,h-12,h])slab('pillar',gold,x,y,z,19,4,19)
+   slab('gem',j<0?sunstone:azur,x,h+21,z,11,23,11)
+  }
+ }
+ for(let j=-4;j<=4;j++){
+  slab('block',nightStone,side*365,5,61*j,25,15,60)
+  slab('block',gold,side*365,14,61*j,24,2,59)
+ }
+ slab('tile',basalt,207*side,4,-42,46,8,46)
+ slab('tile',gold,207*side,9,-42,39,2,39)
+ slab('tile',nightStone,207*side,11,-42,34,3,34)
+ slab('gem',side<0?sunstone:azur,207*side,22,-42,9,13,9)
+}
+for(let {shape,mat,all} of slabs.values()){
+ let mesh=new T.InstancedMesh(shapes[shape],mat,all.length)
+ all.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.receiveShadow=true;skyHall.add(mesh)
+}
+lens.position.set(0,126,-300)
+for(let i=0;i<3;i++){
+ let band=new T.Mesh(new T.TorusGeometry(69+i*18,2,6,56),gold)
+ band.rotation.x=.5*i;band.rotation.y=.55*i;lens.add(band)
+}
+let starCore=new T.Mesh(new T.IcosahedronGeometry(25,1),azur.clone());lens.add(starCore)
+let stars=[]
+for(let i=0;i<1600;i++){
+ let x=rand()*2600-1300,z=rand()*2200-1100
+ if(abs(x)>390||abs(z)>310)stars.push(x,-100-rand()*190,z)
+}
+const skyPoints=new T.BufferGeometry()
+skyPoints.setAttribute('position',new T.Float32BufferAttribute(stars,3))
+skyHall.add(new T.Points(skyPoints,new T.PointsMaterial({size:3,color:0xffdfba})))
 let scenery=new T.Group;scene.add(scenery)
 for(let [key,items] of Object.entries(batches)){
  let id=key.split('|')[0]
@@ -333,8 +389,13 @@ function begin(){
 
  contact.position.set(p.x,elevation(p.x,p.y)+2,p.y)
 
- court.visible=dawn();tomb.visible=crypt()&&!dawn();scenery.visible=floorMesh.visible=!crypt();for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
- if(dawn()){scene.background.setHex(0x160f1c);sun.color.setHex(clearRoom()?0xffefca:0xffb477)}else if(crypt()){seal.material.color.setHex(clearRoom()?0x61ff9e:0xa33646);ember.color.setHex([0,0xffa03d,0x81ff65,0xff4321,0,0x8bd8cf,0x51c1ef][p.room]);scene.background.setHex(0x080811);sun.color.setHex([0,0xc4d5ff,0x94e8b9,0xff8667,0,0x87c6d5,0x78a3cf][p.room])}
+ skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh();scenery.visible=floorMesh.visible=!crypt();for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
+ if(atAsh()){
+ const tint=p.ash.won?(p.ash.oath===1?0xffb15e:0x55e6ed):0xe8ddff
+ starCore.material.color.setHex(tint);sun.color.setHex(tint)
+ lens.rotation.z=reduced?0:time*.23;lens.rotation.y=.32*sin(time*.6)
+ scene.background.setHex(p.ash.won?(p.ash.oath===1?0x562947:0x0d3549):0x09081b)
+ }else if(dawn()){scene.background.setHex(0x160f1c);sun.color.setHex(clearRoom()?0xffefca:0xffb477)}else if(crypt()){seal.material.color.setHex(clearRoom()?0x61ff9e:0xa33646);ember.color.setHex([0,0xffa03d,0x81ff65,0xff4321,0,0x8bd8cf,0x51c1ef][p.room]);scene.background.setHex(0x080811);sun.color.setHex([0,0xc4d5ff,0x94e8b9,0xff8667,0,0x87c6d5,0x78a3cf][p.room])}
  else{scene.background.setHex(0x26333e);sun.color.setHex(0xffe0af)}
  let now=performance.now()
  if(last&&now-last>52&&now-last<1900)slow++
