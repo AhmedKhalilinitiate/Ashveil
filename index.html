@@ -4322,7 +4322,9 @@ function trailPlan(){
  return {region,pack,team:packs[pack],rank:1+min(7,floor(run/2)),hazard:(region+floor(run/3))%3}
 }
 // Extra rank pressure begins after rank four, capped at rank eight. No save-format change.
-const trailPressure=rank=>max(0,min(4,rank-4))
+const trailPressure=rank=>rank<=4?0:min(4,2.5+(rank-5)*.5)
+// Fixed per-echo rewards, based on the verified full-loop cost; never use elapsed time as a payout input.
+function echoRewards(rank,night,echo){let factor=[1,1,1.3,1.25][echo]||1;return {gold:M.round((55+rank*4+(night?32:0))*factor),xp:M.round((105+rank*6+(night?60:0))*factor)}}
 function trailMenu(){
  let r=p.trail||freshTrail(),inRun=onTrail(),t=trailPlan()
  let body='<p>'+r.clears+' trails cleared · '+r.nightWins+' Nightfall · '+r.bosses+' echoes</p>'
@@ -4331,7 +4333,7 @@ function trailMenu(){
  else if(inRun&&p.fallen>=63){
   if(p.fallen===127)body+='<p>'+echoes[r.echo]+' defeated. Collect the drop or retrieve it from Lost loot.</p>'
   else if(r.echo)body+='<p>Echo of '+echoes[r.echo]+' · Defeat it for another drop.</p>'
-  else body+='<p>Trail rewards secured. Challenge one echo for an extra drop or return home. Story choices stay intact.</p>'+echoes.slice(1).map((name,i)=>'<button onclick="callEcho('+(i+1)+')">Fight '+name+'</button>').join('')
+  else body+='<p>Trail rewards secured. Challenge one echo for an extra drop or return home. Story choices stay intact.</p>'+echoes.slice(1).map((name,i)=>{let r=echoRewards(t.rank,p.night,i+1);return '<button onclick="callEcho('+(i+1)+')">Fight '+name+'<i>'+r.gold+' gold · '+r.xp+' XP</i></button>'}).join('')
  }else if(inRun&&p.fallen===7&&!r.second)body+='<p>Camp cleared. Continue to '+routes[(t.region+1)%3]+'.</p><button onclick="nextCamp()">Cross the ridge</button>'
  else{
   body+='<div class="item">'+routes[t.region]+' · Rank '+t.rank+' · '+(p.night?'Nightfall':'Hunt')+'<p>'+t.team.map(i=>titles[i]).join(' · ')+'</p>'+perils[t.hazard]+' · '+instructions[t.hazard]+'</div><p>Clear two camps. Each last enemy is protected until the first hazard lands. Dodge the hazards in both camps without dying for bonus gold and XP. A precise evade counts.</p>'
@@ -4418,8 +4420,8 @@ function trailKill(m){
    let boss=p.fallen===127,clean=!boss&&r.clean===3
    if(boss)r.bosses++
    else{r.clears++;if(p.night)r.nightWins++}
-   let gold=(boss?55:78)+rank*4+(p.night?32:0)+(clean?25:0)
-   let xp=(boss?105:175)+rank*6+(p.night?60:0)+(clean?45:0)
+   let reward=boss?echoRewards(rank,p.night,r.echo):{gold:78+rank*4+(p.night?32:0)+(clean?25:0),xp:175+rank*6+(p.night?60:0)+(clean?45:0)}
+   let {gold,xp}=reward
    p.gold+=gold;p.skill+=boss?3:5;gain(xp)
    scatter(m,true,random(),p.night||clean?3:2)
    say((boss?'Echo defeated':clean?'Hazard bonus':'Trail cleared')+' ◆ +'+xp+' XP · +'+gold+' gold')
@@ -5399,7 +5401,7 @@ function hero(m=null){
  let pts=points.map(project)
  faces.push([pts.reduce((a,b)=>a+b[2],0)/pts.length+depth,pts,'rgb('+color.map(n=>floor(n*shade)).join(',')+')'])}
  function limb(a,b,r,s,col,flat=1){
- if(meshFace&&pose)return meshFace.limb(a,b,r,s,col,flat,jump,pose.hit*.55)
+ if(meshFace&&m)return meshFace.limb(a,b,r,s,col,flat,jump,pose?.hit*.55||0)
  let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=hypot(dx,dy,dz)||1,h=hypot(dy,dz)||1
  let u=[0,dz/h,-dy/h],v=[-h/l,dx*dy/h/l,dx*dz/h/l]
  function ring(c,r){
@@ -5510,7 +5512,7 @@ function adventurer(){
  let a=6.283*j/7;limb([11*cos(a),11*sin(a)+3,79+rise],[14*cos(a),14*sin(a)+3,94+rise+j%2*5],2.2,.15,trim)
  }
    if(m?.archive==='keeper'){
-    let h=51+sin(time*2)*4,charge=m.cast?1-m.cast.t/m.cast.duration:0
+    let h=51+sin(time*2)*4,charge=m.cast?clamp(1-m.cast.t/(m.cast.duration||1),0,1):0
     const teal=[47,109,116],gold=[201,164,101],fire=[103,250,237],jade=m.hit>0?[203,255,249]:[30,58,78]
     for(let i=0;i<12;i++){
      let a=i*M.PI/6,b=a+.24*sin(time*2+i),r=19+charge*6
@@ -5521,13 +5523,14 @@ function adventurer(){
     for(let i=-2;i<=2;i++)limb([4*i,0,h+20],[8*i,-5,h+38-3*M.abs(i)],4,0,gold)
     for(let side of [-1,1]){
      limb([side*8,8,h+20],[0,11,h+16],1,2,fire)
-     let arm=[side*29,3,h-11+charge*21]
+     let arm=[side*(29+charge*8),3,h-11+charge*21]
      limb([side*11,0,h+6],arm,7,4,teal)
-     limb([side*29,3,h-24+charge*21],[side*29,3,h+14+charge*21],2,1,gold)
-     for(let i=-1;i<=1;i++)limb([side*29,3,h+12+charge*21],[side*29+i*7,3,h+25+charge*21],2,0,fire)
+     limb([arm[0],3,h-24+charge*21],[arm[0],3,h+14+charge*21],2,1,gold)
+     for(let i=-1;i<=1;i++)limb([arm[0],3,h+12+charge*21],[arm[0]+i*(7+charge*3),3,h+25+charge*21],2,0,fire)
+     if(!reduced)poly([[side*8,5,h+11],[side*16,3,h+19],[side*23,-2,h+6],[side*9,8,h+4]],gold,.88)
     }
    }else if(m?.vael){
-    const h=57+sin(time*2)*4,ink=[29,24,48],rim=[214,161,88],hot=m.hit>0?[255,255,255]:[255,113,58],ice=[111,239,244],charge=m.cast?1-m.cast.t/m.cast.duration:0
+    const h=57+sin(time*2)*4,ink=[29,24,48],rim=[214,161,88],hot=m.hit>0?[255,255,255]:[255,113,58],ice=[111,239,244],charge=m.cast?clamp(1-m.cast.t/(m.cast.duration||1),0,1):0
     for(let s of [-1,1]){
      let col=s===1?hot:ice
      const star=i=>{let a=i*M.PI/12+s*time*.6;return [cos(a)*39,s*sin(a)*24,h+sin(a)*32]}
@@ -5538,6 +5541,7 @@ function adventurer(){
      for(let j=0;j<5;j++){
       let root=[s*(12+j),-3,h+5-j*6],tip=[s*(38+j*3),-16,h+32-j*11+charge*12+sin(time*3+j)*3]
       limb(root,tip,6,0,j%2?rim:ink);limb(tip,[tip[0]+s*4,-18,tip[2]+6],2,0,col)
+      if(!reduced)poly([root,tip,[tip[0]-s*7,tip[1]-2,tip[2]-10]],col,.65+.2*charge)
      }
     }
     limb([0,0,h-20],[0,0,h+9],8,16,ink)
@@ -5555,7 +5559,7 @@ function adventurer(){
   for(let j=0;j<12;j++){let a=at(j),b=at(j+1),r=12-j*.78;limb(a,b,r,max(2,r-.7),j%2?metal:edge);if(j%2===0)limb([a[0],a[1],a[2]+r*.7],[a[0],a[1]-2,a[2]+r+5],3,.3,scale)}
   let h=at(0);limb(h,[h[0],h[1]+17,h[2]+5],15,8,metal);for(let sign of [-1,1])limb([h[0]+sign*6,h[1]+13,h[2]+8],[h[0]+sign*5,h[1]+17,h[2]+9],2,1,[129,251,220])
  }else if(m?.divine){
- let god=m.type===4,stone=m.hit>0?[255,244,205]:[50,45,67],bronze=[218,162,74],ember=god?[255,117,35]:[106,240,220],h=53+6*sin(time*3+m.id)
+ let god=m.type===4,stone=m.hit>0?[255,244,205]:[50,45,67],bronze=[218,162,74],ember=god?[255,117,35]:[106,240,220],h=53+6*sin(time*3+m.id),charge=m.cast?clamp(1-m.cast.t/(m.cast.duration||1),0,1):0
  function ringpoint(j,r,z=0){let a=j*M.PI/12+time*.46;return [sin(a)*r,-10,h+cos(a)*r+z]}
  for(let j=0;j<24;j++){
  limb(ringpoint(j,31),ringpoint(j+1,31),1.5,1.5,bronze)
@@ -5563,13 +5567,14 @@ function adventurer(){
  }
  limb([0,-9,h],[0,7,h],20,17,stone);limb([0,7,h],[0,11,h],15,12,bronze)
  limb([0,11,h],[0,13,h],11,9,[12,8,15])
- limb([0,13,h],[0,17,h],6,3,ember)
+ limb([0,13,h],[0,17,h],6+3*charge,3+charge,ember)
+ if(god&&!reduced)for(let j=0;j<8;j++)poly([ringpoint(j*3,22),ringpoint(j*3+1,31),ringpoint(j*3+2,31),ringpoint(j*3+2,22)],bronze,.75+charge*.35)
  for(let s of [-1,1]){
  limb([s*15,6,h+9],[s*6,17,h+4],4,1,bronze)
  limb([s*14,5,h-6],[s*4,8,h-26],6,1,stone)
  limb([s*6,5,h+14],[s*15,0,h+31],5,.2,bronze)
  for(let j=0;j<(god?3:1);j++){
- let a=time*2+j*2,elbow=[s*(31+3*sin(a)),0,h-15+j*13],hand=[s*(45+4*cos(a)),8,h-27+24*j+6*sin(a)+(m.cast?7:0)]
+ let a=time*2+j*2,elbow=[s*(31+3*sin(a)),0,h-15+j*13],hand=[s*(45+4*cos(a)),8,h-27+24*j+6*sin(a)+charge*15]
  limb([s*13,0,h],elbow,5,3,stone);limb(elbow,hand,4.4,2.2,bronze)
  limb(hand,[hand[0],hand[1],hand[2]+8],4,0,ember)
  }}
@@ -6458,8 +6463,8 @@ if(crypt()){g.fillStyle='#151221e8';g.fillRect(X-A,Y-B,A*2,B*2);g.fillStyle=onTr
 if(atAsh())for(let r of [72,94,170,225,246]){circle(0,0,r,'#927349',false);for(let i=0;i<36;i++)circle(r*cos(i*.17453),r*sin(i*.17453),i%3?1:3,'#ebcc8d')};g.strokeStyle='#bf9951';g.strokeRect(-360,-270,720,540);for(let [x,y] of (atAsh()||onTrail()?[]:dawn()?monoliths:columns)){circle(x,y,25,'#15151e');circle(x,y,18,'#c99861')}for(let a of fields)circle(a.x,a.y,a.r,'#8bdd2477')}
 if(target)circle(target.x,target.y,15,'#ffdf99',false)
 for(let m of mobs)if(m.hp>0&&m.cast&&!m.vael&&!m.cast.eclipse&&!huntFoe(m))danger(m.cast)
-for(let m of fallenBodies)if(huntFoe(m)||regionalFoe(m)){
- g.save();g.translate(m.x,m.y);g.globalAlpha=clamp((m.died+.82-time)*3,0,1);hero(m);g.restore()
+for(let m of fallenBodies)if(huntFoe(m)||regionalFoe(m)||m.divine){
+ g.save();g.translate(m.x,m.y);g.globalAlpha=clamp((m.died+.82-time)*3,0,1);if(m.divine){let fall=clamp((time-m.died)/.48,0,1);g.translate(0,25*fall);g.rotate(fall*.37);g.scale(1.45,1.45)}hero(m);g.restore()
 }
 arr.sort((a,b)=>a.y-b.y).forEach(sprite)
 for(let f of fx){let q=f.t/f.max;if(reduced&&!f.label&&f.arc===undefined)continue;g.save();g.globalAlpha=q

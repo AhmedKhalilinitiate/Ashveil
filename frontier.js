@@ -25,7 +25,9 @@ function trailPlan(){
  return {region,pack,team:packs[pack],rank:1+min(7,floor(run/2)),hazard:(region+floor(run/3))%3}
 }
 // Extra rank pressure begins after rank four, capped at rank eight. No save-format change.
-const trailPressure=rank=>max(0,min(4,rank-4))
+const trailPressure=rank=>rank<=4?0:min(4,2.5+(rank-5)*.5)
+// Fixed per-echo rewards, based on the verified full-loop cost; never use elapsed time as a payout input.
+function echoRewards(rank,night,echo){let factor=[1,1,1.3,1.25][echo]||1;return {gold:M.round((55+rank*4+(night?32:0))*factor),xp:M.round((105+rank*6+(night?60:0))*factor)}}
 function trailMenu(){
  let r=p.trail||freshTrail(),inRun=onTrail(),t=trailPlan()
  let body='<p>'+r.clears+' trails cleared · '+r.nightWins+' Nightfall · '+r.bosses+' echoes</p>'
@@ -34,7 +36,7 @@ function trailMenu(){
  else if(inRun&&p.fallen>=63){
   if(p.fallen===127)body+='<p>'+echoes[r.echo]+' defeated. Collect the drop or retrieve it from Lost loot.</p>'
   else if(r.echo)body+='<p>Echo of '+echoes[r.echo]+' · Defeat it for another drop.</p>'
-  else body+='<p>Trail rewards secured. Challenge one echo for an extra drop or return home. Story choices stay intact.</p>'+echoes.slice(1).map((name,i)=>'<button onclick="callEcho('+(i+1)+')">Fight '+name+'</button>').join('')
+  else body+='<p>Trail rewards secured. Challenge one echo for an extra drop or return home. Story choices stay intact.</p>'+echoes.slice(1).map((name,i)=>{let r=echoRewards(t.rank,p.night,i+1);return '<button onclick="callEcho('+(i+1)+')">Fight '+name+'<i>'+r.gold+' gold · '+r.xp+' XP</i></button>'}).join('')
  }else if(inRun&&p.fallen===7&&!r.second)body+='<p>Camp cleared. Continue to '+routes[(t.region+1)%3]+'.</p><button onclick="nextCamp()">Cross the ridge</button>'
  else{
   body+='<div class="item">'+routes[t.region]+' · Rank '+t.rank+' · '+(p.night?'Nightfall':'Hunt')+'<p>'+t.team.map(i=>titles[i]).join(' · ')+'</p>'+perils[t.hazard]+' · '+instructions[t.hazard]+'</div><p>Clear two camps. Each last enemy is protected until the first hazard lands. Dodge the hazards in both camps without dying for bonus gold and XP. A precise evade counts.</p>'
@@ -121,8 +123,8 @@ function trailKill(m){
    let boss=p.fallen===127,clean=!boss&&r.clean===3
    if(boss)r.bosses++
    else{r.clears++;if(p.night)r.nightWins++}
-   let gold=(boss?55:78)+rank*4+(p.night?32:0)+(clean?25:0)
-   let xp=(boss?105:175)+rank*6+(p.night?60:0)+(clean?45:0)
+   let reward=boss?echoRewards(rank,p.night,r.echo):{gold:78+rank*4+(p.night?32:0)+(clean?25:0),xp:175+rank*6+(p.night?60:0)+(clean?45:0)}
+   let {gold,xp}=reward
    p.gold+=gold;p.skill+=boss?3:5;gain(xp)
    scatter(m,true,random(),p.night||clean?3:2)
    say((boss?'Echo defeated':clean?'Hazard bonus':'Trail cleared')+' ◆ +'+xp+' XP · +'+gold+' gold')

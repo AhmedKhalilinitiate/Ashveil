@@ -1,0 +1,73 @@
+name: Phase 7 endgame and boss verification
+on:
+  push:
+    branches: [engineering/phase7-endgame-bosses]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
+      - run: node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: New recovery and launch regressions
+        run: |
+          python phase7_boss_art_test.py
+          python phase7_echo_reward_test.py
+          python phase7_monster_art_test.py
+          python phase7_ux_test.py
+          python phase7_visual_test.py
+          python phase7_recovery_test.py
+          python focus_test.py
+          python launch_test.py
+          python mobile_test.py
+      - name: Core, story and economy regression
+        run: |
+          set -e
+          for test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do
+            echo "::group::$test"
+            if [ "$test" = spellcraft_browser_test.py ]; then
+              git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html
+              python "$test" /tmp/phase3-before.html
+            else
+              python "$test"
+            fi
+            echo "::endgroup::"
+          done
+      - name: Rank and rematch payout comparator
+        run: |
+          git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/before-balance.html
+          python phase7_rank_sim.py /tmp/before-balance.html | tee /tmp/ranks-before.txt
+          python phase7_rank_sim.py index.html | tee /tmp/ranks-after.txt
+          python phase7_echo_sim.py /tmp/before-balance.html | tee /tmp/echo-before.txt
+          python phase7_echo_sim.py index.html | tee /tmp/echo-after.txt
+          python phase7_endgame_compare.py /tmp/ranks-before.txt /tmp/ranks-after.txt /tmp/echo-before.txt /tmp/echo-after.txt
+      - name: Same-resolution baseline and regional frame profiles
+        run: |
+          git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/before-monsters.html
+          python phase7_profile.py --equipped /tmp/before-monsters.html index.html
+          python phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html
+      - name: Save rendered monster contact sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boss-and-monster-state-screenshots
+          path: |
+            boss-screenshots/
+            monster-screenshots/
+          if-no-files-found: warn
