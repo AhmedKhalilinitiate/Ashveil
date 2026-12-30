@@ -1,7 +1,7 @@
 import * as T from 'three'
 const {PI,sin,cos,min,max,acos,atan2,hypot}=Math
 export function champion(mage,armor,weapon,focusTier,style,relic=false){
- const vertices=[],indices=[],colors=[],bones=[],skin=[],weight=[],geo=new T.BufferGeometry()
+ const vertices=[],indices=[],colors=[],bones=[],skin=[],weight=[],surface=[],geo=new T.BufferGeometry()
  function bone(parent,x=0,y=0,z=0){
   let b=new T.Bone();b.position.set(x,y,z);if(parent)parent.add(b)
   b.idx=bones.length;bones.push(b);return b
@@ -11,7 +11,7 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  gem=[mage?0x58f6ff:0xff7d1a,0xe8f4ff,0x71dfee,0xe597ff,0xffaf35,0xff5235][weapon],
  dark=0x14171e,iron=mage?0x24384c:0x333e4c,steel=mage?0x547a93:0x8193a5,silk=mage?0x14475c:0x781221,leather=0x342321
  function vertex(b,x,y,z,col,second=b,mix=0){
-  const v=new T.Vector3(x,y,z);b.localToWorld(v);vertices.push(...v.toArray());colors.push(...new T.Color(col).toArray())
+  const v=new T.Vector3(x,y,z);b.localToWorld(v);vertices.push(...v.toArray());const metal=col===gold||col===steel||col===iron,crystal=col===gem;const patina=.94+.045*cos(x*.9+y*.63+z*.37)+.015*sin(z*1.9);colors.push(...new T.Color(col).multiplyScalar(crystal?1:patina).toArray());surface.push(crystal?.24:metal?.48:.9,metal?.63:crystal?.12:.04)
   skin.push(b.idx,second.idx,0,0);weight.push(1-mix,mix,0,0)
  }
  function plate(b,color,rings,n=14){
@@ -166,9 +166,14 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
   if(i&&j){let k=base+j*21+i;indices.push(k-22,k-21,k,k-22,k,k-1)}
  }
  geo.setIndex(indices)
- for(let [name,a,n] of [['position',vertices,3],['color',colors,3],['skinWeight',weight,4]])geo.setAttribute(name,new T.Float32BufferAttribute(a,n))
+ for(let [name,a,n] of [['position',vertices,3],['color',colors,3],['skinWeight',weight,4],['surface',surface,2]])geo.setAttribute(name,new T.Float32BufferAttribute(a,n))
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));geo.computeVertexNormals()
- const body=new T.SkinnedMesh(geo,new T.MeshStandardMaterial({vertexColors:true,metalness:.27,roughness:.56,side:T.DoubleSide}))
+ const material=new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,side:T.DoubleSide})
+ material.onBeforeCompile=s=>{
+  s.vertexShader='attribute vec2 surface; varying vec2 vSurface;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvSurface=surface;')
+  s.fragmentShader='varying vec2 vSurface;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor *= vSurface.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor *= vSurface.y;')
+ }
+ const body=new T.SkinnedMesh(geo,material)
  body.add(pelvis);body.bind(new T.Skeleton(bones));body.frustumCulled=false;body.castShadow=true
  const talisman=new T.Mesh(new T.OctahedronGeometry(4),new T.MeshBasicMaterial({color:gem}))
  talisman.visible=!!focusTier;body.add(talisman)

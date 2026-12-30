@@ -203,13 +203,14 @@ function soundFx(freq, end, decay, volume, pan = 0) {
 function impact(m, critical) {
   let angle = atan2(m.y - p.y, m.x - p.x);
   for (let j = 0; j < (reduced ? 2 : critical ? 15 : 8) && embers.length < 110; j++) {
-    let a = angle + sin(j * 132 + time) * 1.73, u = 74 + 95 * random();
+    let a = angle + sin(j * 132 + time) * 1.73, u = (74 + 95 * random()) * (critical && !reduced ? 1.28 : 1);
     embers.push({ x: m.x, y: m.y, z: m.type === 5 ? 22 : 51, vx: u * cos(a), vy: u * sin(a), vz: 80 + 150 * random(), t: 0.23 + 0.23 * random(), ice: p.k });
   }
   if (lastImpact !== time) {
     lastImpact = time;
     soundFx(p.k ? 5100 : 1700, p.k ? 870 : 118, 0.22, 0.38);
     if (!reduced && (m.hp <= 0 || critical)) stutter = 0.034;
+    if (!reduced && critical) effect(m, 32, p.k ? "#c9f8ff" : "#ffe296", 0.19);
   }
   if (m.hp <= 0 && !m.trial) {
     fallenBodies.push({ ...m, pace: 0, cast: null, hit: 0, died: time });
@@ -632,6 +633,7 @@ function trailPlan() {
   const region = (p.seed % 3 + run + leg) % 3, pack = (region * 2 + floor(hash(run, leg, 73) * 2)) % packs.length;
   return { region, pack, team: packs[pack], rank: 1 + min(7, floor(run / 2)), hazard: (region + floor(run / 3)) % 3 };
 }
+const trailPressure = (rank2) => max(0, min(4, rank2 - 4));
 function trailMenu() {
   var _a;
   let r = p.trail || freshTrail(), inRun = onTrail(), t = trailPlan();
@@ -713,8 +715,8 @@ function trailWorld() {
     m.home = { x, y };
     m.aggro = Infinity;
     m.level = 3 + t.rank;
-    m.hp = m.max = M.round([0, 0, 233, 168, 0, 162, 261, 184, 202][type] * (1 + 0.105 * t.rank) * (j === 1 && r.second ? 1.38 : 1) * (p.night ? 1.39 : 1));
-    m.force = (1.04 + 0.04 * t.rank) * (p.night ? 1.22 : 1);
+    m.hp = m.max = M.round([0, 0, 233, 168, 0, 162, 261, 184, 202][type] * (1 + 0.105 * t.rank) * (1 + 0.075 * trailPressure(t.rank)) * (j === 1 && r.second ? 1.38 : 1) * (p.night ? 1.39 : 1));
+    m.force = (1.04 + 0.04 * t.rank) * (1 + 0.035 * trailPressure(t.rank)) * (p.night ? 1.22 : 1);
     m.tempo = p.night ? 1.16 : 1;
     m.arrival += j * 0.16;
     m.leapWait = 0.16;
@@ -744,7 +746,7 @@ function trailTick(dt) {
   }
   if (unsafe && !precise) r.clean &= ~bit;
   if (precise) dodgeTest(mobs[0] || p, z.spots);
-  if (unsafe) damage(p.night ? 53 : 38);
+  if (unsafe) damage((p.night ? 53 : 38) + trailPressure(trailPlan().rank) * (p.night ? 12 : 8));
   for (let [i, s] of z.spots.entries()) if (!(i % 3)) effect(s, s.r, "#ffc979", 0.28);
   warningZone = null;
   trailClock = p.night ? 2.35 : 3.05;
