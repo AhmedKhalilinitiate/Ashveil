@@ -76,8 +76,11 @@ article button{touch-action:pan-y;margin:4px;padding:10px}h2{font-weight:400;mar
 #home h1,#home .cap{pointer-events:none}
 #classes button{touch-action:manipulation}
 @media(max-aspect-ratio:1/1){#home .portrait{height:min(80vw,51vh)}}
+button:focus-visible,a:focus-visible{outline:3px solid #ffe7a3;outline-offset:3px}
+article button,.mainlinks button{min-height:44px;min-width:44px}
+#recovery{position:fixed;inset:0;z-index:1200;background:#0c111a;color:#ffe6ba;display:grid;place-items:center;padding:20px;touch-action:auto}#recovery article{max-height:90vh}#recovery button{display:block;width:100%;margin:8px 0}
 </style>
-<canvas id=depth></canvas><canvas id=c></canvas>
+<section id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><article><h2 id="recoveryTitle">Game paused safely</h2><p>A frame could not complete. Autosave is stopped to protect your last saved hero.</p><p id="recoverDetail">No saved data was cleared.</p><button onclick="safeBackup()">Download last saved hero</button><button onclick="safeReload()">Retry in Classic mode</button><button onclick="location.reload()">Reload this version</button></article></section><canvas id=depth></canvas><canvas id=c></canvas>
 <div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
 <div id=home><button type="button" class="portrait" aria-label="Choose the knight portrait" onclick="openHero(0)"></button><button type="button" class="portrait" aria-label="Choose the mage portrait" onclick="openHero(1)"></button><h1>ASHVEIL</h1><div class=cap>━━ ◆ &nbsp; First Light &nbsp; ◆ ━━</div><div id=classes></div><div><button class=link onclick="file.click()">Import save</button> ◆ <button class=link onclick="vault()">Save vault</button> ◆ <button class=link onclick="help()">How to play</button></div></div>
 <div id=modal hidden><article id=panel></article></div>
@@ -5099,6 +5102,7 @@ function commit(a){
 }
 function snapshot(){return duel?{...p,...duel.home}:p}
 function save(){
+ if(runtimeFault)return false
  if(!p)return true
  let k=p.k;slots[k]=copyHeroData(snapshot())
  try{
@@ -6201,7 +6205,8 @@ function setCamera(n){
  resize();if(live)draw();else if(p)menu()
 }
 c.onwheel=e=>{if(live&&e.deltaY){e.preventDefault();setCamera(cameraIndex-M.sign(e.deltaY))}}
-function resize(){W=innerWidth;H=innerHeight;Z=[1,1.22,1.49][cameraIndex]*min(1.35,max(.68,min(W,H)/510));let d=min(devicePixelRatio,1.6);c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+let screenVignette=[]
+function resize(){screenVignette=[];W=innerWidth;H=innerHeight;Z=[1,1.22,1.49][cameraIndex]*min(1.35,max(.68,min(W,H)/510));let d=min(devicePixelRatio,1.6);c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize()
 function circle(x,y,r,col,fill=true){g.beginPath();g.arc(x,y,r,0,6.29);if(fill){g.fillStyle=col;g.fill()}else{g.strokeStyle=col;g.stroke()}}
 function glow(x,y,r,col){let l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,col);l.addColorStop(1,'transparent');circle(x,y,r,l)}
@@ -6388,7 +6393,7 @@ else{g.lineWidth=6*q;g.shadowColor=g.strokeStyle=f.color;g.shadowBlur=reduced?0:
 g.restore()}
 g.restore()
 }
-let v=g.createRadialGradient(W/2,H/2,min(W,H)*.19,W/2,H/2,hypot(W,H)*.54);v.addColorStop(0,'transparent');v.addColorStop(1,p.hp<life()*.28?'#690705c9':'#01040ae8');g.fillStyle=v;g.fillRect(0,0,W,H)
+let hurtVignette=p.hp<life()*.28?1:0,v=screenVignette[hurtVignette];if(!v){v=g.createRadialGradient(W/2,H/2,min(W,H)*.19,W/2,H/2,hypot(W,H)*.54);v.addColorStop(0,'transparent');v.addColorStop(1,hurtVignette?'#690705c9':'#01040ae8');screenVignette[hurtVignette]=v}g.fillStyle=v;g.fillRect(0,0,W,H)
 let snowy=p.vale&&!crypt()&&p.y< -580,forest=p.vale&&!crypt()&&p.x< -810
 for(let i=0;i<(reduced?0:snowy?99:46);i++){
  let u=(i*373+time*(9+i%13)+11*sin(time+i)+W)%W,v=(i*197+time*(snowy?47+i%43:17+i%9))%H
@@ -6413,16 +6418,33 @@ if(time-lastUI>.085){lastUI=time;hudText()}
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.
 const FRAME_MAX=.5, STEP_MAX=.02
-let frameDropped=0
+let frameDropped=0,runtimeFault=false
+function safeBackup(){
+ if(!p)return
+ try{let raw=localStorage.getItem(active(p.k));if(raw===null)raw=localStorage.getItem(key(p.k));if(raw===null)throw Error();exportRaw(raw,'recovery')}
+ catch{document.getElementById('recoverDetail').textContent='No readable saved copy is available in browser storage. Leave site data intact.'}
+}
+function safeReload(){
+ let url=new URL(location.href);url.searchParams.set('classic','1');if(p)url.searchParams.set('hero',p.k?'frostweaver':'knight');location.assign(url.href)
+}
+function pauseOnFault(error){
+ runtimeFault=true;live=false;last=null;reset()
+ console.warn('Ashveil frame paused',error)
+ document.getElementById('recovery').hidden=false
+ document.querySelector('#recovery button').focus()
+}
 function frame(t){
+ if(document.hidden){last=null;requestAnimationFrame(frame);return}
  let elapsed=last===null?0:max(0,(t-last)/1000);last=t
- if(live){
+ if(live&&!runtimeFault){
+  try{
   let dt=min(FRAME_MAX,elapsed)
   frameDropped+=max(0,elapsed-dt)
   if(stutter>0){let pause=min(stutter,dt*.65);dt-=pause;stutter-=pause}
   while(dt>STEP_MAX+1e-9&&live){step(STEP_MAX);dt-=STEP_MAX}
   if(live&&dt>1e-9)step(dt)
   draw()
+  }catch(error){pauseOnFault(error)}
  }
  requestAnimationFrame(frame)
 }
