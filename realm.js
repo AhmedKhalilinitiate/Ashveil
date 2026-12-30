@@ -4,7 +4,7 @@ const {sin,cos,abs,max,min,hypot,PI}=Math
 const V=T.Vector3
 export function realm(canvas,rock,meadow){
 const r=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
-let cheap=false,slow=0,last=0
+let cheap=false,slow=0,last=0,budgetRatio=.86
 function economy(){cheap=true;r.shadowMap.enabled=false;lastW=0;floorMesh.material.needsUpdate=true;lambert.needsUpdate=true}
 const scene=new T.Scene,cam=new T.PerspectiveCamera(38,1,5,5500),ray=new T.Raycaster
 scene.background=new T.Color(0x26333e);scene.fog=new T.FogExp2(0x364756,.00032)
@@ -44,7 +44,11 @@ floorMesh.material.onBeforeCompile=shader=>{
  float edge=texture2D(moss,vMapUv*.67).g;
  float blend=smoothstep(52.,145.,road+edge*160.+sin(p.y*.06)*13.);
  vec3 forest=texture2D(moss,vMapUv*.78).rgb;
- diffuseColor.rgb=mix(diffuseColor.rgb,forest*1.45,blend*.94);
+ float frost=smoothstep(410.,620.,-p.y),heat=smoothstep(660.,980.,p.x);
+ float vegetation=blend*(1.-max(frost,heat));
+ vec3 stone=diffuseColor.rgb;
+ vec3 ice=mix(stone,stone*vec3(1.08,1.18,1.34)+vec3(.035,.055,.075),frost*.52);
+ diffuseColor.rgb=mix(mix(ice,stone*vec3(1.19,.87,.67),heat*.43),forest*1.45,vegetation*.84);
  `)
 }
 floorMesh.receiveShadow=true;scene.add(floorMesh)
@@ -302,7 +306,7 @@ function landscape(id){
  leaves.color.setHex([0x275640,0x772f23,0x85b7cc,0x498187][id])
  mineral.color.setHex([0xf4cc72,0xff6b2d,0x71dbff,0x61e3da][id])
  soil.material.color.setHex([0x718759,0xae6741,0x8aabc4,0x346175][id])
- soil.material.map=flood?tex:moss;outer.add(soil)
+ soil.material.map=id===0?moss:tex;outer.add(soil)
  for(let j=0;j<110;j++){
   let a=j*.05712,c=cos(a),s=sin(a),d=max(abs(c)/365,abs(s)/275)
   let x=c/d,z=s/d,k=sin(j*37)**2
@@ -488,11 +492,12 @@ function begin(){
  if(last&&now-last>52&&now-last<1900)slow++
  else slow=max(0,slow-1)
  if(!cheap&&slow>=7)economy()
+ if(cheap&&slow>=24&&budgetRatio>.72){budgetRatio=.72;lastW=0}
  last=now
  if(!moss.version&&meadow.width)moss.needsUpdate=true;
  if(!tex.version&&rock.width)tex.needsUpdate=true
- if(lastW!==W||lastH!==H){r.setPixelRatio(cheap?.86:min(1.15,devicePixelRatio));r.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();lastW=W;lastH=H}
- let y=elevation(cx,cy),dist=H/(.689*Z*1.06);cam.far=dist+min(1650,dist*1.25);cam.updateProjectionMatrix()
+ if(lastW!==W||lastH!==H){r.setPixelRatio(cheap?budgetRatio:min(1.15,devicePixelRatio));r.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();lastW=W;lastH=H}
+ let y=elevation(cx,cy),dist=H/(.689*Z*1.06);let far=dist+min(1650,dist*1.25);if(cam.far!==far){cam.far=far;cam.updateProjectionMatrix()}
  cam.position.set(cx,y+dist*.705,cy+dist*.709);cam.lookAt(cx,y+28,cy);cam.updateMatrixWorld()
  sun.position.set(cx-600,920,cy-550);sun.target.position.set(cx,0,cy);torch.position.set(p.x+35,elevation(p.x,p.y)+135,p.y+48);torch.color.setHex(p.k?0x62cbff:0xff9038);torch.intensity=2600+400*sin(time*8)+swing*7100
  if(!crypt()){
@@ -514,5 +519,5 @@ function render(){
  trail=trail.filter(t=>time-t.time<.115).slice(-10)
 
 }
-return {trail:()=>trail,rig:()=>model.body,point,pick,begin,render,faces,lightSpots,economy,quality:()=>cheap?"Balanced":"High"}
+return {trail:()=>trail,rig:()=>model.body,point,pick,begin,render,faces,lightSpots,economy,quality:()=>cheap?(budgetRatio<.86?"Performance":"Balanced"):"High",metrics:()=>({calls:r.info.render.calls,triangles:r.info.render.triangles,pixelRatio:r.getPixelRatio()})}
 }

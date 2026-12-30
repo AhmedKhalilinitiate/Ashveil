@@ -24,6 +24,8 @@ function trailPlan(){
  const region=(p.seed%3+run+leg)%3,pack=(region*2+floor(hash(run,leg,73)*2))%packs.length
  return {region,pack,team:packs[pack],rank:1+min(7,floor(run/2)),hazard:(region+floor(run/3))%3}
 }
+// Extra rank pressure begins after rank four, capped at rank eight. No save-format change.
+const trailPressure=rank=>max(0,min(4,rank-4))
 function trailMenu(){
  let r=p.trail||freshTrail(),inRun=onTrail(),t=trailPlan()
  let body='<p>'+r.clears+' trails cleared · '+r.nightWins+' Nightfall · '+r.bosses+' echoes</p>'
@@ -79,8 +81,8 @@ function trailWorld(){
   let x=(j-1)*153,y=j===1?-144:-49,type=t.team[j]
   spawn(x,y,type,id)
   let m=mobs.at(-1);m.home={x,y};m.aggro=Infinity;m.level=3+t.rank
-  m.hp=m.max=M.round([0,0,233,168,0,162,261,184,202][type]*(1+.105*t.rank)*(j===1&&r.second?1.38:1)*(p.night?1.39:1))
-  m.force=(1.04+.04*t.rank)*(p.night?1.22:1);m.tempo=p.night?1.16:1
+  m.hp=m.max=M.round([0,0,233,168,0,162,261,184,202][type]*(1+.105*t.rank)*(1+.075*trailPressure(t.rank))*(j===1&&r.second?1.38:1)*(p.night?1.39:1))
+  m.force=(1.04+.04*t.rank)*(1+.035*trailPressure(t.rank))*(p.night?1.22:1);m.tempo=p.night?1.16:1
   m.arrival+=j*.16;m.leapWait=.16;m.blockWait=.18;m.wait=.45+j*.24
  }
 }
@@ -105,7 +107,7 @@ function trailTick(dt){
  }
  if(unsafe&&!precise)r.clean&=~bit
  if(precise)dodgeTest(mobs[0]||p,z.spots)
- if(unsafe)damage(p.night?53:38)
+ if(unsafe)damage((p.night?53:38)+trailPressure(trailPlan().rank)*(p.night?12:8))
  for(let [i,s] of z.spots.entries())if(!(i%3))effect(s,s.r,'#ffc979',.28)
  warningZone=null;trailClock=p.night?2.35:3.05
 }

@@ -153,12 +153,13 @@ function soundFx(freq,end,decay,volume,pan=0){
 function impact(m,critical){
  let angle=atan2(m.y-p.y,m.x-p.x)
  for(let j=0;j<(reduced?2:critical?15:8)&&embers.length<110;j++){
-  let a=angle+sin(j*132+time)*1.73,u=74+95*random()
+  let a=angle+sin(j*132+time)*1.73,u=(74+95*random())*(critical&&!reduced?1.28:1)
   embers.push({x:m.x,y:m.y,z:m.type===5?22:51,vx:u*cos(a),vy:u*sin(a),vz:80+150*random(),t:.23+.23*random(),ice:p.k})
  }
  if(lastImpact!==time){
   lastImpact=time;soundFx(p.k?5100:1700,p.k?870:118,.22,.38)
   if(!reduced&&(m.hp<=0||critical))stutter=.034
+  if(!reduced&&critical)effect(m,32,p.k?'#c9f8ff':'#ffe296',.19)
  }
  if(m.hp<=0&&!m.trial){fallenBodies.push({...m,pace:0,cast:null,hit:0,died:time});if(fallenBodies.length>6)fallenBodies.shift()}
 }
