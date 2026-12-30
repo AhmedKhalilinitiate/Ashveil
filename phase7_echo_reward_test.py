@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  a.goto(Path('index.html').resolve().as_uri())
  for k in [0,1]:
   for boss in [1,2,3]:
-   a.evaluate("""([k,boss])=>{start(k);p.vale=true;p.x=p.y=0;p.dawns=1;p.light=2;p.archive={v:1,stage:'complete',clears:1,shortcut:true};p.ash={v:1,heard:3,oath:1,won:true};p.trail={...freshTrail(),clears:6};startTrail();p.fallen=63;p.trail.clears=7;p.trail.second=true;p.trail.resolved=p.trail.clean=3;trailMenu()}""",[k,boss])
+   a.evaluate("""([k,boss])=>{start(k);p.vale=true;p.x=p.y=p.room=p.fallen=0;p.origin=null;p.dawns=1;p.light=2;p.archive={v:1,stage:'complete',clears:1,shortcut:true};p.ash={v:1,heard:3,oath:1,won:true};p.trail={...freshTrail(),clears:6};startTrail();p.fallen=63;p.trail.clears=7;p.trail.second=true;p.trail.resolved=p.trail.clean=3;trailMenu()}""",[k,boss])
    payout=a.evaluate("b=>echoRewards(trailPlan().rank,p.night,b)",boss)
    assert str(payout['gold']) in a.locator(f'button[onclick="callEcho({boss})"]').inner_text()
    gold=a.evaluate("p.gold")
