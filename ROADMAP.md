@@ -2,7 +2,7 @@
 
 **Direction** — An original dark fantasy action RPG in which each ancient site teaches a combat skill, reveals a piece of the world's history and changes how an existing hero can fight. A player should be able to finish a short hunt on a phone, export the hero and carry on at a desktop.
 
-## Current milestone · First Light
+## Current milestone · Phase 2 combat readability
 
 The playable foundation includes two classes, seven fighting styles, farming, ground loot, a three-room crypt, adaptive trials, Hunt and Nightfall. Chapter I adds the Court of First Light. The court is a short, repeatable encounter. It does not establish the scale or quality of a finished campaign.
 
@@ -22,12 +22,29 @@ Each row is a playable milestone. The order is a proposal. Preserve earlier char
 | 6 · Repeatable world | Extend the wilderness with reusable encounter groups, optional boss rematches and rotating hazards. Add difficulty-specific rewards after checking the economy. | Compare progression over twenty seeded runs per build and review real play sessions. Revisit any strategy that earns the best rewards while ignoring the encounter mechanics. |
 | 7 · Release candidate | Finish accessibility, onboarding, audio mixing, settings, device tuning and recovery documentation. | Meet the device and save criteria below. Resolve all reproducible progression blockers and save-loss defects. Run an external playtest before calling the release ready. |
 
+## Phase 2 release record · 30 December 2026
+
+[Playable build](https://github.com/AhmedKhalilinitiate/Ashveil/commit/2a4a58eea0175ce85018bebb414048834d5abd25) · [Previous First Light build](https://github.com/AhmedKhalilinitiate/Ashveil/commit/a53e9223b67e066986c16e0c3641374dce54711e). To roll back, export both characters first and restore the previous index.html as a new commit. Keep current saves backed up separately.
+
+Briar Wolves commit to a landing point, Iron Guards bring up a shield and Hexcallers raise two lights. Timed outlines, distinct shapes and stereo cues indicate the attacks. A visible silhouette helps locate the hero behind enemies. Reduced effects are a local preference. Character files remain version 2.
+
+**Evidence.** The browser checks covered frontal blocks, a four-wolf pack, open and blocked lanes, hits at landing, evades, guard interruption, both hex marks, pose cleanup, stereo channel energy, keyboard, mouse, touch and both renderers at the four target sizes. Both synthetic First Light exports survived import and reload field for field. Save fault checks, trials, terrain, loot, crypt, Nightfall, armory, counters and First Light checks passed during development. After the final rendering optimization the Phase 2, counter and First Light browser suites passed again. Rebuilding produced identical HTML.
+
+Five seeds per weapon style with scripted evasion produced 35/35 Court clears at level 5 on Hunt with gear [2,1,0]. At level 6 with gear [3,2,1] the crypt script cleared 35/35 Hunt and 34/35 Nightfall runs. One Glacial lance run fell short. These are regression checks with automated inputs.
+
+**Performance.** Chromium 143.0.7499.0 with SwiftShader on Xeon Platinum 8573C, 844 × 390, Balanced. Each sample covers the wait for the next frame plus movement and drawing. Figures are median / maximum milliseconds for 18 samples after five warmup frames. The synthetic movement column measures work from setting a movement key through draw submission. Display and physical input latency remain unknown. Short software-rendered runs are sensitive to host load.
+
+| Scene | First Light frame | Phase 2 frame | First Light movement | Phase 2 movement |
+| --- | --- | --- | --- | --- |
+| Four wolves | 328.5 / 537.9 | 323.2 / 578 | 3.4 / 13 | 12.1 / 43.5 |
+| Two Watchers | 108.1 / 138.7 | 139.5 / 180.6 | 2.7 / 11 | 11.3 / 37.6 |
+| Nine Nightfall enemies | 317.6 / 351.7 | 384.4 / 604.6 | 5 / 10 | 14 / 31.7 |
+
 ## Next development session
 
-1. **Record a baseline.** Profile a common wolf pack, the two Watchers and a crowded Nightfall fight. Record browser, hardware, viewport, frame times and input delays. The current scripted runs do not measure real-phone performance.
-2. **Rebuild one enemy.** Start with the Briar Wolf. Make the crouch, takeoff, airborne arc, landing and recovery distinct. Align damage to landing. Use the same timing in Classic and WebGL.
-3. **Test before widening the change.** Check one wolf, a pack, narrow paths, shield facing and perfect evasion. Compare against the baseline. Then apply the same approach to the Iron Guard and Hexcaller.
-4. **Keep development reproducible.** Add a documented source build and automated browser checks alongside the deployable HTML. Keep dated save fixtures and record the exact release commit for rollback.
+1. Keep Phase 2 open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
+2. Give five first-time players two encounters per enemy without coaching. Ask what predicted each attack and how to avoid it. Record correct answers separately for each enemy. Revise any cue scoring below four of five.
+3. Retest the Court reversal with both classes and verify the pilot and device results before widening the world.
 
 ## Standing release checks
 
