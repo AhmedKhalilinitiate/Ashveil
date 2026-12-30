@@ -8,6 +8,7 @@ let cheap=false,slow=0,last=0,budgetRatio=.86
 function economy(){cheap=true;r.shadowMap.enabled=false;lastW=0;floorMesh.material.needsUpdate=true;lambert.needsUpdate=true}
 const scene=new T.Scene,cam=new T.PerspectiveCamera(38,1,5,5500),ray=new T.Raycaster
 scene.background=new T.Color(0x26333e);scene.fog=new T.FogExp2(0x364756,.00032)
+const hearthWarm=new T.Color(0xffbd76),hearthSky=new T.Color(0xa7c3cc),hearthGround=new T.Color(0x8b705c),hearthFog=new T.Color(0x536060)
 const sun=new T.DirectionalLight(0xffe0af,3.15),sky=new T.HemisphereLight(0xc6defd,0x65595b,1.32)
 scene.add(sun,sun.target,sky);sun.position.set(-600,920,-550)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
@@ -396,6 +397,19 @@ for(let [key,items] of Object.entries(batches)){
  let mesh=new T.InstancedMesh(shapes[id.replace('!','')],id.endsWith('!')?fire:lambert,items.length)
  items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)});mesh.castShadow=true;mesh.receiveShadow=true;scenery.add(mesh)
 }
+// One opaque inlaid compass/road motif, batched as a single static mesh.
+// No change to collision, pathfinding, terrain or the pick surface.
+const sunfallArt=new T.Group();scene.add(sunfallArt)
+const motifPos=[],motifColor=[]
+for(let {c,v} of sunfallFacets){
+ let color=new T.Color(c)
+ for(let i=1;i<v.length-1;i++)for(let j of [0,i,i+1]){
+  let [x,z]=v[j];motifPos.push(x,hypot(x,z)<111?6:elevation(x,z)+3,z);motifColor.push(color.r,color.g,color.b)
+ }
+}
+const motifGeo=new T.BufferGeometry()
+motifGeo.setAttribute('position',new T.Float32BufferAttribute(motifPos,3));motifGeo.setAttribute('color',new T.Float32BufferAttribute(motifColor,3));motifGeo.computeVertexNormals()
+const motifMesh=new T.Mesh(motifGeo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));sunfallArt.add(motifMesh)
 let count=0,geo=new T.BufferGeometry,verts=new Float32Array(540000),tints=new Float32Array(540000)
 geo.setAttribute('position',new T.BufferAttribute(verts,3).setUsage(T.DynamicDrawUsage));geo.setAttribute('color',new T.BufferAttribute(tints,3).setUsage(T.DynamicDrawUsage))
 let people=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));people.frustumCulled=false;
@@ -496,7 +510,7 @@ function begin(){
 
  outer.visible=onTrail()||archiveRoom()
  if(outer.visible)landscape(archiveRoom()?3:trailPlan().region)
- skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible;scenery.visible=terrainTiles.visible=!crypt();for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
+ skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible;scenery.visible=terrainTiles.visible=!crypt();sunfallArt.visible=!crypt()&&!duel;for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
  if(atAsh()){
  const tint=p.ash.won?(p.ash.oath===1?0xffb15e:0x55e6ed):0xe8ddff
  starCore.material.color.setHex(tint);sun.color.setHex(tint)
@@ -523,8 +537,12 @@ function begin(){
  let frost=clamp((-cy-420)/340,0,1),heat=clamp((cx-680)/430,0,1)
  sun.color.setRGB(1-.46*frost,.77-.34*heat,.51+.49*frost-.29*heat)
  sky.color.setRGB(.53-.16*heat,.65-.28*heat,.89-.41*heat)
+ const hearth=clamp(1-hypot(cx,cy)/360,0,1);
+ sky.groundColor.setHex(0x65595b).lerp(hearthGround,hearth)
+ scene.fog.color.setHex(0x364756).lerp(hearthFog,hearth)
+ if(!p.night){sun.color.lerp(hearthWarm,hearth*.25);sky.color.lerp(hearthSky,hearth*.35)}
  if(p.night){sun.color.multiplyScalar(.69);sky.color.setRGB(.52,.46,.9)}
- }else sky.color.setHex(0xc6defd)
+ }else {sky.color.setHex(0xc6defd);sky.groundColor.setHex(0x65595b);scene.fog.color.setHex(0x364756)}
  count=0
 }
 function render(){
