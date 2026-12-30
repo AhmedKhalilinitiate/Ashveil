@@ -17,7 +17,7 @@ with sync_playwright() as pw:
   a.evaluate("""()=>{if(!p)start(0);p.vale=true;p.x=0;p.y=120;cx=cy=0;time=5;reduced=false;hud.hidden=true;document.getElementById('starting')?.setAttribute('hidden','');draw()}""")
   assert a.evaluate('!!view3()')==(mode=='webgl')
   for typ in [2,3,4,5,6,7,8]:
-   a.evaluate("""typ=>{time=5;mobs=[];fallenBodies=[];fx=[];spawn(0,-70,typ,0);let m=mobs[0];m.arrival=0;m.pace=0;m.facing=1.57;m.hit=0;focus=null;draw()}""",typ)
+   a.evaluate("""typ=>{time=5;mobs=[];fallenBodies=[];fx=[];spawn(0,-70,typ,0);let m=mobs[0];m.hp=m.max=200;m.home={x:m.x,y:m.y};m.arrival=0;m.pace=0;m.facing=1.57;m.hit=0;focus=null;draw()}""",typ)
    imgs=[]
    for state in ['idle','windup','hit','death']:
     a.evaluate("""state=>{let m=mobs[0];if(state==='windup')m.cast={x:0,y:120,r:55,duration:1,t:.2,leap:m.type===5,bash:m.type===2};if(state==='hit'){m.cast=null;m.hit=.12}if(state==='death'){m.hp=0;fallenBodies=[{...m,died:time-.22,hit:0,pace:0,cast:null}]}draw()}""",state)
