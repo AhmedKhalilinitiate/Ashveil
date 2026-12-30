@@ -7,7 +7,7 @@ A single-player browser action RPG. Choose the Cinder Knight for sweeping fire a
 | Action | Desktop | Touch |
 | --- | --- | --- |
 | Camera | Mouse wheel or Z | Hero → Camera |
-| Move | WASD or click | Left stick or tap |
+| Move | WASD, click ground or hold and steer | Left stick or tap |
 | Attack | Hold J or click a foe | Hold attack or tap a foe |
 | Special | K | Inferno or Nova |
 | Evade | Space | Roll or Blink |
@@ -92,3 +92,21 @@ Hold attack while stationary to pursue a nearby visible enemy. Release to stop a
 The Crownless rotates between a crushing blow, a hollow ring with a safe center and a line of fire. Dodge from a marked impact zone within the final 210 ms of a strike to gain 15 mana and charge a double-damage basic attack for 2.5 seconds. The attack button glows green when charged. Pool damage and charging animals do not trigger counters.
 
 WebGL heroes use 18 bones each. Classic mode keeps the earlier renderer. Change view distance independently of character saves. Run `python counter_test.py` with Playwright and Chromium to test both rigs, timing, hazard geometry, touch controls and all three zoom settings.
+
+## Footwork and weapon styles
+
+Click open ground to travel. Hold the primary mouse button on open ground to steer as the camera follows. Release to finish at the last destination. WASD and evade cancel steering. Clicking enemies or loot keeps the existing targeting and pickup behavior. Touch movement still uses the stick or tap.
+
+At the central Sunfall healing mosaic, open Hero → Weapon. Each hero remembers a style independently. The Knight starts with a single sword and the Frostweaver keeps the frost staff. Older saves use those defaults. The equipped weapon remains a source of stats and Unique effects. Switching styles changes the basic attack and its model while preserving forge upgrades, class spells, talents and inventory.
+
+| Style | Pursuit reach | Base cooldown | Base hit | Tradeoff |
+| --- | ---: | ---: | ---: | --- |
+| Single sword | 101 | 0.56 s | 100% | Broad melee sweep |
+| Dual swords | 78 | 0.34 s | 65% | More frequent hits at close range |
+| Sword and shield | 92 | 0.64 s | 90% | 25% reduction to incoming injury damage |
+| Twin guns | 380 | 0.42 s | 68% | Alternating single-target shots, stopped by obstacles |
+| Frost staff | 330 | 0.52 s | 100% | Frostweaver only, split shards at mastery rank 1 |
+
+Melee retains the third-hit bonus and unlocks a circular third attack at mastery rank 1. Guns gain 35% damage on the third shot at that rank. Haste reduces cooldowns to a minimum of 0.29 seconds. Split and cleave effects apply to compatible attacks.
+
+Run `python footwork_test.py` with Playwright Chromium. It compares synthetic 30, 60, 90, 120 and 144 Hz timestamps in an isolated movement sequence, checks real browser input events and tests weapon switching, migration, damage and both renderers. The timing checks exclude drawing and enemy spawning. They measure simulation consistency, not GPU throughput.
