@@ -1613,6 +1613,33 @@ if(!m)adventurer();else if(regionalFoe(m)){
 }
 function absSin(t){return M.abs(sin(t))}
 const vale=new Image;vale.src='VALETEX'
+// Shared local art coordinates: three inlaid waymarks toward the western hunt.
+const sunfallWaymarks=[[-107,-57],[-139,-74],[-171,-91]];
+function sunfallDesign(){
+ // One original solar compass, designed at world scale. Same design in both renderers.
+ let facets=[];
+ for(let i=0;i<12;i++){
+  let a=i*M.PI/6,point=(r,b)=>[cos(b)*r,sin(b)*r],c=i%3===0?'#a48654':'#596869';
+  facets.push({c,v:[point(24,a),point(83,a-.16),point(106,a),point(83,a+.16)]});
+  facets.push({c:'#302c28',v:[point(24,a),point(83,a-.16),point(106,a)]});
+ }
+ for(let [x,y] of sunfallWaymarks){
+  let a=atan2(-97,-185),pt=(forward,side)=>[x+cos(a)*forward-sin(a)*side,y+sin(a)*forward+cos(a)*side];
+  facets.push({c:'#b28750',v:[pt(-11,-11),pt(8,0),pt(-11,11),pt(-5,0)]});
+ }
+ return facets;
+}
+const sunfallFacets=sunfallDesign();
+function sunfallClassic(){
+ g.save();
+ circle(0,0,110,'#252e30e8');circle(0,0,107,'#ad9466',false);
+ circle(0,0,92,'#6b685a',false);circle(0,0,24,'#c29a59',false);
+ for(let f of sunfallFacets){
+  g.fillStyle=f.c;g.beginPath();f.v.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fill();
+ }
+ circle(0,0,19,'#394a4c');circle(0,0,16,'#e4c186',false);
+ g.restore();
+}
 const camps=[[-185,-97,5],[-390,43,5],[-548,-90,5],[-625,80,5],[-488,213,5],[-283,319,5],[271,74,2],[409,13,2],[558,120,2],[544,288,2],[277,327,2],[684,-73,2],[-260,-239,3],[274,-224,3],[85,-315,3],[-90,-322,3]]
 camps.push([-991,55,7],[-1000,-265,7],[-1240,153,5],[-1260,421,7],[-1350,-320,5],[-880,510,7],[1005,0,6],[1185,-210,6],[1396,136,6],[1120,361,2],[963,575,6],[1290,710,6],[0,-632,8],[325,-715,8],[-383,-735,8],[175,-984,3],[-240,-962,8],[608,-822,3],[-590,-931,5],[30,660,6],[-310,770,7],[380,852,8],[650,672,6],[-700,856,7])
 const titles=['','','Iron Guard','Hexcaller','The Crownless','Briar Wolf','Slag Tusk','Mire Witch','Rimewing'],rank=()=>floor(p.skill/12),here=()=>!duel&&!crypt()&&p.vale&&hypot(p.x,p.y)<111
@@ -2266,7 +2293,7 @@ if(!view3()){
 
 let A=W/Z/2,B=H/Z/2,X=cx,Y=cy
 g.save();g.translate(W/2,H/2);g.scale(Z,Z);g.translate(-X,-Y)
-g.fillStyle="#091216";g.fillRect(X-A,Y-B,A*2,B*2);if(p.vale){if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++)g.drawImage(ground,i*480,j*480,481,481);if(vale.width)g.drawImage(vale,-966,-600,1950,1300);for(let a of fields)circle(a.x,a.y,a.r,'#8bdd2477');if(duel){g.fillStyle=['#061a3377','#2e043f80','#42110c70'][duel.style];g.fillRect(X-A,Y-B,A*2,B*2);circle(0,0,340,'#ffe39d',false)}else{glow(0,0,135,"#85ffb738");circle(0,0,111,"#ffdf9955",false)}}else{if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++){g.save();g.translate(i*480+240,j*480+240);g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(ground,-241,-241,482,482);g.restore()}
+g.fillStyle="#091216";g.fillRect(X-A,Y-B,A*2,B*2);if(p.vale){if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++)g.drawImage(ground,i*480,j*480,481,481);if(vale.width)g.drawImage(vale,-966,-600,1950,1300);for(let a of fields)circle(a.x,a.y,a.r,'#8bdd2477');if(duel){g.fillStyle=['#061a3377','#2e043f80','#42110c70'][duel.style];g.fillRect(X-A,Y-B,A*2,B*2);circle(0,0,340,'#ffe39d',false)}else{if(!crypt())sunfallClassic();glow(0,0,118,"#8fbab337");circle(0,0,111,"#ffdf9955",false)}}else{if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++){g.save();g.translate(i*480+240,j*480+240);g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(ground,-241,-241,482,482);g.restore()}
 g.fillStyle='#05091166';g.fillRect(X-A,Y-B,A*2,B*2);g.fillStyle=colors[zone()]+'38';g.fillRect(X-A,Y-B,A*2,B*2)
 }let arr=[p,...mobs.filter(m=>m.hp>0&&M.abs(m.x-X)<A+80&&m.y-Y<B+160&&m.y-Y> -B-48)]
 p.type=p.k
