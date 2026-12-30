@@ -1,8 +1,8 @@
-# Ashveil · The Hollow Sun
+# Ashveil · The Hollow Crypt
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
-A single-player 2D action RPG. Choose the Cinder Knight for sweeping fire attacks or the Frostweaver for chilling projectiles. Defeat eight fallen to summon the Crownless. Dodge red warnings and earn gear, talent points and gold.
+A single-player browser action RPG. Choose the Cinder Knight for sweeping fire attacks or the Frostweaver for chilling projectiles. Defeat eight fallen to summon the Crownless. Dodge red warnings and earn gear, talent points and gold.
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
@@ -15,6 +15,20 @@ A single-player 2D action RPG. Choose the Cinder Knight for sweeping fire attack
 
 Each class has a local autosave. Use Hero → Export save to back up the active hero before clearing browser data or changing devices. Import the JSON file on the destination. Confirming replacement overwrites that class. No account or cloud sync. Enemy health and active attacks reset on reload. The last 300 wilderness kills persist by spawn location.
 
+## The Hollow Crypt
+
+Enter from Frost Abbey or select Hero → Hollow Crypt. Level 3 is recommended. Clear the Ossuary, Lantern Vault and Choir of Ash. Walk to the north seal or use Claim cache to continue. The last chamber guarantees a legendary item. A full pack holds the cache until you make room. Returning restores your entry position. Each victory strengthens the next run.
+
+Kills persist inside each chamber. Reloading restores surviving enemies at full health. If defeated, retry the current chamber. Abandoning a run resets its rooms and retains earned items. Trials and wilderness travel are available outside the crypt.
+
+### Equipment and skills
+
+Hero → Pack holds 24 items plus three equipped pieces. Compare and equip a weapon, plate and focus. Sell spare items or pay gold to temper equipped gear up to legendary rarity. Excess ordinary drops sell automatically. Forge upgrades remain tied to the slot when swapping equipment.
+
+Hero → Skills grants one point every two levels through level 12. Each class has three two-step paths. Unlock the first node to reach the second, and reset for free. The existing talents use separate points.
+
+Run `python crypt_test.py` with Playwright Chromium for the dungeon regression tests.
+
 ## The Shattered Marches
 
 The connected outdoor map opens in Sunfall Vale. Travel across hills to reach four outer regions. The separate procedural wilderness uses the classic renderer. Trials use the 3D arena when WebGL 2 is available.
@@ -26,7 +40,7 @@ The connected outdoor map opens in Sunfall Vale. Travel across hills to reach fo
 | North | Frost Abbey | Rimewings strike three frost zones and chill on hit. Move across the line. |
 | South | The Barrows | Mixed packs combine all three threats. |
 
-The Hero menu offers graphics options. Balanced mode reduces the internal render resolution and shadow cost. Classic view is available for slower devices. The browser runs the game locally. Three.js and its MIT notice are bundled in index.html. Creatures combine articulated meshes with illustrated sprites. Elevation affects rendering and click targeting. Scenery is decorative.
+The Hero menu offers graphics options. Balanced mode reduces the internal render resolution and shadow cost. Classic view is available for slower devices. The browser runs the game locally. Three.js and its MIT notice are bundled in index.html. WebGL combat uses articulated meshes. Classic mode retains illustrated sprites. Crypt walls, columns, and selected outdoor pillars and ruins limit movement. Small props, foliage and some outdoor structures remain decorative.
 
 ## Sunfall Vale
 
