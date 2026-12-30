@@ -1,0 +1,25 @@
+name: Phase 7 static rendering isolated artifact generation
+on:
+  push:
+    branches: [engineering/phase7-static-render]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: node build.mjs && node mobile.mjs && node timing_test.mjs
+      - run: |
+          test "$GITHUB_REF" = refs/heads/engineering/phase7-static-render
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git add -- index.html knight.html
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Rebuild both static rendering entry points"
+            git push origin HEAD:refs/heads/engineering/phase7-static-render
+          fi
