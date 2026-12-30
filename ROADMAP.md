@@ -84,9 +84,17 @@ A frame exception pauses combat and prevents later autosaves from replacing the 
 
 [PR6](https://github.com/AhmedKhalilinitiate/Ashveil/pull/6) shipped region-sensitive terrain texture blending, distinct armor/cloth/gem materials, critical feedback and automatic rendering budget adjustment; rank 5–8 expedition pressure increased while rank 1–4, rewards and saves were unchanged. [CI](https://github.com/AhmedKhalilinitiate/Ashveil/actions/runs/52795504392) compared 560 seeded runs: rank 8 responsive 35/35 before and after, attack-only 35→29/35. Software frame p95 in Nightfall improved 133.3→116.7ms with adaptive pixel ratio 0.86→0.72. Real device and external player acceptance remain open.
 
-## Phase 7 · Core polish candidate
+## Phase 7 · Core polish (published)
 
 Bounded terrain mesh chunks retain the same original vertices, normals, material, UVs and picking plane; the renderer can cull distant triangles without reducing pixel resolution. Pose refinement incorporates distance-derived stride blending and toe-off, with recoil/thrust cues. Keyboard menu focus, action buttons and five-level saved volume preferences are independent of character saves. Compare equal-quality geometry counts, actual picking and sustained frame profile; sample intermediate and high-rank expeditions and rematches. No release-candidate sign-off or world expansion.
+
+## Phase 7 · Monster art and endgame (published)
+
+[PR8](https://github.com/AhmedKhalilinitiate/Ashveil/pull/8) added four original regional silhouettes and matching Classic/WebGL procedural animation, with 56 actual PNG captures. [PR9](https://github.com/AhmedKhalilinitiate/Ashveil/pull/9) tuned intermediate ranks 5–7, added fixed Neris/Vael reward premiums and charge/defeat art; 1,120 expedition and 336 echo before/after runs, 80 actual screenshots, no character save migration. Rank5 reactive 35/35 and attack-only 34→33 of 35 in isolated rank contexts; full-loop gold/second gap narrowed, not eliminated. No human or physical-device quality sign-off.
+
+## Phase 7 · Static rendering candidate
+
+Smaller spatial scenery batches allow frustum culling without changing geometry/detail. Cache the invariant minimap at the actual canvas density while rendering live markers and use a single-pass off-screen enemy priority. Gate equal resolution draw submissions and unchanged screen picking, actual minimap pixel differences, orientation/resize cache invalidation, landscape/portrait performance and full previous tests. See the [physical-device and external-player acceptance runbook](docs/phase7-acceptance.md).
 
 ## Next development session
 

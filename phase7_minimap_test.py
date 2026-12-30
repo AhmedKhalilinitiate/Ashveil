@@ -13,7 +13,7 @@ with sync_playwright() as pw:
   errors=[]
   a.on('pageerror',lambda e:errors.append(str(e)))
   a.goto(Path(path).resolve().as_uri())
-  a.evaluate("""()=>{start(0);low=true;p.vale=true;p.x=cx=100;p.y=cy=50;heading=0;time=5;mobs=[];spawn(170,180,5,0);mobs[0].arrival=0;draw()}""")
+  a.evaluate("""()=>{start(0);low=true;p.vale=true;p.seed=31415;p.x=cx=100;p.y=cy=50;heading=0;time=5;mobs=[];spawn(170,180,5,0);mobs[0].arrival=0;draw()}""")
   imgs.append(Image.open(BytesIO(a.screenshot())).convert('RGB').crop((280,67,378,131)))
   if a.evaluate("typeof mapCacheBuilds!=='undefined'"):
    count=a.evaluate("mapCacheBuilds")
