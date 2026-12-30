@@ -15,6 +15,19 @@ A single-player 2D action RPG. Choose the Cinder Knight for sweeping fire attack
 
 Each class has a local autosave. Use Hero → Export save to back up the active hero before clearing browser data or changing devices. Import the JSON file on the destination. Confirming replacement overwrites that class. No account or cloud sync. Enemy health and active attacks reset on reload. The last 300 wilderness kills persist by spawn location.
 
+## The Shattered Marches
+
+The connected outdoor map opens in Sunfall Vale. Travel across hills to reach four outer regions. The separate procedural wilderness uses the classic renderer. Trials use the 3D arena when WebGL 2 is available.
+
+| Direction | Region | Threat and response |
+| --- | --- | --- |
+| West | Witchwood | Mire Witches leave poison for four seconds. Move out of the pool. |
+| East | Cinder Ridge | Slag Tusks charge down a marked lane. Sidestep or evade. |
+| North | Frost Abbey | Rimewings strike three frost zones and chill on hit. Move across the line. |
+| South | The Barrows | Mixed packs combine all three threats. |
+
+The Hero menu offers graphics options. Balanced mode reduces the internal render resolution and shadow cost. Classic view is available for slower devices. The browser runs the game locally. Three.js and its MIT notice are bundled in index.html. Creatures combine articulated meshes with illustrated sprites. Elevation affects rendering and click targeting. Scenery is decorative.
+
 ## Sunfall Vale
 
 The gold strip tracks level XP and weapon mastery. Hunt Briar Wolves to the west, Iron Guards to the east and Hexcallers in the north. Kill again within seven seconds to build up to a 40% XP bonus. Ordinary Vale enemies return after 14 seconds if you have moved at least 117 world units away from their spawn.
@@ -45,4 +58,4 @@ For future releases, keep existing storage keys and old decoders readable, archi
 
 ## Development
 
-Open index.html directly or serve it with a static HTTP server. No external assets, dependencies or build step. GitHub Pages serves the repository root. This first playable version repeats four region themes and one scaling boss across procedurally populated terrain.
+Open index.html directly or serve it with a static HTTP server. No external assets, dependencies or build step. GitHub Pages serves the repository root. Run `python terrain_test.py` with Playwright Chromium to check WebGL terrain, enemy mechanics and a save outside the original map.
