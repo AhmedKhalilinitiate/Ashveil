@@ -178,9 +178,9 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  const talisman=new T.Mesh(new T.OctahedronGeometry(4),new T.MeshBasicMaterial({color:gem}))
  talisman.visible=!!focusTier;body.add(talisman)
  const ease=x=>(x=min(1,max(0,x)),x*x*(3-2*x))
- let poseClock=0,blendRun=0
+ let poseClock=0,poseStride=stride,blendRun=0
  function pose(){
-  const delta=max(0,min(.12,time-poseClock));poseClock=time;blendRun+=(speed-blendRun)*(1-Math.exp(-delta*18))
+  const delta=max(0,min(.12,max(time-poseClock,Math.abs(stride-poseStride)/12.88)));poseClock=time;poseStride=stride;blendRun+=(speed-blendRun)*(1-Math.exp(-delta*18))
   const a=1-swing/.36,load=ease(a/.21),cut=ease((a-.2)/.34),rest=ease((a-.53)/.47),
     slash=load-2*cut+rest,force=sin(a*PI)**2,sign=combo%2?1:-1,
     run=blendRun,t=stride,step=cos(t)*run,roll=dash>0&&!mage?1-dash/.235:0,tuck=sin(PI*roll),
