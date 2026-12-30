@@ -1,0 +1,38 @@
+name: Phase 3 Drowned Archive integration
+on:
+  push:
+    branches: [engineering/phase3-archive-rules]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: node build.mjs && git diff --exit-code -- index.html
+      - run: node timing_test.mjs && node drowned_archive_test.mjs
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: |
+          set -e
+          for test in frame_test.py archive_test.py archive_sim.py phase2_test.py counter_test.py dawn_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py save_test.py ; do
+            echo "::group::$test"
+            python "$test"
+            echo "::endgroup::"
+          done
+      - name: Record comparable software frame measurements
+        run: |
+          git show 432095e485e6aa7cc6a2db1145f9e17f4c428dcc:index.html > /tmp/phase2-before.html
+          git show 31d49e36feaaddb177dfb696392f00b5151ff65e:index.html > /tmp/phase2-after.html
+          python frame_profile.py /tmp/phase2-before.html /tmp/phase2-after.html index.html

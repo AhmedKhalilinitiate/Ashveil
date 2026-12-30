@@ -3922,7 +3922,7 @@ void main() {
  float blend=smoothstep(52.,145.,road+edge*160.+sin(p.y*.06)*13.);
  vec3 forest=texture2D(moss,vMapUv*.78).rgb;
  diffuseColor.rgb=mix(diffuseColor.rgb,forest*1.45,blend*.94);
- `)},D.receiveShadow=!0,l.add(D);let b={},v=new be,C=new Gs({flatShading:!0}),q=new ze,k={stone:new Vs(1),block:new Wn(1,1,1),cone:new zs(1,1,5),pillar:new wi(1,1,1,8),gem:new Ai(1),tile:new wi(1,1,1,36)};function G(A,I,X,nt,it,Ct,Xt,de,ye=0,Se=0,we=!1){let je=A+(we?"!":"")+"|"+Math.floor(I/650)+","+Math.floor(nt/650);v.position.set(I,X,nt),v.rotation.set(0,ye,Se),v.scale.set(it,Ct,Xt),v.updateMatrix(),(b[je]??=[]).push([v.matrix.clone(),new $t(de)])}let rt=[];function j(A,I,X=110,nt=!1){let it=M(A,I);for(let[Ct,Xt,de]of[[0,25,14],[14,21,9],[22,15,X-25],[X-8,19,9],[X,23,7]])G("pillar",A,it+Ct+de/2,I,Xt,de,Xt,4277328,.392);for(let Ct=0;Ct<6.28;Ct+=un/2)G("block",A+Ue(Ct)*15,it+X*.55,I+me(Ct)*15,6,X*.72,6,9011833);for(let Ct of[-1,1])G("block",A+Ct*9,it+X*.52,I+13,2,X*.6,3,13545591),G("gem",A+Ct*9,it+X*.76,I+14,4,9,3,15314505);for(let Ct of[25,X-9])G("pillar",A,it+Ct,I,18,3,18,11041604);nt?(G("pillar",A,it+X+11,I,18,10,18,5648667),G("gem",A,it+X+30,I,11,21,11,16755251,0,.12,!0),rt.push([A,X+28,I])):G("cone",A,it+X+43,I,21,78,21,3356485)}function ft(A,I){let X=M(A,I);for(let nt of[-1,1]){j(A+nt*88,I,152),j(A+nt*145,I+18,76,!0);for(let it=0;it<7;it++)G("block",A+nt*(185+it*32),M(A+nt*(185+it*32),I)+27,I,31,58+h()*45,38,4605778);for(let it=0;it<7;it++){let Ct=it*.225;G("block",A+nt*Ue(Ct)*84,X+128+me(Ct)*91,I,30,21,44,7368038,0,nt*Ct)}}G("gem",A,X+220,I+24,13,24,9,16760148,0,0,!0)}ft(0,-389),ft(0,-1080);for(let A of[-1,1])for(let I of[-1,1])j(A*161,I*148,I<0?92:48,!0),j(A*353,I*260,65+h()*95);G("tile",0,0,0,121,6,121,2631722);for(let A=0;A<32;A++){let I=A*un/16;G("block",me(I)*115,4,Ue(I)*115,21,4,12,10127202,I),G("block",me(I)*76,3.6,Ue(I)*76,3,2,A%2?29:61,12292937,I)}for(let A of[29,47,97,106]){let I=new xe(new Hs(A,1.5,5,60),new ze({color:12030808}));I.userData.ring=!0,I.rotation.x=un/2,I.position.y=5,l.add(I)}for(let A=0;A<2850;A++){let I=(h()-.5)*4330,X=(h()-.5)*3150,nt=M(I,X);if(ui(I,X)<180||$n(Ve(X+me(I/159)*57),Ve(I+me(X/122)*55))<85)continue;let it=h(),Ct=Ve(I)>1550||Ve(X)>1130;if(it<.14&&(Ct||Ve(I)>296&&h()<.41)){let Xt=Ct?140+h()*180:40+h()*63;G("pillar",I,nt+Xt*.21,X,5,Xt*.62,5,4404010);for(let de=0;de<4;de++)G("cone",I,nt+Xt*(.38+.15*de),X,Xt*(.27-.042*de),Xt*.52,Xt*(.25-.04*de),[1452328,2111535,2572085,3690821][de],h()*3,.05)}else if(it<.42){let Xt=Ct?65+h()*90:5+h()*24;G("stone",I,nt,X,Xt,Xt*(.48+h()),Xt*.88,h()<.5?4277319:7039842,h()*5,h())}else{let Xt=h()<.5?7827513:4544818;for(let de=0;de<4;de++)G("cone",I+h()*15,nt+4,X+h()*14,2,9+h()*16,2,Xt,h()*5,h()-.5)}}for(let A=0;A<85;A++){let I=h()*2820-1410,X=h()*1900-950;if(!(ui(I,X)<460||$n(Ve(I),Ve(X))<80))if(A%3===0)j(I,X,h()*90+40,A%2===0);else for(let nt=0;nt<6;nt++)G("gem",I+h()*40,M(I,X)+14,X+h()*25,7,20+h()*38,7,I<-800?8650649:I>820?16740404:6929663,h()*5,h()-.5,!1)}for(let A=0;A<690;A++){let I=h()*2220-1110,X=(h()>.5?1:-1)*(63+h()*132)-me(I/122)*55;A%2&&([X,I]=[I*1.35,X]);let nt=ui(X,I);if(nt<129||nt>1700)continue;let it=M(X,I),Ct=I<-580,Xt=X>680;if(A%8===0){G("block",X,it-1,I,9+h()*17,4,9+h()*13,6578003,h()*.8,.09);continue}let de=Ct?7703442:Xt?8799029:h()<.45?6649149:3822379;for(let ye=-2;ye<=2;ye++){let Se=h()*6,we=8+h()*18;G("cone",X+ye*2,it+we*.29,I+me(Se)*4,1.8,we,2.6,de,Se,ye*.41)}if(A%4===0)for(let ye=0;ye<3;ye++)G("gem",X+ye*4-4,it+8+h()*7,I+h()*6,2,3,2,Ct?11591405:Xt?14845751:A%3?12094016:12012370,h()*5,.5)}for(let A=0;A<44;A++){let I=A*un/22,X=Ue(I)*134,nt=me(I)*134;$n(Ve(X),Ve(nt))<33||(G("block",X,1,nt,12,3,17,5786433,-I,.02),A%3===0&&G("gem",X,3,nt,3,4,3,16765568,0,0,!0))}let $=new yn,pt=new en({color:4539477,roughness:.78}),yt=new en({color:12947782,metalness:.4}),wt=new en({color:2303026}),Yt=new ze({color:16756034}),Qt=new Map;function K(A,I,X,nt,it,Ct,Xt,de,ye=0,Se=0){let we=A+de.id;Qt.has(we)||Qt.set(we,{shape:A,material:de,items:[]}),v.position.set(I,X,nt),v.scale.set(it,Ct,Xt),v.rotation.set(0,ye,Se),v.updateMatrix(),Qt.get(we).items.push(v.matrix.clone())}for(let A of[-1,1]){for(let I=-7;I<=7;I++){let X=50*I;if(Ve(I)>1)for(let nt=0;nt<(A<0?4:1);nt++)K("block",X,nt*35+12,A*288,49,34,34,(I+nt)%2?pt:wt);if(Ve(I)<6)for(let nt=0;nt<3;nt++)K("block",A*380,nt*32+12,X,36,31,49,(I+nt)%2?pt:wt)}for(let I of[-76,76]){K("pillar",I,84,-268,19,168,19,pt);for(let X of[20,121,150])K("pillar",I,X,-268,24,6,24,yt);K("cone",I,193,-268,24,64,24,wt),K("block",I*.5,152,-269,99,17,27,yt,0,I>0?-.54:.54)}for(let I of[-100,110]){let X=A*188;K("pillar",X,42,I,19,84,19,pt);for(let nt of[8,69,85])K("pillar",X,nt,I,26,7,26,yt);K("gem",X,107,I,12,20,12,Yt);for(let nt of[-1,1])K("cone",X+nt*18,99,I,4,30,4,yt)}}for(let A=0;A<28;A++){let I=A*un/14;K("block",me(I)*118,1,Ue(I)*118,25,3,10,yt,I),K("block",me(I)*86,1,Ue(I)*86,3,3,A%2?16:48,pt,I)}for(let A of[-1,1]){for(let I=0;I<8;I++){let X=A*(117+I*32);for(let nt=0;nt<4;nt++)K("stone",X+h()*17,1,-259+h()*35,6+h()*13,4+h()*17,8+h()*11,wt,h()*4,.26);if(I%3===0)for(let nt=0;nt<4;nt++){let it=9+h()*22,Ct=X+nt*5,Xt=-228+h()*14;K("pillar",Ct,it/2,Xt,2,it,2,yt),K("gem",Ct,it+3,Xt,1.6,4,1.6,Yt)}}for(let I of[-160,0,163]){let X=A*349;K("block",X,17,I,30,34,66,wt,.12),K("block",X,39,I,37,11,72,pt,.12),K("block",X,46,I,19,3,4,yt),K("block",X,46,I,4,3,34,yt)}}for(let{shape:A,material:I,items:X}of Qt.values()){let nt=new Ei(k[A],I,X.length);X.forEach((it,Ct)=>nt.setMatrixAt(Ct,it)),nt.castShadow=!0,nt.receiveShadow=!0,$.add(nt)}let O=new Xn(780,590);O.rotateX(-un/2);let lt=O.attributes.uv;for(let A=0;A<lt.count;A++)lt.setXY(A,lt.getX(A)*2.6,lt.getY(A)*2);let tt=new xe(O,new en({map:E,color:8616835}));tt.receiveShadow=!0,$.add(tt);let ct=new xe(new Wn(119,129,10),new ze({transparent:!0,opacity:.5,color:7117055}));ct.position.set(0,63,-270),$.add(ct),l.add($);let It=new yn;l.add(It);let ut=new en({color:9593668,roughness:.97}),Ht=new en({color:3617090}),mt=new ze({color:16759913}),Nt=new Map;function R(A,I,X,nt,it,Ct,Xt,de,ye=0,Se=0){let we=A+I.id;Nt.has(we)||Nt.set(we,{shape:A,mat:I,all:[]}),v.position.set(X,nt,it),v.rotation.set(0,ye,Se),v.scale.set(Ct,Xt,de),v.updateMatrix(),Nt.get(we).all.push(v.matrix.clone())}for(let A=0;A<32;A++){let I=A*un/16,X=me(I)*386,nt=Ue(I)*300;for(let it=0;it<3;it++)R("block",it===1?ut:Ht,X,5+it*14,nt,78,13,32,I);if(A%3===1){let it=nt>100?52:137;R("block",ut,X,it/2,nt,28,it,28,I),R("block",ut,X,it,nt,68,22,30,I),R("block",yt,X,it-11,nt,34,4,32,I)}for(let it of[78,122,218])R("block",it===122?yt:ut,me(I)*it,1,Ue(I)*it,it*.18,2,it===122?5:14,I);A%4||R("gem",mt,me(I)*97,3,Ue(I)*97,4,2,15,I)}for(let A of[-154,154]){R("block",ut,A,50,-55,36,104,33),R("block",Ht,A,8,-55,52,16,46),R("block",ut,A,110,-55,88,23,38);for(let I of[-1,1])R("block",yt,A+I*13,59,-37,2,76,2),R("block",Ht,A+I*9,75,-36,4,22,4,0,I*.82),R("block",mt,A+I*9,48,-36,2,22,4,0,-I*.82);R("gem",mt,A,109,-34,7,10,4)}for(let{shape:A,mat:I,all:X}of Nt.values()){let nt=new Ei(k[A],I,X.length);X.forEach((it,Ct)=>nt.setMatrixAt(Ct,it)),nt.castShadow=nt.receiveShadow=!0,It.add(nt)}let ue=tt.clone();ue.material=tt.material.clone(),ue.material.color.setHex(12819571),It.add(ue);let Jt=new yn;l.add(Jt);for(let[A,I]of Object.entries(b)){let X=A.split("|")[0],nt=new Ei(k[X.replace("!","")],X.endsWith("!")?q:C,I.length);I.forEach(([it,Ct],Xt)=>{nt.setMatrixAt(Xt,it),nt.setColorAt(Xt,Ct)}),nt.castShadow=!0,nt.receiveShadow=!0,Jt.add(nt)}let zt=0,Mt=new We,Vt=new Float32Array(54e4),gt=new Float32Array(54e4);Mt.setAttribute("position",new De(Vt,3).setUsage(ka)),Mt.setAttribute("color",new De(gt,3).setUsage(ka));let Gt=new xe(Mt,new ze({vertexColors:!0,side:Ke}));Gt.frustumCulled=!1;let se,w=new ze({color:16769707,depthFunc:ss,depthWrite:!1,transparent:!0,opacity:.24,side:Mn});Gt.castShadow=!0,Gt.renderOrder=2,l.add(Gt);let _=new Float32Array(42),V={};for(let A of[5,7])V[A]=Array.from({length:A},(I,X)=>[Ue(2*un*X/A),me(2*un*X/A)]);let et=(A,I,X,nt)=>{let it=M(A.x,A.y)+3-(A.arrival>0?(A.type===4?182:102)*$n(1,A.arrival/(A.type===4?.92:.48))**1.45:0),Ct=me(I),Xt=Ue(I),de=Ue(nt),ye=me(nt),Se=(je,Ye,dn)=>{if(A===p){let[Re,Ie,fn]=je,An=Ie[0]-Re[0],pn=Ie[1]-Re[1],mn=Ie[2]-Re[2],Cn=fn[0]-Re[0],rn=fn[1]-Re[1],Kn=fn[2]-Re[2],gn=pn*Kn-mn*rn,y=mn*Cn-An*Kn,B=An*rn-pn*Cn,Y=ui(gn,y,B)||1,J=(gn*Ct+y*Xt)/Y,z=B/Y,at=(y*Ct-gn*Xt)/Y,vt=z+at<0?-1:1,Lt=ps(0,vt*(-J*.56+z*.79-at*.25)),Rt=(1-$n(1,Math.abs(z+at)*.707))**3;dn=.66+.61*Lt+.48*Rt+.37*ps(0,vt*(z*.91+at*.41))**15+swing*.45}for(let Re=1;Re<je.length-1;Re++)for(let Ie of[0,Re,Re+1]){let[fn,An,pn]=je[Ie],mn=An*de+(pn-39)*ye,Cn=39+(pn-39)*de-An*ye-(A.died!==void 0?ps(0,time-A.died-.2)*91:0);if(zt>=Vt.length-3)return;Vt[zt]=A.x+X*(fn*Ct+mn*Xt),Vt[zt+1]=it+X*Cn*1.17,Vt[zt+2]=A.y+X*(mn*Ct-fn*Xt);let rn=dn*dn/60516;gt[zt++]=Ye[0]*Ye[0]*rn,gt[zt++]=Ye[1]*Ye[1]*rn,gt[zt++]=Ye[2]*Ye[2]*rn}},we=A.died!==void 0?ps(0,time-A.died-.2)*91:0;return Se.limb=(je,Ye,dn,Re,Ie,fn,An,pn)=>{let mn=Ye[0]-je[0],Cn=Ye[1]-je[1],rn=Ye[2]-je[2],Kn=ui(mn,Cn,rn)||1,gn=ui(Cn,rn),y=gn?rn/gn:1,B=gn?-Cn/gn:0,Y=-gn/Kn,J=-mn*B/Kn,z=mn*y/Kn,at=s?5:7,vt=V[at];for(let Tt=0;Tt<at;Tt++){let qt=vt[Tt][0]*fn,Kt=vt[Tt][1],oe=Kt*Y,fe=y*qt+J*Kt,ce=B*qt+z*Kt;for(let Bt=0;Bt<2;Bt++){let pe=Bt?Ye:je,ne=Bt?Re:dn,Pe=(Bt*at+Tt)*3,Nn=pe[0]+oe*ne,Ne=pe[1]+fe*ne;_[Pe]=A.x+X*(Nn*Ct+Ne*Xt),_[Pe+1]=it+X*(pe[2]+An+ce*ne-we)*1.17,_[Pe+2]=A.y+X*(Ne*Ct-Nn*Xt)}}let Lt=Ie[0]*Ie[0]/60516,Rt=Ie[1]*Ie[1]/60516,Zt=Ie[2]*Ie[2]/60516;function Ot(Tt,qt){let Kt=Tt*3;Vt[zt]=_[Kt],gt[zt++]=Lt*qt,Vt[zt]=_[Kt+1],gt[zt++]=Rt*qt,Vt[zt]=_[Kt+2],gt[zt++]=Zt*qt}if(!(zt+36*at>Vt.length))for(let Tt=0;Tt<at;Tt++){let qt=(Tt+1)%at,Kt=(.79+.36*(vt[Tt][1]*Xt+vt[Tt][0]*Ct)+pn)**2;if(Ot(Tt,Kt),Ot(qt,Kt),Ot(qt+at,Kt),Ot(Tt,Kt),Ot(qt+at,Kt),Ot(Tt+at,Kt),Tt&&qt){if(dn){let oe=(.65+pn)**2;Ot(0,oe),Ot(Tt,oe),Ot(qt,oe)}if(Re){let oe=(1.22+pn)**2;Ot(at,oe),Ot(at+Tt,oe),Ot(at+qt,oe)}}}},Se},st=new ml;function Q(A,I,X=0){return st.set(A,M(A,I)+X,I).project(c),[(1+st.x)*W/2,(1-st.y)*H/2]}function Ft(A,I){u.setFromCamera(new te(A*2/W-1,1-I*2/H),c);let X=u.intersectObject(crypt()?tt:D,!1)[0];if(X)return{x:X.point.x,y:X.point.z};let nt=u.ray,it=(M(cx,cy)-nt.origin.y)/nt.direction.y,Ct=new ml;for(let Xt=0;Xt<7;Xt++)nt.at(it,Ct),it=(M(Ct.x,Ct.z)-nt.origin.y)/nt.direction.y;return{x:Ct.x,y:Ct.z}}let _t,Dt,Ut=document.createElement("canvas");Ut.width=Ut.height=64;let ot=Ut.getContext("2d"),Et=ot.createRadialGradient(32,32,1,32,32,32);Et.addColorStop(0,"#09050ae6"),Et.addColorStop(1,"#09050a00"),ot.fillStyle=Et,ot.fillRect(0,0,64,64);let kt=new xe(new Xn(68,46),new ze({map:new Os(Ut),transparent:!0,depthWrite:!1}));kt.rotation.x=-un/2,l.add(kt);let At,xt,Wt=[],N,St,ht=new ml;function Pt(){(St!==Z||N!==p||!swing)&&(Wt=[]),St=Z,N=p;let A=[p.k,...p.worn.map(it=>it?it[1]+1:0),p.style];if(xt!==A.join()&&(Wt=[],At&&(l.remove(At.body),At.dispose()),xt=A.join(),At=gh(...A),l.add(At.body),se=new Ti(At.body.geometry,w),se.bind(At.body.skeleton,At.body.bindMatrix),se.frustumCulled=!1,se.renderOrder=6,At.body.add(se)),At.pose(),se.visible=mobs.some(it=>it.hp>0&&it.arrival<=0&&it.y>=p.y-12&&it.y-p.y<135&&Ve(it.x-p.x)<(it.type===4?68:44)),At.body.position.y=M(p.x,p.y)+2,!p.k&&dash>0){let it=(1-dash/.235)*un*2;At.body.position.y+=46*(1-Ue(it)),At.body.position.x-=Ue(heading)*46*me(it),At.body.position.z-=me(heading)*46*me(it)}kt.position.set(p.x,M(p.x,p.y)+2,p.y),It.visible=dawn(),$.visible=crypt()&&!dawn(),Jt.visible=D.visible=!crypt();for(let it of l.children)it.userData.ring&&(it.visible=!crypt());dawn()?(l.background.setHex(1445660),d.color.setHex(clearRoom()?16773066:16757879)):crypt()?(ct.material.color.setHex(clearRoom()?6422430:10696262),Yt.color.setHex([0,16752701,8519525,16728865][p.room]),l.background.setHex(526353),d.color.setHex([0,12899839,9758905,16746087][p.room])):(l.background.setHex(2503486),d.color.setHex(16769199));let I=performance.now();a&&I-a>52&&I-a<1900?r++:r=ps(0,r-1),!s&&r>=7&&o(),a=I,!L.version&&e.width&&(L.needsUpdate=!0),!E.version&&t.width&&(E.needsUpdate=!0),(_t!==W||Dt!==H)&&(n.setPixelRatio(s?.86:$n(1.15,devicePixelRatio)),n.setSize(W,H,!1),c.aspect=W/H,c.updateProjectionMatrix(),_t=W,Dt=H);let X=M(cx,cy),nt=H/(.689*Z*1.06);if(c.far=nt+$n(1650,nt*1.25),c.updateProjectionMatrix(),c.position.set(cx,X+nt*.705,cy+nt*.709),c.lookAt(cx,X+28,cy),c.updateMatrixWorld(),d.position.set(cx-600,920,cy-550),d.target.position.set(cx,0,cy),m.position.set(p.x+35,M(p.x,p.y)+135,p.y+48),m.color.setHex(p.k?6474751:16748600),m.intensity=2600+400*me(time*8)+swing*7100,crypt())f.color.setHex(13033213);else{let it=x((-cy-420)/340,0,1),Ct=x((cx-680)/430,0,1);d.color.setRGB(1-.46*it,.77-.34*Ct,.51+.49*it-.29*Ct),f.color.setRGB(.53-.16*Ct,.65-.28*Ct,.89-.41*Ct),p.night&&(d.color.multiplyScalar(.69),f.color.setRGB(.52,.46,.9))}zt=0}function dt(){Mt.setDrawRange(0,zt/3);for(let A of Object.values(Mt.attributes))A.clearUpdateRanges(),A.addUpdateRange(0,zt),A.needsUpdate=!0;if(n.render(l,c),swing>0&&dash<=0&&p.style!==3){let A=I=>(ht.set(0,I,0).applyMatrix4((p.style===1&&combo%2===0?At.off:At.grip).matrixWorld).project(c),[(1+ht.x)*W/2,(1-ht.y)*H/2]);Wt.push({time,tip:A(p.k?[54,32,86][p.style]:[67,46,56][p.style]),heel:A(p.k?[47,22,62][p.style]:18)})}Wt=Wt.filter(A=>time-A.time<.115).slice(-10)}return{trail:()=>Wt,rig:()=>At.body,point:Q,pick:Ft,begin:Pt,render:dt,faces:et,lightSpots:rt,economy:o,quality:()=>s?"Balanced":"High"}}return Sh(Om);})();
+ `)},D.receiveShadow=!0,l.add(D);let b={},v=new be,C=new Gs({flatShading:!0}),q=new ze,k={stone:new Vs(1),block:new Wn(1,1,1),cone:new zs(1,1,5),pillar:new wi(1,1,1,8),gem:new Ai(1),tile:new wi(1,1,1,36)};function G(A,I,X,nt,it,Ct,Xt,de,ye=0,Se=0,we=!1){let je=A+(we?"!":"")+"|"+Math.floor(I/650)+","+Math.floor(nt/650);v.position.set(I,X,nt),v.rotation.set(0,ye,Se),v.scale.set(it,Ct,Xt),v.updateMatrix(),(b[je]??=[]).push([v.matrix.clone(),new $t(de)])}let rt=[];function j(A,I,X=110,nt=!1){let it=M(A,I);for(let[Ct,Xt,de]of[[0,25,14],[14,21,9],[22,15,X-25],[X-8,19,9],[X,23,7]])G("pillar",A,it+Ct+de/2,I,Xt,de,Xt,4277328,.392);for(let Ct=0;Ct<6.28;Ct+=un/2)G("block",A+Ue(Ct)*15,it+X*.55,I+me(Ct)*15,6,X*.72,6,9011833);for(let Ct of[-1,1])G("block",A+Ct*9,it+X*.52,I+13,2,X*.6,3,13545591),G("gem",A+Ct*9,it+X*.76,I+14,4,9,3,15314505);for(let Ct of[25,X-9])G("pillar",A,it+Ct,I,18,3,18,11041604);nt?(G("pillar",A,it+X+11,I,18,10,18,5648667),G("gem",A,it+X+30,I,11,21,11,16755251,0,.12,!0),rt.push([A,X+28,I])):G("cone",A,it+X+43,I,21,78,21,3356485)}function ft(A,I){let X=M(A,I);for(let nt of[-1,1]){j(A+nt*88,I,152),j(A+nt*145,I+18,76,!0);for(let it=0;it<7;it++)G("block",A+nt*(185+it*32),M(A+nt*(185+it*32),I)+27,I,31,58+h()*45,38,4605778);for(let it=0;it<7;it++){let Ct=it*.225;G("block",A+nt*Ue(Ct)*84,X+128+me(Ct)*91,I,30,21,44,7368038,0,nt*Ct)}}G("gem",A,X+220,I+24,13,24,9,16760148,0,0,!0)}ft(0,-389),ft(0,-1080);for(let A of[-1,1])for(let I of[-1,1])j(A*161,I*148,I<0?92:48,!0),j(A*353,I*260,65+h()*95);G("tile",0,0,0,121,6,121,2631722);for(let A=0;A<32;A++){let I=A*un/16;G("block",me(I)*115,4,Ue(I)*115,21,4,12,10127202,I),G("block",me(I)*76,3.6,Ue(I)*76,3,2,A%2?29:61,12292937,I)}for(let A of[29,47,97,106]){let I=new xe(new Hs(A,1.5,5,60),new ze({color:12030808}));I.userData.ring=!0,I.rotation.x=un/2,I.position.y=5,l.add(I)}for(let A=0;A<2850;A++){let I=(h()-.5)*4330,X=(h()-.5)*3150,nt=M(I,X);if(ui(I,X)<180||$n(Ve(X+me(I/159)*57),Ve(I+me(X/122)*55))<85)continue;let it=h(),Ct=Ve(I)>1550||Ve(X)>1130;if(it<.14&&(Ct||Ve(I)>296&&h()<.41)){let Xt=Ct?140+h()*180:40+h()*63;G("pillar",I,nt+Xt*.21,X,5,Xt*.62,5,4404010);for(let de=0;de<4;de++)G("cone",I,nt+Xt*(.38+.15*de),X,Xt*(.27-.042*de),Xt*.52,Xt*(.25-.04*de),[1452328,2111535,2572085,3690821][de],h()*3,.05)}else if(it<.42){let Xt=Ct?65+h()*90:5+h()*24;G("stone",I,nt,X,Xt,Xt*(.48+h()),Xt*.88,h()<.5?4277319:7039842,h()*5,h())}else{let Xt=h()<.5?7827513:4544818;for(let de=0;de<4;de++)G("cone",I+h()*15,nt+4,X+h()*14,2,9+h()*16,2,Xt,h()*5,h()-.5)}}for(let A=0;A<85;A++){let I=h()*2820-1410,X=h()*1900-950;if(!(ui(I,X)<460||$n(Ve(I),Ve(X))<80))if(A%3===0)j(I,X,h()*90+40,A%2===0);else for(let nt=0;nt<6;nt++)G("gem",I+h()*40,M(I,X)+14,X+h()*25,7,20+h()*38,7,I<-800?8650649:I>820?16740404:6929663,h()*5,h()-.5,!1)}for(let A=0;A<690;A++){let I=h()*2220-1110,X=(h()>.5?1:-1)*(63+h()*132)-me(I/122)*55;A%2&&([X,I]=[I*1.35,X]);let nt=ui(X,I);if(nt<129||nt>1700)continue;let it=M(X,I),Ct=I<-580,Xt=X>680;if(A%8===0){G("block",X,it-1,I,9+h()*17,4,9+h()*13,6578003,h()*.8,.09);continue}let de=Ct?7703442:Xt?8799029:h()<.45?6649149:3822379;for(let ye=-2;ye<=2;ye++){let Se=h()*6,we=8+h()*18;G("cone",X+ye*2,it+we*.29,I+me(Se)*4,1.8,we,2.6,de,Se,ye*.41)}if(A%4===0)for(let ye=0;ye<3;ye++)G("gem",X+ye*4-4,it+8+h()*7,I+h()*6,2,3,2,Ct?11591405:Xt?14845751:A%3?12094016:12012370,h()*5,.5)}for(let A=0;A<44;A++){let I=A*un/22,X=Ue(I)*134,nt=me(I)*134;$n(Ve(X),Ve(nt))<33||(G("block",X,1,nt,12,3,17,5786433,-I,.02),A%3===0&&G("gem",X,3,nt,3,4,3,16765568,0,0,!0))}let $=new yn,pt=new en({color:4539477,roughness:.78}),yt=new en({color:12947782,metalness:.4}),wt=new en({color:2303026}),Yt=new ze({color:16756034}),Qt=new Map;function K(A,I,X,nt,it,Ct,Xt,de,ye=0,Se=0){let we=A+de.id;Qt.has(we)||Qt.set(we,{shape:A,material:de,items:[]}),v.position.set(I,X,nt),v.scale.set(it,Ct,Xt),v.rotation.set(0,ye,Se),v.updateMatrix(),Qt.get(we).items.push(v.matrix.clone())}for(let A of[-1,1]){for(let I=-7;I<=7;I++){let X=50*I;if(Ve(I)>1)for(let nt=0;nt<(A<0?4:1);nt++)K("block",X,nt*35+12,A*288,49,34,34,(I+nt)%2?pt:wt);if(Ve(I)<6)for(let nt=0;nt<3;nt++)K("block",A*380,nt*32+12,X,36,31,49,(I+nt)%2?pt:wt)}for(let I of[-76,76]){K("pillar",I,84,-268,19,168,19,pt);for(let X of[20,121,150])K("pillar",I,X,-268,24,6,24,yt);K("cone",I,193,-268,24,64,24,wt),K("block",I*.5,152,-269,99,17,27,yt,0,I>0?-.54:.54)}for(let I of[-100,110]){let X=A*188;K("pillar",X,42,I,19,84,19,pt);for(let nt of[8,69,85])K("pillar",X,nt,I,26,7,26,yt);K("gem",X,107,I,12,20,12,Yt);for(let nt of[-1,1])K("cone",X+nt*18,99,I,4,30,4,yt)}}for(let A=0;A<28;A++){let I=A*un/14;K("block",me(I)*118,1,Ue(I)*118,25,3,10,yt,I),K("block",me(I)*86,1,Ue(I)*86,3,3,A%2?16:48,pt,I)}for(let A of[-1,1]){for(let I=0;I<8;I++){let X=A*(117+I*32);for(let nt=0;nt<4;nt++)K("stone",X+h()*17,1,-259+h()*35,6+h()*13,4+h()*17,8+h()*11,wt,h()*4,.26);if(I%3===0)for(let nt=0;nt<4;nt++){let it=9+h()*22,Ct=X+nt*5,Xt=-228+h()*14;K("pillar",Ct,it/2,Xt,2,it,2,yt),K("gem",Ct,it+3,Xt,1.6,4,1.6,Yt)}}for(let I of[-160,0,163]){let X=A*349;K("block",X,17,I,30,34,66,wt,.12),K("block",X,39,I,37,11,72,pt,.12),K("block",X,46,I,19,3,4,yt),K("block",X,46,I,4,3,34,yt)}}for(let{shape:A,material:I,items:X}of Qt.values()){let nt=new Ei(k[A],I,X.length);X.forEach((it,Ct)=>nt.setMatrixAt(Ct,it)),nt.castShadow=!0,nt.receiveShadow=!0,$.add(nt)}let O=new Xn(780,590);O.rotateX(-un/2);let lt=O.attributes.uv;for(let A=0;A<lt.count;A++)lt.setXY(A,lt.getX(A)*2.6,lt.getY(A)*2);let tt=new xe(O,new en({map:E,color:8616835}));tt.receiveShadow=!0,$.add(tt);let ct=new xe(new Wn(119,129,10),new ze({transparent:!0,opacity:.5,color:7117055}));ct.position.set(0,63,-270),$.add(ct),l.add($);let It=new yn;l.add(It);let ut=new en({color:9593668,roughness:.97}),Ht=new en({color:3617090}),mt=new ze({color:16759913}),Nt=new Map;function R(A,I,X,nt,it,Ct,Xt,de,ye=0,Se=0){let we=A+I.id;Nt.has(we)||Nt.set(we,{shape:A,mat:I,all:[]}),v.position.set(X,nt,it),v.rotation.set(0,ye,Se),v.scale.set(Ct,Xt,de),v.updateMatrix(),Nt.get(we).all.push(v.matrix.clone())}for(let A=0;A<32;A++){let I=A*un/16,X=me(I)*386,nt=Ue(I)*300;for(let it=0;it<3;it++)R("block",it===1?ut:Ht,X,5+it*14,nt,78,13,32,I);if(A%3===1){let it=nt>100?52:137;R("block",ut,X,it/2,nt,28,it,28,I),R("block",ut,X,it,nt,68,22,30,I),R("block",yt,X,it-11,nt,34,4,32,I)}for(let it of[78,122,218])R("block",it===122?yt:ut,me(I)*it,1,Ue(I)*it,it*.18,2,it===122?5:14,I);A%4||R("gem",mt,me(I)*97,3,Ue(I)*97,4,2,15,I)}for(let A of[-154,154]){R("block",ut,A,50,-55,36,104,33),R("block",Ht,A,8,-55,52,16,46),R("block",ut,A,110,-55,88,23,38);for(let I of[-1,1])R("block",yt,A+I*13,59,-37,2,76,2),R("block",Ht,A+I*9,75,-36,4,22,4,0,I*.82),R("block",mt,A+I*9,48,-36,2,22,4,0,-I*.82);R("gem",mt,A,109,-34,7,10,4)}for(let{shape:A,mat:I,all:X}of Nt.values()){let nt=new Ei(k[A],I,X.length);X.forEach((it,Ct)=>nt.setMatrixAt(Ct,it)),nt.castShadow=nt.receiveShadow=!0,It.add(nt)}let ue=tt.clone();ue.material=tt.material.clone(),ue.material.color.setHex(12819571),It.add(ue);let Jt=new yn;l.add(Jt);for(let[A,I]of Object.entries(b)){let X=A.split("|")[0],nt=new Ei(k[X.replace("!","")],X.endsWith("!")?q:C,I.length);I.forEach(([it,Ct],Xt)=>{nt.setMatrixAt(Xt,it),nt.setColorAt(Xt,Ct)}),nt.castShadow=!0,nt.receiveShadow=!0,Jt.add(nt)}let zt=0,Mt=new We,Vt=new Float32Array(54e4),gt=new Float32Array(54e4);Mt.setAttribute("position",new De(Vt,3).setUsage(ka)),Mt.setAttribute("color",new De(gt,3).setUsage(ka));let Gt=new xe(Mt,new ze({vertexColors:!0,side:Ke}));Gt.frustumCulled=!1;let se,w=new ze({color:16769707,depthFunc:ss,depthWrite:!1,transparent:!0,opacity:.24,side:Mn});Gt.castShadow=!0,Gt.renderOrder=2,l.add(Gt);let _=new Float32Array(42),V={};for(let A of[5,7])V[A]=Array.from({length:A},(I,X)=>[Ue(2*un*X/A),me(2*un*X/A)]);let et=(A,I,X,nt)=>{let it=M(A.x,A.y)+3-(A.arrival>0?(A.type===4?182:102)*$n(1,A.arrival/(A.type===4?.92:.48))**1.45:0),Ct=me(I),Xt=Ue(I),de=Ue(nt),ye=me(nt),Se=(je,Ye,dn)=>{if(A===p){let[Re,Ie,fn]=je,An=Ie[0]-Re[0],pn=Ie[1]-Re[1],mn=Ie[2]-Re[2],Cn=fn[0]-Re[0],rn=fn[1]-Re[1],Kn=fn[2]-Re[2],gn=pn*Kn-mn*rn,y=mn*Cn-An*Kn,B=An*rn-pn*Cn,Y=ui(gn,y,B)||1,J=(gn*Ct+y*Xt)/Y,z=B/Y,at=(y*Ct-gn*Xt)/Y,vt=z+at<0?-1:1,Lt=ps(0,vt*(-J*.56+z*.79-at*.25)),Rt=(1-$n(1,Math.abs(z+at)*.707))**3;dn=.66+.61*Lt+.48*Rt+.37*ps(0,vt*(z*.91+at*.41))**15+swing*.45}for(let Re=1;Re<je.length-1;Re++)for(let Ie of[0,Re,Re+1]){let[fn,An,pn]=je[Ie],mn=An*de+(pn-39)*ye,Cn=39+(pn-39)*de-An*ye-(A.died!==void 0?ps(0,time-A.died-.2)*91:0);if(zt>=Vt.length-3)return;Vt[zt]=A.x+X*(fn*Ct+mn*Xt),Vt[zt+1]=it+X*Cn*1.17,Vt[zt+2]=A.y+X*(mn*Ct-fn*Xt);let rn=dn*dn/60516;gt[zt++]=Ye[0]*Ye[0]*rn,gt[zt++]=Ye[1]*Ye[1]*rn,gt[zt++]=Ye[2]*Ye[2]*rn}},we=A.died!==void 0?ps(0,time-A.died-.2)*91:0;return Se.limb=(je,Ye,dn,Re,Ie,fn,An,pn)=>{let mn=Ye[0]-je[0],Cn=Ye[1]-je[1],rn=Ye[2]-je[2],Kn=ui(mn,Cn,rn)||1,gn=ui(Cn,rn),y=gn?rn/gn:1,B=gn?-Cn/gn:0,Y=-gn/Kn,J=-mn*B/Kn,z=mn*y/Kn,at=s?5:7,vt=V[at];for(let Tt=0;Tt<at;Tt++){let qt=vt[Tt][0]*fn,Kt=vt[Tt][1],oe=Kt*Y,fe=y*qt+J*Kt,ce=B*qt+z*Kt;for(let Bt=0;Bt<2;Bt++){let pe=Bt?Ye:je,ne=Bt?Re:dn,Pe=(Bt*at+Tt)*3,Nn=pe[0]+oe*ne,Ne=pe[1]+fe*ne;_[Pe]=A.x+X*(Nn*Ct+Ne*Xt),_[Pe+1]=it+X*(pe[2]+An+ce*ne-we)*1.17,_[Pe+2]=A.y+X*(Ne*Ct-Nn*Xt)}}let Lt=Ie[0]*Ie[0]/60516,Rt=Ie[1]*Ie[1]/60516,Zt=Ie[2]*Ie[2]/60516;function Ot(Tt,qt){let Kt=Tt*3;Vt[zt]=_[Kt],gt[zt++]=Lt*qt,Vt[zt]=_[Kt+1],gt[zt++]=Rt*qt,Vt[zt]=_[Kt+2],gt[zt++]=Zt*qt}if(!(zt+36*at>Vt.length))for(let Tt=0;Tt<at;Tt++){let qt=(Tt+1)%at,Kt=(.79+.36*(vt[Tt][1]*Xt+vt[Tt][0]*Ct)+pn)**2;if(Ot(Tt,Kt),Ot(qt,Kt),Ot(qt+at,Kt),Ot(Tt,Kt),Ot(qt+at,Kt),Ot(Tt+at,Kt),Tt&&qt){if(dn){let oe=(.65+pn)**2;Ot(0,oe),Ot(Tt,oe),Ot(qt,oe)}if(Re){let oe=(1.22+pn)**2;Ot(at,oe),Ot(at+Tt,oe),Ot(at+qt,oe)}}}},Se},st=new ml;function Q(A,I,X=0){return st.set(A,M(A,I)+X,I).project(c),[(1+st.x)*W/2,(1-st.y)*H/2]}function Ft(A,I){u.setFromCamera(new te(A*2/W-1,1-I*2/H),c);let X=u.intersectObject(crypt()?tt:D,!1)[0];if(X)return{x:X.point.x,y:X.point.z};let nt=u.ray,it=(M(cx,cy)-nt.origin.y)/nt.direction.y,Ct=new ml;for(let Xt=0;Xt<7;Xt++)nt.at(it,Ct),it=(M(Ct.x,Ct.z)-nt.origin.y)/nt.direction.y;return{x:Ct.x,y:Ct.z}}let _t,Dt,Ut=document.createElement("canvas");Ut.width=Ut.height=64;let ot=Ut.getContext("2d"),Et=ot.createRadialGradient(32,32,1,32,32,32);Et.addColorStop(0,"#09050ae6"),Et.addColorStop(1,"#09050a00"),ot.fillStyle=Et,ot.fillRect(0,0,64,64);let kt=new xe(new Xn(68,46),new ze({map:new Os(Ut),transparent:!0,depthWrite:!1}));kt.rotation.x=-un/2,l.add(kt);let At,xt,Wt=[],N,St,ht=new ml;function Pt(){(St!==Z||N!==p||!swing)&&(Wt=[]),St=Z,N=p;let A=[p.k,...p.worn.map(it=>it?it[1]+1:0),p.style];if(xt!==A.join()&&(Wt=[],At&&(l.remove(At.body),At.dispose()),xt=A.join(),At=gh(...A),l.add(At.body),se=new Ti(At.body.geometry,w),se.bind(At.body.skeleton,At.body.bindMatrix),se.frustumCulled=!1,se.renderOrder=6,At.body.add(se)),At.pose(),se.visible=mobs.some(it=>it.hp>0&&it.arrival<=0&&it.y>=p.y-12&&it.y-p.y<135&&Ve(it.x-p.x)<(it.type===4?68:44)),At.body.position.y=M(p.x,p.y)+2,!p.k&&dash>0){let it=(1-dash/.235)*un*2;At.body.position.y+=46*(1-Ue(it)),At.body.position.x-=Ue(heading)*46*me(it),At.body.position.z-=me(heading)*46*me(it)}kt.position.set(p.x,M(p.x,p.y)+2,p.y),It.visible=dawn(),$.visible=crypt()&&!dawn(),Jt.visible=D.visible=!crypt();for(let it of l.children)it.userData.ring&&(it.visible=!crypt());dawn()?(l.background.setHex(1445660),d.color.setHex(clearRoom()?16773066:16757879)):crypt()?(ct.material.color.setHex(clearRoom()?6422430:10696262),Yt.color.setHex([0,16752701,8519525,16728865,0,9165007,5358063][p.room]),l.background.setHex(526353),d.color.setHex([0,12899839,9758905,16746087,0,8898261,7906255][p.room])):(l.background.setHex(2503486),d.color.setHex(16769199));let I=performance.now();a&&I-a>52&&I-a<1900?r++:r=ps(0,r-1),!s&&r>=7&&o(),a=I,!L.version&&e.width&&(L.needsUpdate=!0),!E.version&&t.width&&(E.needsUpdate=!0),(_t!==W||Dt!==H)&&(n.setPixelRatio(s?.86:$n(1.15,devicePixelRatio)),n.setSize(W,H,!1),c.aspect=W/H,c.updateProjectionMatrix(),_t=W,Dt=H);let X=M(cx,cy),nt=H/(.689*Z*1.06);if(c.far=nt+$n(1650,nt*1.25),c.updateProjectionMatrix(),c.position.set(cx,X+nt*.705,cy+nt*.709),c.lookAt(cx,X+28,cy),c.updateMatrixWorld(),d.position.set(cx-600,920,cy-550),d.target.position.set(cx,0,cy),m.position.set(p.x+35,M(p.x,p.y)+135,p.y+48),m.color.setHex(p.k?6474751:16748600),m.intensity=2600+400*me(time*8)+swing*7100,crypt())f.color.setHex(13033213);else{let it=x((-cy-420)/340,0,1),Ct=x((cx-680)/430,0,1);d.color.setRGB(1-.46*it,.77-.34*Ct,.51+.49*it-.29*Ct),f.color.setRGB(.53-.16*Ct,.65-.28*Ct,.89-.41*Ct),p.night&&(d.color.multiplyScalar(.69),f.color.setRGB(.52,.46,.9))}zt=0}function dt(){Mt.setDrawRange(0,zt/3);for(let A of Object.values(Mt.attributes))A.clearUpdateRanges(),A.addUpdateRange(0,zt),A.needsUpdate=!0;if(n.render(l,c),swing>0&&dash<=0&&p.style!==3){let A=I=>(ht.set(0,I,0).applyMatrix4((p.style===1&&combo%2===0?At.off:At.grip).matrixWorld).project(c),[(1+ht.x)*W/2,(1-ht.y)*H/2]);Wt.push({time,tip:A(p.k?[54,32,86][p.style]:[67,46,56][p.style]),heel:A(p.k?[47,22,62][p.style]:18)})}Wt=Wt.filter(A=>time-A.time<.115).slice(-10)}return{trail:()=>Wt,rig:()=>At.body,point:Q,pick:Ft,begin:Pt,render:dt,faces:et,lightSpots:rt,economy:o,quality:()=>s?"Balanced":"High"}}return Sh(Om);})();
 /*! Bundled license information:
 
 three/build/three.core.js:
@@ -4061,6 +4061,164 @@ return a&&[1,2].includes(a.v)&&[0,1].includes(a.k)&&['x','y','hp','mp'].every(k=
 const active=k=>'ashveil.2.'+k,previous=k=>active(k)+'.previous',prefix='ashveil.archive.',seen=[],blocked=[],failures=[]
 let records=[],busy=false
 const dawn=()=>p?.room===4
+const ArchiveRules=(()=>{
+// Phase 3 rules-only prototype; no DOM, no global save mutation.
+const ARCHIVE={bounds:{x:347,y:257},shelfX:180,serpent:{x:0,y:-105},keeper:{x:0,y:-150}}
+const freshArchive=()=>({v:1,stage:'locked',clears:0,shortcut:false})
+function readArchive(raw){
+ if(raw===undefined)return freshArchive()
+ if(!raw||raw.v!==1||!['locked','sluice','causeway','keeper','complete'].includes(raw.stage)||!Number.isSafeInteger(raw.clears)||raw.clears<0||raw.clears>1e9||typeof raw.shortcut!=='boolean')throw Error('Invalid archive progress')
+ if(raw.shortcut!==(raw.clears>0)||raw.stage==='complete'&&!raw.shortcut||['locked','sluice'].includes(raw.stage)&&raw.shortcut)throw Error('Invalid archive checkpoint')
+ return {v:1,stage:raw.stage,clears:raw.clears,shortcut:raw.shortcut}
+}
+function advanceArchive(raw,event,{dawns=0}={}){
+ const s=readArchive(raw)
+ switch(event){
+  case 'discover': if(s.stage==='locked'&&dawns>0)s.stage='sluice';break
+  case 'open-sluice': if(s.stage==='sluice')s.stage='causeway';break
+  case 'serpent-defeated': if(s.stage==='causeway')s.stage='keeper';break
+  case 'keeper-defeated':if(s.stage==='keeper'&&s.clears<1e9){s.stage='complete';s.clears++;s.shortcut=true}break
+  case 'repeat':if(s.stage==='complete'&&s.clears<1e9)s.stage='causeway';break
+  default:throw Error('Unknown archive event')
+ }
+ return readArchive(s)
+}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const finite=(x)=>Number.isFinite(x)
+function pos(point){
+ if(!point||!finite(point.x)||!finite(point.y))throw Error('Invalid position')
+ return {x:clamp(point.x,-ARCHIVE.bounds.x,ARCHIVE.bounds.x),y:clamp(point.y,-ARCHIVE.bounds.y,ARCHIVE.bounds.y)}
+}
+function serpentRipples(player,velocity={x:0,y:0}){
+ const p=pos(player)
+ if(!finite(velocity.x)||!finite(velocity.y))throw Error('Invalid movement')
+ const center=pos({x:p.x+clamp(velocity.x,-240,240)*.25,y:p.y+clamp(velocity.y,-240,240)*.25})
+ return {kind:'ripple',duration:1.1,center,radius:65}
+}
+function keeperCast(cycle,player){
+ if(!Number.isInteger(cycle)||cycle<0)throw Error('Invalid cast cycle')
+ const p=pos(player)
+ if(cycle%3===0)return {kind:'tide',duration:2.05,safeShelfX:ARCHIVE.shelfX}
+ if(cycle%3===1)return {kind:'ripple',duration:1.1,center:p,radius:79}
+ return {kind:'current',duration:1.45,center:{x:0,y:clamp(p.y,-155,155)},halfWidth:48}
+}
+function dangerAt(cast,player){
+ const p=pos(player)
+ if(cast.kind==='tide')return Math.abs(p.x)<cast.safeShelfX
+ if(cast.kind==='ripple')return Math.hypot(p.x-cast.center.x,p.y-cast.center.y)<cast.radius
+ if(cast.kind==='current')return Math.abs(p.y-cast.center.y)<cast.halfWidth
+ throw Error('Unknown archive cast')
+}
+function nearestShelf(player){
+ const p=pos(player)
+ return {x:(p.x<0?-1:1)*(ARCHIVE.shelfX+50),y:p.y}
+}
+// Only one event at resolution. Water is a telegraphed strike, not a collision wall.
+function resolveArchiveCast(cast,player,{evading=false}={}){
+ return {hit:!evading&&dangerAt(cast,player),waterHigh:cast.kind==='tide'}
+}
+
+return {ARCHIVE,freshArchive,readArchive,advanceArchive,serpentRipples,keeperCast,dangerAt,nearestShelf,resolveArchiveCast}
+})();
+const archiveRoom=()=>p?.room===5||p?.room===6
+const northArchiveGate=()=>M.abs(p.x)<65&&p.y< -210
+const nearSluice=()=>hypot(p.x,p.y-128)<62
+const archiveProgress=()=>ArchiveRules.readArchive(p?.archive)
+function archiveMenu(){
+ let s=archiveProgress(),r=archiveRoom()
+ let action=''
+ if(dawn()&&clearRoom()&&northArchiveGate())action='<button onclick="enterArchive(false)">Enter the Drowned Archive</button>'
+ else if(dawn()&&clearRoom())action='<p>Walk to the northern gate of the Court of First Light to discover the flooded causeway.</p>'
+ else if(!crypt()&&here()&&s.shortcut)action='<button onclick="enterArchive(true)">Use sanctuary shortcut</button>'
+ else if(!crypt()&&!here()&&s.shortcut)action='<p>Return to the Sunfall healing mosaic to use the shortcut.</p>'
+ else if(p.room===5&&s.stage==='sluice')action=nearSluice()?'<button onclick="openSluice()">Open sluice</button>':'<p>Walk to the amber sluice seal near the southern landing.</p>'
+ else if(p.room===5&&s.stage==='keeper')action=northArchiveGate()?'<button onclick="enterKeeper()">Descend to the keeper</button>':'<p>The serpent is defeated. Walk to the northern gate.</p>'
+ else if(p.room===6&&s.stage==='complete')action='<button onclick="returnArchive(true)">Return to the sanctuary</button>'
+ else if(!r&&!s.shortcut)action='<p>Defeat Oruun, then discover the Court northern gate.</p>'
+ show('<small>First Age · Chapter II</small><h2>The Drowned Archive</h2><p>The bronze river serpent tracks your footsteps. The keeper raises the tide; climb either marked side shelf, or time an evade. Currents and ripples warn before striking.</p>'+action+(r&&s.stage!=='complete'?'<button onclick="returnArchive(false)">Retreat · keep checkpoints</button>':'')+'<button onclick="resume()">Back</button>')
+}
+function enterArchive(shortcut){
+ let s=archiveProgress()
+ if(duel||!save())return
+ if(shortcut){if(!here()||!s.shortcut)return;p.origin=[p.x,p.y,p.vale]}
+ else if(!dawn()||!clearRoom()||!northArchiveGate())return
+ if(s.stage==='locked')s=ArchiveRules.advanceArchive(s,'discover',{dawns:p.dawns})
+ if(s.stage==='complete'){s=ArchiveRules.advanceArchive(s,'repeat');if(s.stage==='complete')return archiveMenu()}
+ p.archive=s;p.room=s.stage==='keeper'?6:5;p.fallen=0;p.vale=true;p.x=0;p.y=205
+ relocate('Drowned Archive ◆ '+(s.stage==='sluice'?'Open the amber sluice':s.stage==='keeper'?'The keeper awaits':'Watch the ripples'))
+}
+function openSluice(){
+ if(p.room!==5||!nearSluice()||archiveProgress().stage!=='sluice'||!save())return
+ p.archive=ArchiveRules.advanceArchive(p.archive,'open-sluice');relocate('Sluice open ◆ River serpent')
+}
+function enterKeeper(){
+ if(p.room!==5||!clearRoom()||archiveProgress().stage!=='keeper'||!northArchiveGate()||!save())return
+ p.room=6;p.fallen=0;p.x=0;p.y=205;relocate('The Drowned Keeper ◆ Seek raised shelves')
+}
+function returnArchive(won){
+ if(!archiveRoom()||!save())return
+ if(won){if(archiveProgress().stage!=='complete')return;p.x=p.y=0;p.vale=true}
+ else{if(!confirm('Retreat? Archive checkpoints and earned rewards are retained.'))return;[p.x,p.y,p.vale]=p.origin}
+ p.origin=null;p.room=p.fallen=0;relocate(won?'Shortcut unlocked ◆ Sunfall sanctuary':'Archive checkpoint saved')
+}
+function archiveWorld(){
+ mobs=mobs.filter(m=>m.hp>0)
+ let s=archiveProgress()
+ if(p.room===5&&s.stage!=='causeway'||p.room===6&&s.stage!=='keeper'||p.fallen||mobs.length)return
+ let keeper=p.room===6,loc=keeper?ArchiveRules.ARCHIVE.keeper:ArchiveRules.ARCHIVE.serpent
+ spawn(loc.x,loc.y,keeper?4:3,0)
+ let m=mobs.at(-1);m.divine=keeper?'Drowned Keeper':'Bronze River Serpent';m.archive=keeper?'keeper':'serpent';m.phase=0;m.level=keeper?6:5;m.wait=1
+ m.hp=m.max=M.round((keeper?850:420)*(1+min(4,s.clears)*.18)*(p.night?1.45:1));m.force=p.night?1.3:1
+}
+function archiveFight(m,dt){
+ m.hit-=dt;m.slow-=dt;m.wait-=dt
+ if(m.cast){
+  let z=m.cast;z.t-=dt;steer(m,0,0,0,dt)
+  if(z.t<=0){
+   if(z.kind==='ripple')dodgeTest(m,[{...z.center,r:z.radius}])
+   else if(evade&&time-evade.time<=.21&&ArchiveRules.dangerAt(z,evade))dodgeTest(m,[{x:evade.x,y:evade.y,r:1}])
+   if(ArchiveRules.dangerAt(z,p))damage((m.archive==='keeper'?42:26)*m.force,m)
+   effect(m,55,'#67d5e6',.34);m.cast=null;m.wait=(m.archive==='keeper'?1.15:1.4)/(p.night?1.15:1)
+  }return
+ }
+ if(m.wait<=0){
+  let z=m.archive==='keeper'?ArchiveRules.keeperCast(m.phase++,p):ArchiveRules.serpentRipples(p,{x:vx,y:vy})
+  let label=z.kind==='tide'?'Rising tide · Reach a shelf':z.kind==='current'?'Current · Leave the band':'Ripples · Change direction'
+  m.cast={...z,t:z.duration,label,eclipse:true};focus=m;return
+ }
+ let d=dist(m),a=atan2(p.y-m.y,p.x-m.x)
+ steer(m,cos(a)*200,sin(a)*200,d>85?(m.archive==='keeper'?90:128)*(m.slow>0?.6:1):0,dt)
+}
+function archiveVictory(m){
+ if(!archiveRoom()||p.fallen)return
+ let keeper=m.archive==='keeper',s=archiveProgress()
+ if(s.stage!==(keeper?'keeper':'causeway'))return
+ p.archive=ArchiveRules.advanceArchive(s,keeper?'keeper-defeated':'serpent-defeated')
+ p.fallen=1;p.kills++;p.gold+=keeper?125:35;p.skill+=keeper?4:2;gain(keeper?165:65)
+ if(keeper){scatter(m,true);p.hp=life();p.flask=3;say('Archive reclaimed ◆ Shortcut unlocked')}
+ else{scatter(m,false);say('Serpent defeated ◆ Northern gate')}
+ save()
+}
+function archiveArt(){
+ if(!archiveRoom())return
+ const polygon=(coords,fill,stroke)=>{
+  g.beginPath();coords.forEach(([x,y],i)=>{let v=place(x,y,4);if(i)g.lineTo(...v);else g.moveTo(...v)});g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}
+ }
+ g.save();g.lineWidth=2
+ polygon([[-347,-257],[347,-257],[347,257],[-347,257]],'#176b8735')
+ if(p.room===5&&archiveProgress().stage==='sluice'){outline(0,128,35,'#ffd185','#dba04c55');let [a,b]=place(0,128,12);g.fillStyle='#ffe6a7';g.textAlign='center';g.font='bold 13px Georgia';g.fillText('SLUICE',a,b)}
+ if(p.room===6){
+  for(const sign of [-1,1])polygon([[sign*180,-257],[sign*347,-257],[sign*347,257],[sign*180,257]],'#6dc6c51d','#9af8e1')
+ }
+ for(let m of mobs)if(m.archive&&m.cast&&m.hp>0){
+  let z=m.cast
+  if(z.kind==='tide')polygon([[-z.safeShelfX,-257],[z.safeShelfX,-257],[z.safeShelfX,257],[-z.safeShelfX,257]],'#329bc76a','#d7faff')
+  else if(z.kind==='current')polygon([[-347,z.center.y-z.halfWidth],[347,z.center.y-z.halfWidth],[347,z.center.y+z.halfWidth],[-347,z.center.y+z.halfWidth]],'#ffac544b','#ffd7aa')
+  else{outline(z.center.x,z.center.y,z.radius,'#a7fbff','#36b6b755');outline(z.center.x,z.center.y,z.radius*(1-z.t/z.duration),'#eefaff')}
+ }
+ g.restore()
+}
+
 const monoliths=[[-154,-55],[154,-55]]
 const pathsOfLight=[
  ['Still water','Restore 12% of maximum life.','#78e7cf'],
@@ -4071,7 +4229,7 @@ function temple(){
  if(duel)return
  let done=dawn()&&clearRoom()
  let choices=p.dawns?'<h3>Choose a spell</h3><p>Each spell modifies '+skills[p.k][2]+'. Hit at least one enemy to trigger healing. Switch freely between fights.</p>'+pathsOfLight.map(([name,line,col],i)=>'<button style="display:block;width:96%;color:'+col+'" onclick="chooseLight('+i+')">'+(p.light===i?'◆ ':'')+name+'<i>'+line+'</i></button>').join(''):''
- show('<small>First Age · Chapter I</small><h2>Court of First Light</h2><p>Before the valley had a sun, two Watchers carried the dawn between them. Oruun, god of the eclipse, swallowed their light. Break their stone shells and take it back.</p><p>'+(done?'The dawn returns. You have earned three spells.':dawn()?'When the eclipse falls, shelter in the turquoise circle or use a timed evade. Fallen Watchers stay defeated through retries.':'Recommended level 5. Defeat the Watchers and Oruun to unlock three spells for this hero. Each victory strengthens the next eclipse.')+'</p><button onclick="resume()">Back</button>'+(dawn()?'<button onclick="returnLight()">'+(done?'Return with the dawn':'Leave and reset')+'</button>':crypt()?'<i>Finish or leave the crypt to travel.</i>':'<button onclick="enterLight()">Enter court</button>')+choices)
+ show('<small>First Age · Chapter I</small><h2>Court of First Light</h2><p>Before the valley had a sun, two Watchers carried the dawn between them. Oruun, god of the eclipse, swallowed their light. Break their stone shells and take it back.</p><p>'+(done?'The dawn returns. You have earned three spells.':dawn()?'When the eclipse falls, shelter in the turquoise circle or use a timed evade. Fallen Watchers stay defeated through retries.':'Recommended level 5. Defeat the Watchers and Oruun to unlock three spells for this hero. Each victory strengthens the next eclipse.')+'</p><button onclick="resume()">Back</button>'+(dawn()?'<button onclick="returnLight()">'+(done?'Return with the dawn':'Leave and reset')+'</button>':crypt()?'<i>Finish or leave the crypt to travel.</i>':'<button onclick="enterLight()">Enter court</button>')+choices+(done?'<button onclick="archiveMenu()">Drowned Archive ›</button>':''))
 }
 function chooseLight(i){
  if(!p.dawns||!pathsOfLight[i])return
@@ -4160,8 +4318,8 @@ function eclipseArt(){
  }
 }
 
-const halls=['','The Ossuary','Lantern Vault','Choir of Ash','Court of First Light']
-const waves=[[],[2,5,5,2],[7,3,8],[4,2,7],[3,3,4]]
+const halls=['','The Ossuary','Lantern Vault','Choir of Ash','Court of First Light','Flooded Causeway','Drowned Archive']
+const waves=[[],[2,5,5,2],[7,3,8],[4,2,7],[3,3,4],[3],[4]]
 const crypt=()=>!!p?.room&&!duel
 const columns=[[-188,-100],[188,-100],[-188,110],[188,110]]
 const outside=[[-161,148],[161,148],[-161,-148],[161,-148],[-353,260],[353,260],[-353,-260],[353,-260]]
@@ -4275,6 +4433,7 @@ function stormArt(){
 }
 
 function roomWorld(){
+ if(archiveRoom())return archiveWorld()
  if(dawn())return dawnWorld()
  mobs=mobs.filter(m=>m.hp>0)
  waves[p.room].forEach((type,i)=>{
@@ -4286,7 +4445,8 @@ function roomWorld(){
  })
 }
 function descent(){
- if(dawn())return temple()
+ if(archiveRoom())return archiveMenu()
+ if(dawn())return clearRoom()&&northArchiveGate()?archiveMenu():temple()
  if(duel)return
  let done=clearRoom(),inside=crypt(),last=p.room===3
  show('<small>Frost Abbey · Descent '+(p.runs+1)+'</small><h2>'+(inside?halls[p.room]:'The Hollow Crypt')+'</h2><p>Three chambers lie beneath the abbey. Defeat each pack to open the northern seal. Each cleared chamber yields a cache. The final cache guarantees a legendary item.</p><p>'+halls.slice(1,4).map((h,i)=>(i+1<p.room?'✓ ':p.room===i+1?'◆ ':'◇ ')+h).join(' &nbsp; ')+'</p><p>'+(inside?(done?'Seal broken. Claim your cache.':'Progress saves after each kill. Leaving now resets this run.'):'Recommended level 4 · Level 7 in Nightfall. Returning restores your world position.')+'</p><button onclick="resume()">Back</button>'+(inside?done?'<button onclick="advanceRoom()">'+(last?'Claim and return':'Claim and descend')+'</button>':'<button onclick="leaveCrypt()">Abandon run</button>':'<button onclick="advanceRoom()">Enter crypt</button>'))
@@ -4295,7 +4455,7 @@ function relocate(msg){
  fields=[];chill=0;clearCombat();mobs=[];shots=[];fx=[];vx=vy=dash=swing=0;focus=queued=target=null;shield=2;cx=p.x;cy=p.y;lastRegion=biome();lastUI=-1;resume();save();say(msg)
 }
 function advanceRoom(){
- if(dawn())return
+ if(dawn()||archiveRoom())return
  if(duel||p.room&&!clearRoom()||!save())return
  if(p.room&&p.pack.length>=24){show('<h2>Cache held</h2><p>Your pack is full. Equip or sell an item, then claim the cache. The seal will stay open.</p><button onclick="inventory()">Open pack</button><button onclick="resume()">Back</button>');return}
  let loot=''
@@ -4314,7 +4474,7 @@ function leaveCrypt(won=false,loot=''){
 const unique=i=>p.worn[i]?.[1]===4
 const legend=i=>[p.k?'Winterglass':'Emberwake','Gravekeeper’s Mail','Hourglass of Ash'][i]
 const gift=i=>[p.k?'Every shard fires a fan of three':gun()?'Every round triggers a fire ring':'Every cleave hits a full circle','Recover 12% life per kill','Evade recharges twice as fast'][i]
-const domain=()=>dawn()?5:p.room|| (p.vale?0:4)
+const domain=()=>archiveRoom()?p.room+1:dawn()?5:p.room|| (p.vale?0:4)
 let tagsOnFloor=[]
 function scatter(m,boss=false,chance=random()){
  const tier=chance<(boss?.12:.01)?4:boss?(random()<.25?3:2):m.elite?(random()<.12?3:2):0
@@ -4424,11 +4584,13 @@ function extras(a,n){
  a.night??=false
  let item=b=>Array.isArray(b)&&b.length===4&&n(b[0],2)&&n(b[1],4)&&b[1]>0&&n(b[2],1000000000)&&b[2]>0&&n(b[3],3)
  a.floorLoot??=[]
- if(!Array.isArray(a.floorLoot)||a.floorLoot.length>150||!a.floorLoot.every(v=>v&&item(v.a)&&n(v.zone,5)&&[v.x,v.y].every(x=>Number.isFinite(x)&&M.abs(x)<1e12)))throw Error('Invalid ground loot')
+ if(!Array.isArray(a.floorLoot)||a.floorLoot.length>150||!a.floorLoot.every(v=>v&&item(v.a)&&n(v.zone,7)&&[v.x,v.y].every(x=>Number.isFinite(x)&&M.abs(x)<1e12)))throw Error('Invalid ground loot')
  a.floorLoot=a.floorLoot.map(({x,y,zone,a})=>({x,y,zone,a}))
  a.pack??=[];a.worn??=[null,null,null];a.tree??=0;a.room??=0;a.runs??=0;a.fallen??=0;a.origin??=null
  if(!Array.isArray(a.pack)||a.pack.length>24||!a.pack.every(item)||!Array.isArray(a.worn)||a.worn.length!==3||!a.worn.every((b,i)=>b===null||item(b)&&b[0]===i)||!n(a.tree,63)||a.tree.toString(2).split('1').length-1>floor(a.l/2)||((a.tree&42)>>1)&~a.tree)throw Error('Invalid equipment or skills')
- if(!n(a.room,4)||a.room===4&&(![0,1,2,3,7].includes(a.fallen)||a.fallen===7&&!a.dawns)||!n(a.runs)||!n(a.fallen,(1<<waves[a.room].length)-1)||a.room&&(!a.vale||!Array.isArray(a.origin)||a.origin.length!==3||!a.origin.slice(0,2).every(v=>Number.isFinite(v)&&M.abs(v)<1e12)||typeof a.origin[2]!=='boolean'||M.abs(a.x)>360||M.abs(a.y)>270))throw Error('Invalid dungeon progress')
+ if(a.archive!==undefined){a.archive=ArchiveRules.readArchive(a.archive);if(!a.dawns)throw Error('Archive before First Light')}
+ if(a.room===5&&(!a.archive||!['sluice','causeway','keeper'].includes(a.archive.stage)||a.fallen!==(a.archive.stage==='keeper'?1:0))||a.room===6&&(!a.archive||!['keeper','complete'].includes(a.archive.stage)||a.fallen!==(a.archive.stage==='complete'?1:0)))throw Error('Invalid archive room')
+ if(!n(a.room,6)||a.room===4&&(![0,1,2,3,7].includes(a.fallen)||a.fallen===7&&!a.dawns)||!n(a.runs)||!n(a.fallen,(1<<waves[a.room].length)-1)||a.room&&(!a.vale||!Array.isArray(a.origin)||a.origin.length!==3||!a.origin.slice(0,2).every(v=>Number.isFinite(v)&&M.abs(v)<1e12)||typeof a.origin[2]!=='boolean'||M.abs(a.x)>360||M.abs(a.y)>270))throw Error('Invalid dungeon progress')
  if(!a.room)a.origin=null
 }
 
@@ -4444,7 +4606,7 @@ function decode(raw,k){
  if(!Array.isArray(a.jobs)||a.jobs.length!==4||!a.jobs.every(x=>n(x))||!n(a.claimed,15)||!n(a.charm,4)||(a.charm&&!(a.claimed&(1<<(a.charm-1)))))throw Error('Invalid relics')
  extras(a,n)
  let b={}
- for(let t of [...Object.keys(fresh(a.k)),'dawns','light','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials'])if(t in a)b[t]=a[t]
+ for(let t of [...Object.keys(fresh(a.k)),'dawns','light','archive','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials'])if(t in a)b[t]=a[t]
  if(b.v===1&&!('vale'in b)){b.vale=false;b.intro=true}
  b.v=2;b.skill??=0;b.rest??=0;b.vale??=true;b.intro??=true
  return b
@@ -4575,7 +4737,7 @@ function resume(){modal.hidden=true;live=!!p;last=null;reset()}
 function show(s){live=false;reset();panel.innerHTML=s;modal.hidden=false;panel.scrollTop=0}
 function help(){show('<h2>The Hollow Crypt</h2><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Recover missed items in Hero → Pack → Lost loot. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
 const life=()=> (p.k?100:150)+12*(p.l-1)+20*p.t[1]+6*p.gear[1]+9*bonus(1),power=()=> (p.k?17:25)+3*p.l+4*p.gear[0]+5*p.t[0]+3*rank()+2*p.trials+3*bonus(0),need=()=>50+p.l*20,points=()=>p.l-1-p.t.reduce((a,b)=>a+b,0),cost=i=>20+10*p.gear[i]
-function menu(){let saved=save();if(duel){show('<h2>'+masters[duel.style]+'</h2><p>Trial paused. Retreat keeps your character progress.</p><button onclick="downloadSave()">Export save</button><button onclick="finish(false)">Retreat</button><button onclick="resume()">Resume</button>');return}show('<h2>'+names[p.k]+' · '+p.l+'</h2><p>'+power()+' damage · '+life()+' life · '+p.gold+' gold<br>'+p.kills+' slain · '+p.boss+' crowns · '+p.xp+'/'+need()+' XP</p><button class=arsenalLink onclick="temple()">Court of First Light · '+(p.dawns?pathsOfLight[p.light][0]:'Chapter I')+'</button><button class=arsenalLink onclick="armory()">Armory · '+stance()[0]+' ›</button><div class=mainlinks><button onclick="inventory()">Pack '+p.pack.length+'/24</button><button onclick="paths()">Skills · '+unspent()+'</button><button onclick="descent()">'+(dawn()?'Court':'Hollow Crypt')+'</button></div><p>Mastery '+rank()+' · '+p.skill%12+'/12 marks · '+p.rest+' rested kills</p><i>'+(rank()>=1?'◆':'◇')+' Rank 1 · '+(p.k?'Every third shot splits into a fan':gun()?'Every third shot triggers a fire ring':'Every third cleave strikes all around you')+'<br>'+(rank()>=3?'◆':'◇')+' Rank 3 · Wider '+skills[p.k][2]+'</i>'+(crypt()?'':'<button onclick="challenge()">Trial · Lv '+threshold()+'</button>')+'<button onclick="huntMode()">Difficulty · '+(p.night?'Nightfall':'Hunt')+'</button><button onclick="setCamera((cameraIndex+1)%3)">Camera · '+zoomNames[cameraIndex]+'</button><button onclick="toggleEffects()">Effects · '+(reduced?'Reduced':'Full')+'</button><button onclick="switchGraphics()">'+(low?'Enable 3D':engine?'3D · '+engine.quality():'Classic view')+'</button><button onclick="contracts()">Veyra · Relics</button><button onclick="travel()">'+(crypt()?dawn()?'Court options':'Crypt options':p.vale?'Travel to wilderness':'Return to Sunfall Vale')+'</button><hr>Talents ◆ '+points()+' available<br>'+['Power','Life','Haste'].map((n,i)=>'<button onclick="train('+i+')" '+(points()?'':'disabled')+'>'+n+' '+p.t[i]+' +</button>').join('')+'<hr>Forge ◆ Upgrade gear with gold<br>'+[p.k?'Staff':'Blade','Armor','Focus'].map((n,i)=>'<button onclick="forge('+i+')" '+(p.gold>=cost(i)?'':'disabled')+'>'+n+' +'+p.gear[i]+'<i>'+cost(i)+' gold</i></button>').join('')+'<i>Focus speeds mana recovery.</i><hr>Support rune<br>'+['Leech','Fury','Echo'].map((n,i)=>'<button onclick="p.rune='+i+';menu()">'+(p.rune===i?'◆ ':'')+n+'</button>').join('')+'<i>'+['Heal 3 life per enemy hit','Deal 35% more damage','Specials cost half mana'][p.rune]+'</i><hr><p>'+(saved?'Saved in this browser':'Save paused. Export before leaving.')+'</p><button onclick="vault()">Save vault</button><button onclick="downloadSave()">Export save</button><button onclick="file.click()">Import save</button><button onclick="help()">Help</button><button onclick="sound=!sound;menu()">Sound '+(sound?'on':'off')+'</button><button onclick="heroSelect()">Heroes</button><button onclick="resume()">Resume</button>')}
+function menu(){let saved=save();if(duel){show('<h2>'+masters[duel.style]+'</h2><p>Trial paused. Retreat keeps your character progress.</p><button onclick="downloadSave()">Export save</button><button onclick="finish(false)">Retreat</button><button onclick="resume()">Resume</button>');return}show('<h2>'+names[p.k]+' · '+p.l+'</h2><p>'+power()+' damage · '+life()+' life · '+p.gold+' gold<br>'+p.kills+' slain · '+p.boss+' crowns · '+p.xp+'/'+need()+' XP</p><button class=arsenalLink onclick="temple()">Court of First Light · '+(p.dawns?pathsOfLight[p.light][0]:'Chapter I')+'</button><button class=arsenalLink onclick="archiveMenu()">Drowned Archive · Chapter II</button><button class=arsenalLink onclick="armory()">Armory · '+stance()[0]+' ›</button><div class=mainlinks><button onclick="inventory()">Pack '+p.pack.length+'/24</button><button onclick="paths()">Skills · '+unspent()+'</button><button onclick="descent()">'+(dawn()?'Court':'Hollow Crypt')+'</button></div><p>Mastery '+rank()+' · '+p.skill%12+'/12 marks · '+p.rest+' rested kills</p><i>'+(rank()>=1?'◆':'◇')+' Rank 1 · '+(p.k?'Every third shot splits into a fan':gun()?'Every third shot triggers a fire ring':'Every third cleave strikes all around you')+'<br>'+(rank()>=3?'◆':'◇')+' Rank 3 · Wider '+skills[p.k][2]+'</i>'+(crypt()?'':'<button onclick="challenge()">Trial · Lv '+threshold()+'</button>')+'<button onclick="huntMode()">Difficulty · '+(p.night?'Nightfall':'Hunt')+'</button><button onclick="setCamera((cameraIndex+1)%3)">Camera · '+zoomNames[cameraIndex]+'</button><button onclick="toggleEffects()">Effects · '+(reduced?'Reduced':'Full')+'</button><button onclick="switchGraphics()">'+(low?'Enable 3D':engine?'3D · '+engine.quality():'Classic view')+'</button><button onclick="contracts()">Veyra · Relics</button><button onclick="travel()">'+(crypt()?dawn()?'Court options':'Crypt options':p.vale?'Travel to wilderness':'Return to Sunfall Vale')+'</button><hr>Talents ◆ '+points()+' available<br>'+['Power','Life','Haste'].map((n,i)=>'<button onclick="train('+i+')" '+(points()?'':'disabled')+'>'+n+' '+p.t[i]+' +</button>').join('')+'<hr>Forge ◆ Upgrade gear with gold<br>'+[p.k?'Staff':'Blade','Armor','Focus'].map((n,i)=>'<button onclick="forge('+i+')" '+(p.gold>=cost(i)?'':'disabled')+'>'+n+' +'+p.gear[i]+'<i>'+cost(i)+' gold</i></button>').join('')+'<i>Focus speeds mana recovery.</i><hr>Support rune<br>'+['Leech','Fury','Echo'].map((n,i)=>'<button onclick="p.rune='+i+';menu()">'+(p.rune===i?'◆ ':'')+n+'</button>').join('')+'<i>'+['Heal 3 life per enemy hit','Deal 35% more damage','Specials cost half mana'][p.rune]+'</i><hr><p>'+(saved?'Saved in this browser':'Save paused. Export before leaving.')+'</p><button onclick="vault()">Save vault</button><button onclick="downloadSave()">Export save</button><button onclick="file.click()">Import save</button><button onclick="help()">Help</button><button onclick="sound=!sound;menu()">Sound '+(sound?'on':'off')+'</button><button onclick="heroSelect()">Heroes</button><button onclick="resume()">Resume</button>')}
 function train(i){if(points()){p.t[i]++;if(i===1)p.hp+=20}menu()}
 function forge(i){if(p.gold>=cost(i)){p.gold-=cost(i);p.gear[i]++}menu()}
 const arsenals=[
@@ -4837,7 +4999,12 @@ function adventurer(){
   if(m?.elite&&m.type!==5&&m.type!==6)for(let j=0;j<7;j++){
  let a=6.283*j/7;limb([11*cos(a),11*sin(a)+3,79+rise],[14*cos(a),14*sin(a)+3,94+rise+j%2*5],2.2,.15,trim)
  }
-   if(m?.divine){
+   if(m?.archive==='serpent'){
+  const metal=[160,114,61],edge=[225,193,99],scale=[66,132,119],ripple=m.cast?1:0
+  const at=i=>[sin(i*.52+time*(m.pace?6:2))*18*(1-i/13),22-i*6,9+2*sin(i*.56+time*4)+(i<4?(4-i)*5*(1+ripple):0)]
+  for(let j=0;j<12;j++){let a=at(j),b=at(j+1),r=12-j*.78;limb(a,b,r,max(2,r-.7),j%2?metal:edge);if(j%2===0)limb([a[0],a[1],a[2]+r*.7],[a[0],a[1]-2,a[2]+r+5],3,.3,scale)}
+  let h=at(0);limb(h,[h[0],h[1]+17,h[2]+5],15,8,metal);for(let sign of [-1,1])limb([h[0]+sign*6,h[1]+13,h[2]+8],[h[0]+sign*5,h[1]+17,h[2]+9],2,1,[129,251,220])
+ }else if(m?.divine){
  let god=m.type===4,stone=m.hit>0?[255,244,205]:[50,45,67],bronze=[218,162,74],ember=god?[255,117,35]:[106,240,220],h=53+6*sin(time*3+m.id)
  function ringpoint(j,r,z=0){let a=j*M.PI/12+time*.46;return [sin(a)*r,-10,h+cos(a)*r+z]}
  for(let j=0;j<24;j++){
@@ -5180,7 +5347,7 @@ function move(dt){
  if(target&&!target.hp){target.x=clamp(target.x,-1490,1490);target.y=clamp(target.y,-1060,1030)}
  }
  collide(p);let traveled=hypot(p.x-prevX,p.y-prevY);if(dash<=0){let prev=floor(stride/M.PI);stride+=traveled*.062832;if(floor(stride/M.PI)!==prev&&speed>.35)soundFx(430,105,.14,.079)}if(traveled<.01)speed=0;cx+=(p.x-cx)*(1-M.exp(-dt*11));cy+=(p.y-cy)*(1-M.exp(-dt*11))
- if(crypt()&&!dawn()&&clearRoom()&&absNorth()){advanceRoom();return}
+ if(crypt()&&!dawn()&&!archiveRoom()&&clearRoom()&&absNorth()){advanceRoom();return}
  if(p.vale&&!duel&&biome()!==lastRegion){let entered=!!lastRegion;lastRegion=biome();if(entered)say(lastRegion)}
  swing=max(0,swing-dt);special=max(0,special-dt);chain-=dt
  if(queued&&swing<.23)strike()
@@ -5219,8 +5386,9 @@ function hudText(){
  let entrance=!duel&&p.vale&&hypot(p.x,p.y+940)<150
  gateBtn.hidden=!crypt()&&!entrance;gateBtn.textContent=crypt()?(clearRoom()?'Claim cache ◆':'Crypt · '+p.room+'/3'):'Enter crypt'
  if(crypt())goal.innerHTML=halls[p.room]+'<br>'+(clearRoom()?'North gate open':(waves[p.room].length-p.fallen.toString(2).split('1').length+1)+' remaining')
+ if(archiveRoom()){gateBtn.textContent='Archive · Options';goal.innerHTML=halls[p.room]+'<br>'+({sluice:'Open amber sluice',causeway:'Defeat river serpent',keeper:p.room===5?'Northern gate':'Defeat keeper',complete:'Shortcut unlocked'}[archiveProgress().stage]||'Explore')}
  if(dawn()){
- gateBtn.textContent=clearRoom()?'Choose spell':'Court · Exit'
+ gateBtn.textContent=clearRoom()?(northArchiveGate()?'Archive gate':'Choose spell'):'Court · Exit'
  goal.innerHTML='First Light<br>'+(clearRoom()?'Dawn restored':p.fallen===3?'Defeat Oruun':'Watchers · '+(p.fallen?1:2))
  }
  if(gun())goal.innerHTML+='<br>Rounds '+(combo>0&&combo%3===0&&cd[3]>0?'◇◇◇':'◆'.repeat(3-combo%3)+'◇'.repeat(combo%3))
@@ -5236,7 +5404,8 @@ function hit(m,amount,counter=false){if(m.hp<=0||m.arrival>0)return
  let crit=random()<.16+.04*aff(0),n=M.round(amount*(learned(1)&&(p.k?m.slow>0:m.hp<m.max*.35)?1.5:1)*(m.guard>time?.32:1)*(p.charm===4?1.18:1)*(crit?1.8:1)*(p.rune===1?1.35:1));m.hp-=n;impact(m,crit);m.aggro=time+5;focus=m;m.hit=.12;if(p.k)m.slow=1.4;p.hp=min(life(),p.hp+(p.rune===0?3:0)+2*aff(1))
 effect(m,0,crit?'#ffce54':'#fff',.55,n+(crit?'!':''))
 if(m.hp>0)return
-if(m.divine){lightVictory(m);return}
+if(m.archive){archiveVictory(m);return}
+ if(m.divine){lightVictory(m);return}
 if(m.trial){finish(true);return}
 let boss=m.type===4
 if(crypt()){p.fallen|=1<<m.id;if(boss)p.boss++}else if(boss){p.boss++;p.hunt=0}else{p.hunt++;if(!p.vale)p.dead.push(m.id);if(p.dead.length>300)p.dead.shift()}
@@ -5471,7 +5640,7 @@ move(dt)
 world()
 ;['q',' ','k','j'].forEach((k,i)=>{if((keys[k]||Object.values(held).includes(i))&&!(i===3&&assisted&&target===assisted))act(i)})
 projectiles(dt)
-for(let m of mobs)if(m.hp>0){if(m.arrival>0){if(m.id==="king"&&m.arrival===1.65&&dist(m)>290)continue;m.arrival-=dt;if(m.arrival<=0){effect(m,m.type===4?100:28,m.type===4?"#ff6640":"#ccb080",.33);if(m.type===4)beep(68)}continue}storm(m,dt);if(m.stun>time){m.pace=0;continue}if(m.divine)dawnFight(m,dt);else if(m.type>5)monster(m,dt);else foe(m,dt);collide(m,32)}
+for(let m of mobs)if(m.hp>0){if(m.arrival>0){if(m.id==="king"&&m.arrival===1.65&&dist(m)>290)continue;m.arrival-=dt;if(m.arrival<=0){effect(m,m.type===4?100:28,m.type===4?"#ff6640":"#ccb080",.33);if(m.type===4)beep(68)}continue}storm(m,dt);if(m.stun>time){m.pace=0;continue}if(m.archive)archiveFight(m,dt);else if(m.divine)dawnFight(m,dt);else if(m.type>5)monster(m,dt);else foe(m,dt);collide(m,32)}
 makeSpace(dt);chill-=dt;fields=fields.filter(a=>(a.t-=dt)>0)
  for(let a of fields)if(dist(a)<a.r)damage(9*(a.force||1))
  if(duel&&p.hp<=0){finish(false);return}
@@ -5556,7 +5725,7 @@ function scene3(){
  }
  engine.render()
  
- if(crypt()&&!dawn()){
+ if(crypt()&&!dawn()&&!archiveRoom()){
  let [sx,sy]=place(0,-258,50);glow(sx,sy,85,clearRoom()?'#76ffa977':'#fc363654')
  if(clearRoom()){g.fillStyle='#ffefc7';g.textAlign='center';g.font='16px Georgia';g.fillText('◆  Claim cache',sx,sy);g.textAlign='left'}
  }
@@ -5680,7 +5849,7 @@ if(steering){
  let [ax,ay]=place(p.x,p.y),ang=atan2(steering.y-ay,steering.x-ax)
  g.save();g.translate(ax,ay);g.rotate(ang);g.translate(38,0);g.strokeStyle='#ffdd90';g.lineWidth=2;g.beginPath();g.moveTo(-5,-5);g.lineTo(1,0);g.lineTo(-5,5);g.stroke();g.restore()
 }
-warnings();eclipseArt();shotArt();stormArt();battlePaint();lootView();overlay()
+warnings();eclipseArt();archiveArt();shotArt();stormArt();battlePaint();lootView();overlay()
 if(time-lastUI>.085){lastUI=time;hudText()}
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.

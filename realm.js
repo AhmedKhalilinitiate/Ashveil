@@ -334,7 +334,7 @@ function begin(){
  contact.position.set(p.x,elevation(p.x,p.y)+2,p.y)
 
  court.visible=dawn();tomb.visible=crypt()&&!dawn();scenery.visible=floorMesh.visible=!crypt();for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
- if(dawn()){scene.background.setHex(0x160f1c);sun.color.setHex(clearRoom()?0xffefca:0xffb477)}else if(crypt()){seal.material.color.setHex(clearRoom()?0x61ff9e:0xa33646);ember.color.setHex([0,0xffa03d,0x81ff65,0xff4321][p.room]);scene.background.setHex(0x080811);sun.color.setHex([0,0xc4d5ff,0x94e8b9,0xff8667][p.room])}
+ if(dawn()){scene.background.setHex(0x160f1c);sun.color.setHex(clearRoom()?0xffefca:0xffb477)}else if(crypt()){seal.material.color.setHex(clearRoom()?0x61ff9e:0xa33646);ember.color.setHex([0,0xffa03d,0x81ff65,0xff4321,0,0x8bd8cf,0x51c1ef][p.room]);scene.background.setHex(0x080811);sun.color.setHex([0,0xc4d5ff,0x94e8b9,0xff8667,0,0x87c6d5,0x78a3cf][p.room])}
  else{scene.background.setHex(0x26333e);sun.color.setHex(0xffe0af)}
  let now=performance.now()
  if(last&&now-last>52&&now-last<1900)slow++

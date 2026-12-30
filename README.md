@@ -1,8 +1,14 @@
-# Ashveil · Phase 2
+# Ashveil · The Drowned Archive
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
 A single-player browser action RPG. Choose the Cinder Knight for sweeping fire attacks or the Frostweaver for chilling projectiles. Defeat eight fallen to summon the Crownless. Dodge red warnings and earn gear, talent points and gold.
+
+## Chapter II · The Drowned Archive (playable development slice)
+
+Defeat Oruun in First Light, walk to the Court's north gate, open **Archive gate → Enter the Drowned Archive**, then approach the amber sluice and open it. Defeat the bronze serpent by avoiding predictive ripples, go to the northern gate and enter the keeper's chamber. During a rising tide, leave the center for either marked shelf or time an evade. Currents and ripples have separate warnings. Keeper victory unlocks the sanctuary shortcut and preserves uncollected loot. See [Chapter II test evidence and limitations](docs/phase3-archive.md).
+
+Existing saves import without new progress fields. New Archive saves include an optional checkpoint and loot zones that old builds cannot safely interpret. Export both heroes before any rollback; use a separate browser profile or origin to test older builds, not another URL query string on the same origin.
 
 ## Reading attacks
 
