@@ -2,7 +2,7 @@
 
 **Direction** — An original dark fantasy action RPG in which each ancient site teaches a combat skill, reveals a piece of the world's history and changes how an existing hero can fight. A player should be able to finish a short hunt on a phone, export the hero and carry on at a desktop.
 
-## Current milestone · Phase 3 playable Archive slice (acceptance open)
+## Current milestone · Phase 4 Seal Forge playable milestone (acceptance open)
 
 The playable foundation includes two classes, seven fighting styles, farming, ground loot, a three-room crypt, adaptive trials, Hunt and Nightfall. Chapter I adds the Court of First Light. The court is a short, repeatable encounter. It does not establish the scale or quality of a finished campaign.
 
@@ -48,11 +48,15 @@ Five seeds per weapon style with scripted evasion produced 35/35 Court clears at
 
 [Chapter II design and implementation](docs/phase3-archive.md): follow the Court's north gate after defeating Oruun, open the sluice, fight the river serpent, descend to the keeper and unlock a persistent sanctuary shortcut. Archive progress and two new loot zones explicitly round-trip through the current save codec. Both classes passed actual browser route, checkpoint, tide/evade, reload, fresh-profile export/import and shortcut tests. Legacy First Light fixtures still round-trip exactly. Scripted balance runs cleared both encounters in 70/70 seeded attempts over seven weapon styles and two difficulties; this is not a human win-rate estimate. The compact 3D preview uses existing crypt geometry with new aquatic lighting, water cues and articulated serpent. It does not complete the full underwater environment or human/device quality gates.
 
+## Phase 4 · Seal Forge
+
+[Spellcraft and equipment reference](docs/phase4-seal-forge.md): after Archive victory, unlock six specialized branches of the existing three First Light powers, seven style-specific relics, a bounded irreversible spare-item salvage economy and visibly differentiated armor silhouettes. Optional validated save state preserves old equipment, first-light choices, Archives, inventory and uncollected loot. Previously saved v2 characters import unchanged until using spellcraft. Human/device gates from Phases 2–3 remain open; Phase 4 balance is also subject to real-player testing.
+
 ## Next development session
 
-1. Keep Phase 2 and Phase 3 acceptance open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
+1. Keep Phase 2, Phase 3 and Phase 4 quality acceptance open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
 2. Give five first-time players two encounters per enemy without coaching. Ask what predicted each attack and how to avoid it. Record correct answers separately for each enemy. Revise any cue scoring below four of five.
-3. Retest the Court reversal and Archive tide/shortcut with both classes. Replace the reused crypt architecture with unique submerged structures, add bespoke keeper animation and directional water cues; verify pilot and device results before widening the world.
+3. Retest Court reversal, Archive tide/shortcut and Seal Forge build choices with both classes. Replace the reused crypt architecture with unique submerged structures, add bespoke keeper animation and directional water cues; verify pilot and device results before widening the world.
 
 ## Standing release checks
 

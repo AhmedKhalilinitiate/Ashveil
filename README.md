@@ -1,8 +1,12 @@
-# Ashveil · The Drowned Archive
+# Ashveil · The Seal Forge
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
 A single-player browser action RPG. Choose the Cinder Knight for sweeping fire attacks or the Frostweaver for chilling projectiles. Defeat eight fallen to summon the Crownless. Dodge red warnings and earn gear, talent points and gold.
+
+## Phase 4 · The Seal Forge
+
+After defeating the Drowned Keeper, return to the Sunfall sanctuary and open **Hero → Seal Forge · Spellcraft**. Select one of six advanced branches or retain an unchanged base spell. Salvage spare Tempered, Rare or Legendary items for shards; craft one of seven style relics with six shards and 100 gold. Unique and equipped items are protected. A relic affects its matching equipped style only. Armor rarity now changes geometry as well as tint. [Spellcraft reference, save guidance and test scope](docs/phase4-seal-forge.md).
 
 ## Chapter II · The Drowned Archive (playable development slice)
 

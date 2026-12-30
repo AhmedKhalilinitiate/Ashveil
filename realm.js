@@ -313,7 +313,7 @@ contact.rotation.x=-PI/2;scene.add(contact)
 let model,signature,trail=[],lastHero,oldZoom
 const vertex=new V()
 function begin(){
- if(oldZoom!==Z||lastHero!==p||!swing)trail=[];oldZoom=Z;lastHero=p;const sig=[p.k,...p.worn.map(a=>a?a[1]+1:0),p.style]
+ if(oldZoom!==Z||lastHero!==p||!swing)trail=[];oldZoom=Z;lastHero=p;const sig=[p.k,...[1,0,2].map(i=>p.worn[i]?p.worn[i][1]+1:0),p.style,relicBound()]
  if(signature!==sig.join()){trail=[];
    if(model){scene.remove(model.body);model.dispose()}
    signature=sig.join();model=champion(...sig);scene.add(model.body)
