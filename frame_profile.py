@@ -12,15 +12,18 @@ with sync_playwright() as pw:
   a=b.new_page(viewport={"width":844,"height":390})
   a.add_init_script("window.realRAF=requestAnimationFrame.bind(window);window.requestAnimationFrame=()=>{}")
   a.goto(Path(path).resolve().as_uri())
-  for scene in ["pack","watchers","nightfall"]:
+  for scene in ["pack","watchers","nightfall"] + (["serpent","keeper"] if Path(path).name=="index.html" else []):
    result=a.evaluate("""async scene=>{
       let realWorld=world;start(0);sound=false;save=()=>true;p.l=7;p.hp=life();p.night=scene==='nightfall'
-      if(scene==='watchers'){enterLight();world()}else{for(let i=0;i<(p.night?9:4);i++){spawn(Math.cos(i*2.4)*142,Math.sin(i*2.4)*142,p.night?[2,3,5][i%3]:5,i);mobs.at(-1).elite=p.night&&i%3===0}}
+      if(scene==='serpent'||scene==='keeper'){
+        p.dawns=1;p.light=2;p.origin=[0,0,true];p.vale=true;p.room=scene==='serpent'?5:6;p.fallen=0;p.archive={v:1,stage:scene==='serpent'?'causeway':'keeper',clears:0,shortcut:false};p.x=0;p.y=205;relocate('Archive software profile');world()
+      }else if(scene==='watchers'){enterLight();world()}else{for(let i=0;i<(p.night?9:4);i++){spawn(Math.cos(i*2.4)*142,Math.sin(i*2.4)*142,p.night?[2,3,5][i%3]:5,i);mobs.at(-1).elite=p.night&&i%3===0}}
       mobs.forEach(m=>{m.arrival=0;m.pace=.86});world=()=>{};reduced=true;draw();engine.economy()
       let raf=window.realRAF, stamps=[],cpu=[],ratio=0,stampStart=0,oldTime=0,previous=0
-      for(let i=0;i<24;i++){
-        let t=await new Promise(resolve=>raf(resolve));if(i===5){stampStart=t;oldTime=time};shield=10
+      for(let i=0;i<36;i++){
+        let t=await new Promise(resolve=>raf(resolve));shield=10
         let c=performance.now();frame(t)
+        if(i===5){stampStart=t;oldTime=time}
         if(i>5){stamps.push(t-previous);cpu.push(performance.now()-c)}
         previous=t
       }
