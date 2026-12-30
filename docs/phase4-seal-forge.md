@@ -37,7 +37,7 @@ Equipment rarity now changes 3D shoulder/leg geometry, layered armor and colors,
 
 The existing v2 character save retains optional v1 spellcraft state only after first use; old Archive and First Light character files remain compatible, and all item fields and existing values are preserved. New state is validated against earned Archive victory and class-specific relic bounds. Do not roll back with only an old client on the same storage origin: older builds may silently discard unknown optional fields. Export heroes before rollback; perform destructive tests only in isolated browser profiles.
 
-The browser regression exercises both classes, new/old-file round-trips, all nine spell choices, seven relic hooks, armor geometry, unique protection, transaction failure and corrupted state. Fixed-gear seeded replay compares healing, actual damage, clears, deaths and time to kill across two styles per class. Short scripted trials are not a measurement of real-player difficulty. Physical Android/GPU profiling and human cue/readability studies from prior phases remain open.
+The browser regression exercises both classes, new/old-file round-trips, all nine spell choices, seven relic hooks, armor geometry, unique protection, transaction failure and corrupted state. Fixed-gear seeded replay compares healing, actual damage, clears, deaths and time to kill across two styles per class. A second pressure policy deliberately misses alternate warnings to exercise injury, spell healing and flask consumption; scripted clean-policy results alone cannot demonstrate healing tradeoffs. Short scripted trials are not a measurement of real-player difficulty. Physical Android/GPU profiling and human cue/readability studies from prior phases remain open.
 
 ## Design references
 

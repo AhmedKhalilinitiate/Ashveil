@@ -29,6 +29,7 @@ jobs:
           git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html > /tmp/phase3-before.html
           python spellcraft_browser_test.py /tmp/phase3-before.html
           python spellcraft_sim.py
+          python spellcraft_pressure.py
       - name: Full previous feature regressions
         run: |
           set -e
