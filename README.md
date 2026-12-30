@@ -1,8 +1,35 @@
-# Ashveil · First Light
+# Ashveil · Phase 2
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
 A single-player browser action RPG. Choose the Cinder Knight for sweeping fire attacks or the Frostweaver for chilling projectiles. Defeat eight fallen to summon the Crownless. Dodge red warnings and earn gear, talent points and gold.
+
+## Reading attacks
+
+Leave the marked ground before the bright rim closes. Turn sound on for stereo cues, or use the shapes alone. A perfect evade in the final 210 milliseconds readies a counter.
+
+| Enemy | Watch for | Counter |
+| --- | --- | --- |
+| Briar Wolf | The shoulders drop. Orange arrows point to the leap. | Step sideways after it commits. Strike while it lands. |
+| Iron Guard | A blue shield rises. Gold arrows have crossbars. | Leave the circle or time a roll. A counter or third sword-and-shield strike breaks the guard. |
+| Hexcaller | Two lights rise over its hands. Diamonds surround two violet marks. | Change direction and move clear of both marks. |
+
+Find wolves west of the sanctuary, guards east and Hexcallers to the north. **Hero → Effects → Reduced** removes weather particles, impact pauses, red hit flashes and weapon trails while keeping attack indicators. The preference stays on this device. Save files remain version 2.
+
+## Build and test
+
+Use Node.js 22 and run the following from the repository root. The deployed HTML works without a build step for players.
+
+```sh
+npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+node build.mjs
+python -m pip install playwright
+python -m playwright install chromium
+python phase2_test.py
+python combat_profile.py
+```
+
+Edit `game` for simulation, shared enemy poses, Classic graphics and UI. The WebGL renderer and player skeleton live in `realm.js` and `champion.js`. The build embeds the eight images from `artwork.json`, the engine and the Three.js license into `index.html`. Commit the generated page with the source. Set CHROME_PATH to use an existing Chromium. The tests use synthetic exports in `first-light-2026-12-30.json`. The profile accepts an optional path to another release.
 
 ## First Age · Chapter I
 
