@@ -16,7 +16,7 @@ with sync_playwright() as pw:
    a.evaluate("if(!p)start(0);sound=false;reduced=true;world=()=>{};mobs=[];frame(1000)")
    a.wait_for_timeout(150)
    for scene,x,y in [('hearth',0,0),('west-road',-142,-76)]:
-    data=a.evaluate("""({x,y})=>{p.x=cx=x;p.y=cy=y;draw();draw();return {mode:view3(),runtimeFault,pick:view3()?dist({x:x+25,y:y-28},engine.pick(...place(x+25,y-28))):0,metrics:view3()?engine.metrics():null}}""",{'x':x,'y':y})
+    data=a.evaluate("""({x,y})=>{p.x=cx=x;p.y=cy=y;draw();draw();return {mode:!!view3(),runtimeFault,pick:view3()?dist({x:x+25,y:y-28},engine.pick(...place(x+25,y-28))):0,metrics:view3()?engine.metrics():null}}""",{'x':x,'y':y})
     assert not data['runtimeFault'] and data['mode']==(mode!='classic') and data['pick']<4,data
     if name=='after':assert a.evaluate("sunfallFacets.length===27&&sunfallWaymarks.length===3")
     file=root/f'{mode}-{name}-{scene}.png';a.screenshot(path=str(file))
