@@ -711,7 +711,7 @@ return '<button onclick="start('+k+')">'+n+'<i>'+tags[k]+'</i><small>◆ '+(slot
 function start(k){if(blocked[k])return vault();try{audio??=new AudioContext();audio.resume()}catch{}duel=null;orders.hidden=false;p=structuredClone(slots[k]||fresh(k));init();try{settle()}catch{};clearCombat();mobs=[];shots=[];fx=[];cd=[0,0,0,0];shield=2;face=heading;home.hidden=true;hud.hidden=false;paintActions();resume();say(crypt()?halls[p.room]:p.vale?'Sunfall Vale  ◆  Tap a foe to hunt':regions[zone()]);save()}
 function say(t){notice.textContent=t;toast=2.2}
 function reset(){steering=null;assisted=null;buffer=null;keys={};held={};target=null;joy=[0,0];knob.style.transform=''}
-function resume(){modal.hidden=true;live=!!p;reset()}
+function resume(){modal.hidden=true;live=!!p;last=null;reset()}
 function show(s){live=false;reset();panel.innerHTML=s;modal.hidden=false;panel.scrollTop=0}
 function help(){show('<h2>The Hollow Crypt</h2><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Recover missed items in Hero → Pack → Lost loot. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
 const life=()=> (p.k?100:150)+12*(p.l-1)+20*p.t[1]+6*p.gear[1]+9*bonus(1),power=()=> (p.k?17:25)+3*p.l+4*p.gear[0]+5*p.t[0]+3*rank()+2*p.trials+3*bonus(0),need=()=>50+p.l*20,points=()=>p.l-1-p.t.reduce((a,b)=>a+b,0),cost=i=>20+10*p.gear[i]
@@ -1823,6 +1823,20 @@ if(steering){
 warnings();eclipseArt();shotArt();stormArt();battlePaint();lootView();overlay()
 if(time-lastUI>.085){lastUI=time;hudText()}
 }
-function frame(t){let dt=min(.1,(t-last)/1000);last=t;if(live){if(stutter>0){let pause=min(stutter,dt*.65);dt-=pause;stutter-=pause}while(dt>.02&&live){step(.02);dt-=.02}if(live)step(dt);draw()}requestAnimationFrame(frame)}
+// Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.
+const FRAME_MAX=.5, STEP_MAX=.02
+let frameDropped=0
+function frame(t){
+ let elapsed=last===null?0:max(0,(t-last)/1000);last=t
+ if(live){
+  let dt=min(FRAME_MAX,elapsed)
+  frameDropped+=max(0,elapsed-dt)
+  if(stutter>0){let pause=min(stutter,dt*.65);dt-=pause;stutter-=pause}
+  while(dt>STEP_MAX+1e-9&&live){step(STEP_MAX);dt-=STEP_MAX}
+  if(live&&dt>1e-9)step(dt)
+  draw()
+ }
+ requestAnimationFrame(frame)
+}
 loadSlots();heroSelect();requestAnimationFrame(frame)
 </script></html>
