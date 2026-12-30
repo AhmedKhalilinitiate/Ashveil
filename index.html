@@ -3932,10 +3932,13 @@ if(style==='guard'){
  P(hand,E,-8,0,0,1,11,2)
  P(hand,T,-8,3,0,1,2,10)
 }
-let q=s.length/3;for(let G=0;G<=16;G++)for(let lt=0;lt<=20;lt++){let gt=lt/10-1,vt=G/16,Ct=-(i?62:55)*vt;if(b(M,gt*(11+9*vt),Ct+vt*vt*(2*Pn(lt*1.8)+4*gt*gt),-10*vt+1.2*Pn(gt*12)-1.2*gt*gt,lt===0||lt===20||G===15||G===3+Math.round(4*(1-Math.abs(gt)))?T:R,g,hl(1,Ks(0,(vt-.24)*2.3))),lt&&G){let z=q+G*21+lt;r.push(z-22,z-21,z,z-22,z,z-1)}}u.setIndex(r);for(let[G,lt,gt]of[["position",s,3],["color",a,3],["skinWeight",c,4]])u.setAttribute(G,new pe(lt,gt));u.setAttribute("skinIndex",new hi(l,4)),u.computeVertexNormals();let rt=new Es(u,new cn({vertexColors:!0,metalness:.27,roughness:.56,side:ke}));rt.add(f),rt.bind(new As(o)),rt.frustumCulled=!1,rt.castShadow=!0;let K=new he(new di(4),new Le({color:E}));K.visible=!!n,rt.add(K);let ft=G=>(G=hl(1,Ks(0,G)),G*G*(3-2*G));function Q(){let G=1-swing/.36,lt=ft(G/.21),gt=ft((G-.2)/.34),vt=ft((G-.53)/.47),Ct=lt-2*gt+vt,z=je(G*qn)**2,ot=combo%2?1:-1,st=speed,ht=stride,Mt=Pn(ht)*st,Ht=dash>0&&!i?1-dash/.235:0,St=je(qn*Ht),Wt=.055+.24*st+.25*z+.46*St,Gt=-Mt*.22+ot*Ct*(i?.24:.56),Ft=48-st*(2+1.65*Pn(2*ht))-z*4-10*St;f.position.set(1.25*Mt,Ft,2*z),f.rotation.y=-Mt*.11,m.rotation.set(Wt,Gt,.035*Mt+.05*Ct),m.position.y=5+.43*je(3*time),v.rotation.set(-Wt*.65+.045*je(2*time),-.72*Gt,.04*Mt),M.rotation.set(.12+.08*je(time*4)+st*.24,-Gt*.45,-.1*Mt),g.rotation.set(.18+.19*je(6*time)+.14*st,.14*Pn(4*time),.09*je(5*time));for(let{s:Ot,thigh:Zt,shin:Et,foot:Jt,upper:Lt,arm:zt,hand:oe}of h){let w=(ht/(2*qn)+(Ot<0?.5:0))%1,x=Ks(0,(w-.42)/.58),V=je(x*qn)*st,tt=(w<.42?21-100*w:-21+42*ft(x))*st+5*Ot*(1-st)-10*St,at=Ft-4.8-14*V-7*St,j=Dm(hl(.998,Nm(tt,at)/46)),Rt=Um(-tt,at);Zt.rotation.set(Rt-j,0,Ot*.05),Et.rotation.x=2*j,Jt.rotation.set(-Rt-j+.62*V,Ot*.09,0);let _t=Ot>0?z:off||staff?z*.87:0;Lt.rotation.set(.19+Ot*.58*Mt-.94*_t-.55*St,0,Ot*(.19+.23*z)),zt.rotation.x=-.76-.21*st-.36*_t-.65*St,oe.rotation.x=.1}rt.rotation.set(Ht*2*qn,qn/2-heading,0,"YXZ"),rt.position.set(p.x,0,p.y),rt.scale.set(1.19,1.39,1.19),f.position.y+=St*4;
+let q=s.length/3;for(let G=0;G<=16;G++)for(let lt=0;lt<=20;lt++){let gt=lt/10-1,vt=G/16,Ct=-(i?62:55)*vt;if(b(M,gt*(11+9*vt),Ct+vt*vt*(2*Pn(lt*1.8)+4*gt*gt),-10*vt+1.2*Pn(gt*12)-1.2*gt*gt,lt===0||lt===20||G===15||G===3+Math.round(4*(1-Math.abs(gt)))?T:R,g,hl(1,Ks(0,(vt-.24)*2.3))),lt&&G){let z=q+G*21+lt;r.push(z-22,z-21,z,z-22,z,z-1)}}u.setIndex(r);for(let[G,lt,gt]of[["position",s,3],["color",a,3],["skinWeight",c,4]])u.setAttribute(G,new pe(lt,gt));u.setAttribute("skinIndex",new hi(l,4)),u.computeVertexNormals();let rt=new Es(u,new cn({vertexColors:!0,metalness:.27,roughness:.56,side:ke}));rt.add(f),rt.bind(new As(o)),rt.frustumCulled=!1,rt.castShadow=!0;let K=new he(new di(4),new Le({color:E}));K.visible=!!n,rt.add(K);let ft=G=>(G=hl(1,Ks(0,G)),G*G*(3-2*G));function Q(){let G=1-swing/.36,lt=ft(G/.21),gt=ft((G-.2)/.34),vt=ft((G-.53)/.47),Ct=lt-2*gt+vt,z=je(G*qn)**2,ot=combo%2?1:-1,st=speed,ht=stride,Mt=Pn(ht)*st,Ht=dash>0&&!i?1-dash/.235:0,St=je(qn*Ht),Wt=.055+.24*st+.25*z+.46*St,Gt=-Mt*.22+ot*Ct*(i?.24:.56),Ft=48-st*(2+1.65*Pn(2*ht))-z*4-10*St;f.position.set(1.25*Mt,Ft,2*z),f.rotation.y=-Mt*.11,m.rotation.set(Wt,Gt,.035*Mt+.05*Ct),m.position.y=5+.43*je(3*time),v.rotation.set(-Wt*.65+.045*je(2*time),-.72*Gt,.04*Mt),M.rotation.set(.12+.08*je(time*4)+st*.24,-Gt*.45,-.1*Mt),g.rotation.set(.18+.19*je(6*time)+.14*st,.14*Pn(4*time),.09*je(5*time));for(let{s:Ot,thigh:Zt,shin:Et,foot:Jt,upper:Lt,arm:zt,hand:oe}of h){let w=(ht/(2*qn)+(Ot<0?.5:0))%1,x=Ks(0,(w-.42)/.58),V=je(x*qn)*st,tt=(w<.42?21-100*w:-21+42*ft(x))*st+5*Ot*(1-st)-10*St,at=Ft-4.8-14*V-7*St,j=Dm(hl(.998,Nm(tt,at)/46)),Rt=Um(-tt,at);Zt.rotation.set(Rt-j,0,Ot*.05),Et.rotation.x=2*j,Jt.rotation.set(-Rt-j+.62*V,Ot*.09,0);let _t=z*handMotion(style,Ot,ot),kick=guns?recoil(Ot,ot,G):0;
+if(style==='guard'&&Ot<0)_t=.48+.23*z;
+Lt.rotation.set(.19+Ot*.58*Mt-.94*_t-.55*St,0,Ot*(.19+.23*z)),zt.rotation.x=-.76-.21*st-.36*_t-.65*St-.32*kick,oe.rotation.x=.1}rt.rotation.set(Ht*2*qn,qn/2-heading,0,"YXZ"),rt.position.set(p.x,0,p.y),rt.scale.set(1.19,1.39,1.19),f.position.y+=St*4;
 function orient(grip,index,side){
- let hand=h[index],aim=guns?new ze(1.45-.19*z,side*.08,0,"YXZ"):
-  new ze(staff?.16+.72*z:1.04+.38*z-.34*ot*Ct,staff?.4:side*(.79*(1-z)+1.85*ot*Ct),staff?-.12:.28*ot*side,"YXZ")
+ let drive=z*handMotion(style,side,ot),cut=Ct*handMotion(style,side,ot)
+ let hand=h[index],aim=guns?new ze(1.35+.22*drive-.32*recoil(side,ot,G),side*.035,0,"YXZ"):
+  new ze(staff?.16+.72*z:1.04+.38*drive-.34*ot*cut,staff?.4:side*(.79*(1-drive)+1.85*cut*(off?1:ot)),staff?-.12:.28*ot*side*drive,"YXZ")
  let parent=new Ke
  for(let bone of [f,m,hand.upper,hand.arm,hand.hand])parent.multiply(bone.quaternion)
  grip.quaternion.copy(parent.invert().multiply(new Ke().setFromEuler(aim)))
@@ -4107,6 +4110,17 @@ const weapons=[
  {id:'guns',name:'Twin guns',reach:380,delay:.42,mult:.68,tip:'Fast long-range shots · single target'},
  {id:'staff',name:'Frost staff',reach:330,delay:.52,mult:1,tip:'Ranged shards · mastery grants split shots'}
 ]
+// Follow the attacking hand through the 130 ms wind-up and recovery.
+function handMotion(style,side,active){
+ let paired=style==='dual'||style==='guns'
+ if(!paired)return side>0?1:style==='staff'?.87:0
+ return side===active?1:.21
+}
+function recoil(side,active,progress){
+ if(side!==active)return 0
+ let t=clamp((progress-.36)/.41,0,1)
+ return 6.75*t*(1-t)**2
+}
 const weapon=()=>weapons.find(w=>w.id===p.style)
 function armory(){
  show('<small>Sunfall sanctuary</small><h2>Weapon style</h2><p>Keep your gear, class skills and forge upgrades. '+(here()?'Choose a basic attack.':'Return to the healing mosaic to switch.')+'</p>'+
@@ -4605,8 +4619,10 @@ function adventurer(){
  for(let s of [-1,1]){
  limb(pt(0,-10,18),pt(s*8,-12,22),1,1,trim)
  limb(pt(s*11,6,22),pt(0,10,15),1.2,.9,trim)
- let shoulder=pt(s*13,0,21),reach=s===1?drive:mage?drive*.88:0,
- hand=[s*16+run*s+ (s===1?11*sweep-9*drive:0),lean+9-s*walk*11+reach*18,hip+2+run*5+reach*17+6*tuck+(s===1?6*sweep:0)]
+ let weight=handMotion(p.style,s,side),kick=p.style==='guns'?recoil(s,side,progress):0
+ let slash=p.style==='guns'?0:sweep*weight*(p.style==='dual'?side:1)
+ let shoulder=pt(s*13,0,21),reach=p.style==='guard'&&s<0?.48+.23*drive:drive*weight,
+ hand=[s*(16+run+11*slash-9*reach),lean+9-s*walk*11+reach*18-6*kick,hip+2+run*5+reach*17+6*tuck+6*slash+4*kick]
  let elbow=mix(shoulder,hand,.52);elbow[0]+=s*3;elbow[1]-=8;elbow[2]-=3
  limb(shoulder,elbow,4.6,3.7,leather);limb(elbow,hand,4.7,3,steel)
  limb(mix(elbow,hand,.74),hand,4,3.7,trim);limb(hand,[hand[0],hand[1]+1,hand[2]+4],3.5,3,dark)
@@ -4615,7 +4631,7 @@ function adventurer(){
  limb(a,b,4+j*.3,6.3,mage?cloth:j===1?steel:metal)
  limb(b,[b[0],b[1],b[2]-.8],6.45,6.45,trim)}
  if(p.style==='guns'){
-  let barrel=d=>[hand[0],hand[1]+d,hand[2]+5]
+  let barrel=d=>[hand[0],hand[1]+d,hand[2]+5+d*.3*kick]
   limb(hand,barrel(0),2,3,leather);limb(barrel(-3),barrel(19),4,3,metal)
   limb(barrel(15),barrel(19),3.5,3.5,trim);continue
  }
@@ -4626,7 +4642,7 @@ function adventurer(){
  }
  if(s<0&&p.style!=='dual')continue
  const staff=p.style==='staff'
- let arc=s*(.84+1.51*sweep-.84*drive),pitch=staff?1.38-.64*drive:.58+.13*walk+.37*sweep-.4*drive,
+ let arc=s*(.84+1.51*slash-.84*reach),pitch=staff?1.38-.64*drive:.58+.13*walk+.37*slash-.4*reach,
  at=(d,w=0,v=0)=>[hand[0]+d*cos(pitch)*sin(arc)+w*cos(arc),hand[1]+d*cos(pitch)*cos(arc)-w*sin(arc),hand[2]+d*sin(pitch)+v],
  L=59+min(9,bonus(0))
  limb(at(staff?-41:-11),at(10),1.65,1.65,leather);limb(at(-9),at(-13),2.6,1.4,trim)

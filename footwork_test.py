@@ -59,6 +59,10 @@ with sync_playwright() as pw:
         start(k);p.x=p.y=0
         let old={...p};delete old.style
         if(decode(JSON.stringify(old)).style!==(k?'staff':'sword'))throw Error('migration')
+        for(let side of [-1,1]){
+          if(recoil(side,side,.49)<.98||recoil(-side,side,.49)!==0)throw Error('recoil')
+          if(handMotion('dual',side,side)<=handMotion('dual',-side,side))throw Error('lead hand')
+        }
         for(let id of ['guard','sword','dual','guns']){
           equipStyle(id);resume()
           if(decode(encode(p)).style!==id)throw Error('persistence')

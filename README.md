@@ -91,7 +91,7 @@ Hold attack while stationary to pursue a nearby visible enemy. Release to stop a
 
 The Crownless rotates between a crushing blow, a hollow ring with a safe center and a line of fire. Dodge from a marked impact zone within the final 210 ms of a strike to gain 15 mana and charge a double-damage basic attack for 2.5 seconds. The attack button glows green when charged. Pool damage and charging animals do not trigger counters.
 
-WebGL heroes use 18 bones each. Classic mode keeps the earlier renderer. Change view distance independently of character saves. Run `python counter_test.py` with Playwright and Chromium to test both rigs, timing, hazard geometry, touch controls and all three zoom settings.
+WebGL heroes use 18 bones, with a nineteenth grip bone for paired weapons. Classic mode keeps the earlier renderer. Change view distance independently of character saves. Run `python counter_test.py` with Playwright and Chromium to test both rigs, timing, hazard geometry, touch controls and all three zoom settings.
 
 ## Footwork and weapon styles
 
@@ -102,9 +102,9 @@ At the central Sunfall healing mosaic, open Hero → Weapon. Each hero remembers
 | Style | Pursuit reach | Base cooldown | Base hit | Tradeoff |
 | --- | ---: | ---: | ---: | --- |
 | Single sword | 101 | 0.56 s | 100% | Broad melee sweep |
-| Dual swords | 78 | 0.34 s | 65% | More frequent hits at close range |
+| Dual swords | 78 | 0.34 s | 65% | Alternating close-range cuts |
 | Sword and shield | 92 | 0.64 s | 90% | 25% reduction to incoming injury damage |
-| Twin guns | 380 | 0.42 s | 68% | Alternating single-target shots, stopped by obstacles |
+| Twin guns | 380 | 0.42 s | 68% | Alternating single-target shots with recoil, stopped by obstacles |
 | Frost staff | 330 | 0.52 s | 100% | Frostweaver only, split shards at mastery rank 1 |
 
 Melee retains the third-hit bonus and unlocks a circular third attack at mastery rank 1. Guns gain 35% damage on the third shot at that rank. Haste reduces cooldowns to a minimum of 0.29 seconds. Split and cleave effects apply to compatible attacks.

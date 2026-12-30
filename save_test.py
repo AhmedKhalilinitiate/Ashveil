@@ -13,7 +13,9 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.on('dialog',lambda dialog: dialog.accept())
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
+    # Keep save tests independent of software WebGL frame time.
+    page.add_init_script("addEventListener('DOMContentLoaded',()=>{low=true})")
     page.goto(Path('index.html').resolve().as_uri())
     js=page.evaluate
     def upload(obj):
@@ -32,7 +34,7 @@ with sync_playwright() as pw:
     assert js('[p.l,p.gold,p.skill,p.rest]')==[6,400,30,2]
     js('menu()')
     before=stored()
-    for bad in ['{',dict(legacy,v=99),dict(legacy,t=[999,1,1]),dict(legacy,v=2),dict(sunfall,skill=-7)]:
+    for bad in [dict(sunfall,style="staff"),dict(sunfall,style="invalid"),'{',dict(legacy,v=99),dict(legacy,t=[999,1,1]),dict(legacy,v=2),dict(sunfall,skill=-7)]:
         upload(bad)
         assert stored()==before
     js("void (Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError')})")
