@@ -181,8 +181,8 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  let poseClock=0,poseStride=stride,blendRun=0
  function pose(){
   const delta=max(0,min(.12,max(time-poseClock,Math.abs(stride-poseStride)/12.88)));poseClock=time;poseStride=stride;blendRun+=(speed-blendRun)*(1-Math.exp(-delta*18))
-  const a=1-swing/.36,load=ease(a/.21),cut=ease((a-.2)/.34),rest=ease((a-.53)/.47),
-    slash=load-2*cut+rest,force=sin(a*PI)**2,sign=combo%2?1:-1,
+  const beat=weaponBeat(swing),a=beat.phase,
+    slash=beat.slash,force=beat.force,sign=combo%2?1:-1,
     run=blendRun,t=stride,step=cos(t)*run,roll=dash>0&&!mage?1-dash/.235:0,tuck=sin(PI*roll),
     pitch=.055+.24*run+.25*force+.46*tuck,twist=-step*.22+sign*slash*(mage?.24:.56),
     h=48-run*(2+1.65*cos(2*t))-force*4-10*tuck
