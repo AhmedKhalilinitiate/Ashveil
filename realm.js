@@ -74,7 +74,7 @@ floorMesh.receiveShadow=true
 let batches={},dummy=new T.Object3D,lambert=new T.MeshLambertMaterial({flatShading:true}),fire=new T.MeshBasicMaterial()
 const shapes={stone:new T.DodecahedronGeometry(1),block:new T.BoxGeometry(1,1,1),cone:new T.ConeGeometry(1,1,5),pillar:new T.CylinderGeometry(1,1,1,8),gem:new T.OctahedronGeometry(1),tile:new T.CylinderGeometry(1,1,1,36)}
 function part(shape,x,y,z,w,h,d,col,rot=0,tilt=0,hot=false){
- let k=shape+(hot?'!':'')+'|'+Math.floor(x/650)+','+Math.floor(z/650)
+ let k=shape+(hot?'!':'')+'|'+Math.floor(x/340)+','+Math.floor(z/340)
  dummy.position.set(x,y,z);dummy.rotation.set(0,rot,tilt);dummy.scale.set(w,h,d);dummy.updateMatrix()
  ;(batches[k]??=[]).push([dummy.matrix.clone(),new T.Color(col)])
 }
@@ -538,5 +538,5 @@ function render(){
  trail=trail.filter(t=>time-t.time<.115).slice(-10)
 
 }
-return {trail:()=>trail,rig:()=>model.body,point,pick,begin,render,faces,lightSpots,economy,quality:()=>cheap?(budgetRatio<.86?"Performance":"Balanced"):"High",metrics:()=>({calls:r.info.render.calls,triangles:r.info.render.triangles,pixelRatio:r.getPixelRatio(),terrainTiles:terrainTiles.children.length})}
+return {trail:()=>trail,rig:()=>model.body,point,pick,begin,render,faces,lightSpots,economy,quality:()=>cheap?(budgetRatio<.86?"Performance":"Balanced"):"High",metrics:()=>({calls:r.info.render.calls,triangles:r.info.render.triangles,pixelRatio:r.getPixelRatio(),terrainTiles:terrainTiles.children.length,sceneryTiles:scenery.children.length})}
 }
