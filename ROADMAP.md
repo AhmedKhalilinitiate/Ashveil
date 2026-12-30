@@ -2,7 +2,7 @@
 
 **Direction** — An original dark fantasy action RPG in which each ancient site teaches a combat skill, reveals a piece of the world's history and changes how an existing hero can fight. A player should be able to finish a short hunt on a phone, export the hero and carry on at a desktop.
 
-## Current milestone · Phase 5 · Observatory of Ash (playable, acceptance open)
+## Current milestone · Phase 6 · The Shifting Wilds (playable, acceptance open)
 
 The playable foundation includes two classes, seven fighting styles, farming, ground loot, a three-room crypt, adaptive trials, Hunt and Nightfall. Chapter I adds the Court of First Light. The court is a short, repeatable encounter. It does not establish the scale or quality of a finished campaign.
 
@@ -58,13 +58,31 @@ The Observatory is the closing site of the First Age. Oruun, Neris and Vael give
 
 **Browser evidence** — `phase5_test.py` uses two synthetic exports made with the previous Seal Forge build. It checks witness order, progression locks, both oaths, death recovery, cast boundaries, blessings, re-entry, reward duplication, malformed saves and equipment retention. `phase5_sim.py` runs fresh heroes from First Light through both Archive fights and the finale. Four seeds per weapon style completed all four encounters on Hunt, 28 out of 28 runs. The script uses no gear upgrades, reads attack positions directly and enters the Court immediately. This verifies that the story can be completed. Human difficulty, discovery and physical-device performance need separate checks.
 
+## Phase 6 · The Shifting Wilds
+
+This milestone adds repeatable two-camp expeditions from the sanctuary, three outdoor settings, six enemy groups, three rotating hazards and a choice of three optional echoes. These are linked encounters with a northern crossing. The older infinite wilderness remains separate. The Archive now has its own flooded hall, animated water, directional warning sounds and an articulated twin-trident Keeper. Rollback reference is `ca0b1b52faef535cf893e0392ad5254099acd8c5`. Retain exports before rollback.
+
+**Balance method.** Each difficulty and strategy gets twenty first-attempt runs per weapon style at level eight, gear [3,2,1], Equinox, solar oath, rank one, seeds 700–719. The reactive controller reads cast geometry directly, moves away from hazards and uses evasion. The attack controller still approaches targets, attacks, casts and uses flasks. Neither script retries a death. The comparison covers the two camps and excludes optional echoes. A clear measures scripted completion, not human performance.
+
+The first pass let the attack controller clear 133 of 140 Nightfall runs. Increasing enemy life, strengthening the second group, raising environmental damage and checking every hazard reduced that count. Even on the tuned build the three melee styles cleared all 20 Nightfall trials per style with each controller. Check ranged survivability and melee sustain with players before changing rewards again.
+
+
+| Difficulty | Controller | Cleared / 140 | Hazard bonuses | Mean gold per attempt | Mean XP per attempt |
+| --- | --- | --- | --- | --- | --- |
+| Hunt | react | 140 | 122 | 103.8 | 220.2 |
+| Hunt | attack | 140 | 6 | 83.1 | 182.9 |
+| Nightfall | react | 140 | 132 | 137.6 | 283.4 |
+| Nightfall | attack | 91 | 3 | 74.6 | 157.6 |
+
+The browser checks import two synthetic Phase 5 saves, compare serialized fields, reload in both camps, exercise the northern crossing and the button, retry after death, open all three rematches, reject invalid records and check return to the sanctuary. The rematch checks use forced damage and advance the final seal to verify state transitions. They do not measure rematch difficulty. The story simulation separately reached both endings across 28 runs. Ten regression suites passed during development, covering earlier saves, storage faults, combat, controls, gear, loot, Nightfall, terrain and chapters I and III.
+
 ## Next development session
 
-1. Keep Phase 2 through Phase 5 quality acceptance open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
+1. Keep Phase 2 through Phase 6 quality acceptance open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
 2. Give five first-time players two encounters per enemy without coaching. Ask what predicted each attack and how to avoid it. Record correct answers separately for each enemy. Revise any cue scoring below four of five.
-3. Retest Court reversal, Archive tide/shortcut and Seal Forge build choices with both classes. Replace the reused crypt architecture with unique submerged structures, add bespoke keeper animation and directional water cues; verify pilot and device results before widening the world.
+3. Retest Court reversal, Archive tide/shortcut and Seal Forge build choices with both classes. Review the new flooded hall, Keeper animation and directional water cues on speakers and headphones.
 
-4. Check whether new players can find the tablets, understand that the oath is permanent, recognize the four seals and describe their ending. Compare Nightfall and Hunt before setting replay rewards for Phase 6.
+4. Check whether new players can find the tablets, understand that the oath is permanent, recognize the four seals and describe their ending. For Phase 7, test high ranks, late-game loot inflation, repeated retries, rematches and phone controls with real players before release sign-off.
 
 ## Standing release checks
 

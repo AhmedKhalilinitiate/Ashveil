@@ -10,5 +10,5 @@ const archive = "const ArchiveRules=(()=>{\n"+read('drowned_archive.mjs').replac
 const html = source.replace(/\b(ART|SMITHART|SPRITES|GROUND|VALETEX|MASTERART|MOSSTEX|BEASTART)\b/g, key => {
  if(!assets[key]?.startsWith('data:image/webp;base64,')) throw Error('Missing '+key)
  return assets[key]
-}).replace('ENGINEJS',()=>engine).replace('STARRULES',()=>read('observatory.js')).replace('ARCHIVERULES',()=>archive).replace('CRAFTINGRULES',()=>crafting)
+}).replace('ENGINEJS',()=>engine).replace('TRAILRULES',()=>read('frontier.js')).replace('STARRULES',()=>read('observatory.js')).replace('ARCHIVERULES',()=>archive).replace('CRAFTINGRULES',()=>crafting)
 writeFileSync('index.html',html)

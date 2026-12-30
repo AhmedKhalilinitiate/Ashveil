@@ -1,8 +1,25 @@
-# Ashveil · Observatory of Ash
+# Ashveil · The Shifting Wilds
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
 A single-player browser action RPG. Choose the Cinder Knight for sweeping fire attacks or the Frostweaver for chilling projectiles. Defeat eight fallen to summon the Crownless. Dodge red warnings and earn gear, talent points and gold.
+
+## Phase 6 · The Shifting Wilds
+
+After defeating Vael, return to Sunfall sanctuary, open **Hero → Shifting Wilds → Begin expedition**. Set Hunt or Nightfall at the sanctuary before departing. Each expedition connects two outdoor camps drawn from Thornwood, Cinder Pass and Glacier Run. The route advances on completion. Your hero's seed and completed trails determine the enemy groups. Retreating and re-entering gives the same route.
+
+Clear the first group and walk through the northern ring or press **Cross ridge**. Watch the amber countdown. Leave the circle for falling cinders, move vertically out of frost and diagonally out of the briar cross. The final enemy in a camp keeps one life until the first hazard strikes. Avoid every hazard or time a perfect evade for a bonus. Defeated enemies stay down through retries and reloads. Living enemies restart at full strength.
+
+Finishing the second camp secures the trail rewards immediately. Press **Rematch** for one optional fight with Oruun, Neris or Vael, or return home. An echo has its own rewards and leaves your story, oath and previous victories unchanged. The trail rank rises every two clears up to rank 8. Hero saves remain version 2. Before returning to a previous client, export your hero because older versions cannot load the new expedition room.
+
+| Reward | Gold | XP | Ground gear |
+| --- | --- | --- | --- |
+| Trail | 78 + 4 per rank | 175 + 6 per rank | Rare or better |
+| Hazard bonus | +25 | +45 | Legendary or better |
+| Optional echo | 55 + 4 per rank | 105 + 6 per rank | Rare or better |
+| Nightfall, applied to each completion | +32 | +60 | Legendary or better |
+
+Every drop above has a 12% Unique chance, subject to Lost loot capacity. Collect gear on the ground or later through Lost loot. The hazard bonus applies to the two camps only.
 
 ## Chapter III · Age of the Lost Gods
 
@@ -48,10 +65,12 @@ python -m playwright install chromium
 python phase2_test.py
 python phase5_test.py
 python phase5_sim.py
+python phase6_test.py
+python phase6_sim.py
 python combat_profile.py
 ```
 
-Chapter III rules and UI live in `observatory.js`. Edit `game` for simulation, shared enemy poses, Classic graphics and UI. The WebGL renderer and player skeleton live in `realm.js` and `champion.js`. The build embeds the eight images from `artwork.json`, the engine and the Three.js license into `index.html`. Commit the generated page with the source. Set CHROME_PATH to use an existing Chromium. The tests use synthetic exports in `first-light-2026-12-30.json`. The profile accepts an optional path to another release.
+Expedition rules and UI live in `frontier.js`. Chapter III rules and UI live in `observatory.js`. Edit `game` for simulation, shared enemy poses, Classic graphics and UI. The WebGL renderer and player skeleton live in `realm.js` and `champion.js`. The build embeds the eight images from `artwork.json`, the engine and the Three.js license into `index.html`. Commit the generated page with the source. Set CHROME_PATH to use an existing Chromium. The tests use synthetic exports in `first-light-2026-12-30.json`. The profile accepts an optional path to another release.
 
 ## First Age · Chapter I
 

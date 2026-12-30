@@ -96,7 +96,7 @@ function ashVictory(m){
  scatter(m,true,0);p.hp=life();p.flask=3;save();say('Vael falls ◆ Read your ending')
 }
 function ashArt(){
- if(!atAsh())return
+ if(!atAsh()&&!(onTrail()&&p.trail.echo===3))return
  const q=p.ash
  g.save();g.textAlign='center';g.lineWidth=2
  function mark(x,y,r,col,name){
@@ -106,7 +106,7 @@ function ashArt(){
  if(!q.oath){
   for(let [i,t] of testimony.entries())mark(t.x,t.y,48,t.color,(q.heard&(1<<i)?'◆ ':'')+t.title)
   if(q.heard===3)mark(0,0,65,'#ffe2ab','The lens')
- }else if(q.won)mark(0,0,89,q.oath===1?'#ffc16c':'#95f6ff','The open sky')
+ }else if(q.won&&!onTrail())mark(0,0,89,q.oath===1?'#ffc16c':'#95f6ff','The open sky')
  let z=mobs[0]?.cast
  if(z){
   const left=z.t/z.duration
@@ -131,7 +131,7 @@ function ashArt(){
 }
 // A screen-edge compass remains usable with the closest portrait camera.
 function ashCompass(){
- if(!atAsh())return
+ if(!atAsh()&&!(onTrail()&&p.trail.echo===3))return
  const q=p.ash,z=mobs[0]?.cast
  let dest
  if(!q.oath)dest=q.heard===3?{x:0,y:0}:testimony[q.heard&1?1:0]

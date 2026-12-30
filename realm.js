@@ -285,6 +285,88 @@ for(let i=0;i<1600;i++){
 const skyPoints=new T.BufferGeometry()
 skyPoints.setAttribute('position',new T.Float32BufferAttribute(stars,3))
 skyHall.add(new T.Points(skyPoints,new T.PointsMaterial({size:3,color:0xffdfba})))
+// Build the current landscape on demand. Reuse geometry and release instance buffers.
+let outer=new T.Group(),lastLand=-1
+scene.add(outer)
+const landRock=new T.MeshStandardMaterial({color:0x403b46,flatShading:true})
+const leaves=new T.MeshStandardMaterial({color:0x204b42,flatShading:true})
+const mineral=new T.MeshBasicMaterial({color:0xff9852})
+const soil=pavement.clone();soil.material=pavement.material.clone()
+function landscape(id){
+ if(id===lastLand)return
+ lastLand=id
+ for(let obj of outer.children)if(obj.isInstancedMesh)obj.dispose()
+ outer.clear();slabs.clear()
+ const flood=id===3
+ landRock.color.setHex([0x51473e,0x503636,0x425676,0x375462][id])
+ leaves.color.setHex([0x275640,0x772f23,0x85b7cc,0x498187][id])
+ mineral.color.setHex([0xf4cc72,0xff6b2d,0x71dbff,0x61e3da][id])
+ soil.material.color.setHex([0x718759,0xae6741,0x8aabc4,0x346175][id])
+ soil.material.map=flood?tex:moss;outer.add(soil)
+ for(let j=0;j<110;j++){
+  let a=j*.05712,c=cos(a),s=sin(a),d=max(abs(c)/365,abs(s)/275)
+  let x=c/d,z=s/d,k=sin(j*37)**2
+  if(flood){
+   slab('block',landRock,x,6,z,30,16,28,a)
+   slab('block',gold,x,15,z,30,2,28,a)
+  }else{
+   slab('stone',landRock,x,2,z,18+12*k,10+24*k,20,a)
+   if(j%4===0&&z<200){
+    let h=61+101*k
+    if(id===0){
+     slab('pillar',landRock,x,h*.36,z,8,h*.72,8)
+     for(let i=0;i<3;i++)slab('cone',leaves,x,h*(.52+.22*i),z,36-6*i,h*.64,36-6*i,a)
+    }else for(let i=-1;i<=1;i++){
+     slab('gem',i?landRock:leaves,x+17*i,h*.25,z,12,h*(i?.46:.74),15,a,-i*.25)
+     if(!i)slab('gem',mineral,x+1,h*.42,z+14,3,h*.32,3)
+    }
+   }
+  }
+ }
+ if(flood){
+  for(let side of [-1,1]){
+   for(let y of [-100,110]){
+    let x=side*188
+    for(let [h,r] of [[5,25],[12,21],[98,18]])slab('pillar',gold,x,h,y,r,5,r)
+    slab('pillar',landRock,x,53,y,16,85,16)
+    slab('gem',mineral,x,107,y,8,19,8)
+    for(let j=0;j<4;j++)slab('block',mineral,x,30+j*13,y+16,9,3,3)
+   }
+   for(let i=0;i<9;i++)slab('block',leaves,side*265,1,-221+i*55,155,2,50)
+   slab('block',gold,side*180,2,0,4,2,515)
+  }
+  for(let j=-3;j<=3;j++){
+   let x=j*94
+   slab('pillar',landRock,x,58,-289,18,120,18)
+   slab('block',gold,x,110,-289,42,7,42)
+   if(j<3)for(let k=0;k<13;k++){
+    let a=k*PI/12
+    slab('block',k===6?mineral:landRock,x+47+cos(a)*47,105+sin(a)*47,-289,18,13,24,0,a)
+   }
+  }
+ }else{
+  for(let i=0;i<210;i++){
+   let x=sin(i*71)*332,z=cos(i*43)*244
+   if(abs(x-56*sin(z*.024))<58)continue
+   slab('stone',i%3?landRock:leaves,x,0,z,2+i%7,1+i%5,3+i%6,i)
+  }
+  for(let i=-8;i<=8;i++){
+   let z=i*29,x=56*sin(z*.024)
+   for(let j=-1;j<=1;j++)slab('block',landRock,x+26*j,.4,z+j*5,22,1.2,23,i*.14+j*.21)
+  }
+  for(let s of [-1,1]){
+   slab('block',landRock,79*s,56,-272,32,112,33)
+   slab('block',gold,79*s,98,-272,38,6,36)
+   slab('gem',mineral,79*s,127,-272,11,26,11)
+   slab('block',mineral,79*s,65,-254,4,44,3)
+  }
+ }
+ for(let {shape,mat,all} of slabs.values()){
+  let obj=new T.InstancedMesh(shapes[shape],mat,all.length)
+  all.forEach((matrix,i)=>obj.setMatrixAt(i,matrix))
+  obj.receiveShadow=true;obj.castShadow=true;outer.add(obj)
+ }
+}
 let scenery=new T.Group;scene.add(scenery)
 for(let [key,items] of Object.entries(batches)){
  let id=key.split('|')[0]
@@ -389,12 +471,17 @@ function begin(){
 
  contact.position.set(p.x,elevation(p.x,p.y)+2,p.y)
 
- skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh();scenery.visible=floorMesh.visible=!crypt();for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
+ outer.visible=onTrail()||archiveRoom()
+ if(outer.visible)landscape(archiveRoom()?3:trailPlan().region)
+ skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible;scenery.visible=floorMesh.visible=!crypt();for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
  if(atAsh()){
  const tint=p.ash.won?(p.ash.oath===1?0xffb15e:0x55e6ed):0xe8ddff
  starCore.material.color.setHex(tint);sun.color.setHex(tint)
  lens.rotation.z=reduced?0:time*.23;lens.rotation.y=.32*sin(time*.6)
  scene.background.setHex(p.ash.won?(p.ash.oath===1?0x562947:0x0d3549):0x09081b)
+ }else if(outer.visible){
+  scene.background.setHex([0x14221f,0x270f16,0x1a2b44,0x03161d][lastLand])
+  sun.color.setHex([0xffdea4,0xffb376,0xb9dbff,0x82e1ef][lastLand])
  }else if(dawn()){scene.background.setHex(0x160f1c);sun.color.setHex(clearRoom()?0xffefca:0xffb477)}else if(crypt()){seal.material.color.setHex(clearRoom()?0x61ff9e:0xa33646);ember.color.setHex([0,0xffa03d,0x81ff65,0xff4321,0,0x8bd8cf,0x51c1ef][p.room]);scene.background.setHex(0x080811);sun.color.setHex([0,0xc4d5ff,0x94e8b9,0xff8667,0,0x87c6d5,0x78a3cf][p.room])}
  else{scene.background.setHex(0x26333e);sun.color.setHex(0xffe0af)}
  let now=performance.now()
