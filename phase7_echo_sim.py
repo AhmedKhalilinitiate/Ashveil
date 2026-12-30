@@ -7,7 +7,7 @@ with sync_playwright() as pw:
  a=b.new_page()
  a.add_init_script("""let seedSim=1;Math.random=()=>((seedSim=Math.imul(seedSim,1664525)+1013904223>>>0)/4294967296);window.requestAnimationFrame=()=>{}""")
  a.on("dialog",lambda d:d.accept())
- a.goto(Path('index.html').resolve().as_uri())
+ a.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').resolve().as_uri())
  print(a.evaluate("""()=>{
  save=()=>true;sound=false;let results=[]
  function walk(x,y){
