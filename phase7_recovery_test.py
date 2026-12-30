@@ -20,8 +20,8 @@ with sync_playwright() as pw:
   assert a.evaluate("localStorage.getItem(active(0))")==raw
   with a.expect_download() as d:a.get_by_text('Download last saved hero').click()
   assert Path(d.value.path()).read_text()==raw
-  a.get_by_text('Retry in Classic mode').click()
-  a.wait_for_function("live&&low&&!runtimeFault&&p.gold===786")
+  with a.expect_navigation(wait_until='load'):a.get_by_text('Retry in Classic mode').click()
+  a.wait_for_function("typeof live!=='undefined'&&live&&low&&!runtimeFault&&p.gold===786")
   assert not errors,errors
   print('PASS',file,records,'equipped renders; injected frame fault, byte-identical download and safe reload',flush=True)
   a.close()
