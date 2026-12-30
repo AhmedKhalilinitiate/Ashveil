@@ -1,0 +1,31 @@
+name: Phase 2 frame timing
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [engineering/phase2-frame-recovery]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: node build.mjs && git diff --exit-code -- index.html
+      - run: node timing_test.mjs
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: |
+          set -e
+          for test in frame_test.py phase2_test.py counter_test.py dawn_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py save_test.py ; do
+            echo "::group::$test"
+            python "$test"
+            echo "::endgroup::"
+          done

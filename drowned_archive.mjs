@@ -3,17 +3,18 @@ export const ARCHIVE={bounds:{x:347,y:257},shelfX:180,serpent:{x:0,y:-105},keepe
 export const freshArchive=()=>({v:1,stage:'locked',clears:0,shortcut:false})
 export function readArchive(raw){
  if(raw===undefined)return freshArchive()
- if(!raw||raw.v!==1||!['locked','causeway','keeper','complete'].includes(raw.stage)||!Number.isSafeInteger(raw.clears)||raw.clears<0||raw.clears>1e9||typeof raw.shortcut!=='boolean')throw Error('Invalid archive progress')
- if(raw.shortcut!==(raw.clears>0)||raw.stage==='complete'&&!raw.shortcut||raw.stage==='locked'&&raw.shortcut)throw Error('Invalid archive checkpoint')
+ if(!raw||raw.v!==1||!['locked','sluice','causeway','keeper','complete'].includes(raw.stage)||!Number.isSafeInteger(raw.clears)||raw.clears<0||raw.clears>1e9||typeof raw.shortcut!=='boolean')throw Error('Invalid archive progress')
+ if(raw.shortcut!==(raw.clears>0)||raw.stage==='complete'&&!raw.shortcut||['locked','sluice'].includes(raw.stage)&&raw.shortcut)throw Error('Invalid archive checkpoint')
  return {v:1,stage:raw.stage,clears:raw.clears,shortcut:raw.shortcut}
 }
 export function advanceArchive(raw,event,{dawns=0}={}){
  const s=readArchive(raw)
  switch(event){
-  case 'discover': if(s.stage==='locked'&&dawns>0)s.stage='causeway';break
+  case 'discover': if(s.stage==='locked'&&dawns>0)s.stage='sluice';break
+  case 'open-sluice': if(s.stage==='sluice')s.stage='causeway';break
   case 'serpent-defeated': if(s.stage==='causeway')s.stage='keeper';break
   case 'keeper-defeated':if(s.stage==='keeper'&&s.clears<1e9){s.stage='complete';s.clears++;s.shortcut=true}break
-  case 'repeat':if(s.stage==='complete')s.stage='causeway';break
+  case 'repeat':if(s.stage==='complete'&&s.clears<1e9)s.stage='causeway';break
   default:throw Error('Unknown archive event')
  }
  return readArchive(s)
@@ -46,7 +47,7 @@ export function dangerAt(cast,player){
 }
 export function nearestShelf(player){
  const p=pos(player)
- return {x:(p.x<0?-1:1)*ARCHIVE.shelfX,y:p.y}
+ return {x:(p.x<0?-1:1)*(ARCHIVE.shelfX+50),y:p.y}
 }
 // Only one event at resolution. Water is a telegraphed strike, not a collision wall.
 export function resolveArchiveCast(cast,player,{evading=false}={}){
