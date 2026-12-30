@@ -81,7 +81,7 @@ let p,live=false,slots=[],keys={},held={},joy=[0,0],target,face=0,time=0,cd=[],f
 function beep(f){if(!sound||!audio)return;let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.22,t+.18);v.gain.value=.13;v.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(v).connect(audio.destination);o.start();o.stop(t+.21)}
 let evade=null,riposte=0,fallenBodies=[],embers=[],wince=0,buffer=null,stutter=0,noise=null,lastImpact=-1
 function clearCombat(){
- wounds=0;bleedUntil=0
+ wounds=0;bleedUntil=0;craftWardUntil=0
  assisted=null
  evade=buffer=null;fallenBodies=[];embers=[];wince=stutter=riposte=0
 }
@@ -446,13 +446,13 @@ function absNorth(){return M.abs(p.x)<55&&p.y< -237&&p.pack.length<24}
 let wounds=0,bleedUntil=0
 function injury(amount,source){
  if(source&&buckler()&&cos(atan2(source.y-p.y,source.x-p.x)-heading)>.15){
-  amount*=.65;effect(p,0,'#cbe8ff',.43,'Block');soundFx(3200,820,.24,.25)
+  amount*=relicBound()?.60:.65;effect(p,0,'#cbe8ff',.43,'Block');soundFx(3200,820,.24,.25)
  }
  if(p.night&&!duel){
   amount*=1+.25*wounds
   wounds=min(4,wounds+1);bleedUntil=time+5
  }
- p.hp-=floor(amount*(p.charm===2?.75:1)*(1-.05*aff(3)))
+ p.hp-=floor(amount*(time<craftWardUntil?.8:1)*(p.charm===2?.75:1)*(1-.05*aff(3)))
 }
 function huntMode(){
  if(duel)return
@@ -608,6 +608,54 @@ function lootView(){
  }
  g.restore()
 }
+CRAFTINGRULES
+const craftReady=()=>!!p?.dawns&&p.archive?.shortcut===true
+const craftAtSanctuary=()=>craftReady()&&here()&&!duel
+const relicBound=()=>!!(p?.craft?.forged&(1<<(p?.style??0)))
+const currentSpell=()=>CraftRules.spellStats(p.craft,p.k,p.light)
+let craftWardUntil=0
+function craftDescription(s){
+ return [s.heal?'Heal '+M.round(s.heal*100)+'% maximum life':'No spell healing',M.round(s.damage*100)+'% special damage',s.radius?(s.radius>0?'+':'')+s.radius+' radius':'Standard radius',s.cost?'+'+s.cost+' mana cost':'Standard mana cost',s.ward?'20% injury protection for '+s.ward+'s':'',s.refund?'Refund '+s.refund+' mana on hit':''].filter(Boolean).join(' · ')
+}
+function craftMenu(){
+ if(!p||duel)return
+ if(!craftReady()){show('<small>First Age · Spellcraft</small><h2>The Seal Forge</h2><p>Defeat the Drowned Keeper to unlock advanced First Light spellcraft and style relics.</p><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>');return}
+ let s=CraftRules.readCraft(p.craft,p.k),can=craftAtSanctuary()
+ let chosen=CraftRules.SPELLCRAFT[p.light][s.branches[p.light]]
+ show('<small>First Age · Seal Forge</small><h2>Spellcraft and equipment</h2><p>Bind a branch for each First Light path. Only the active path and current weapon relic apply. Configuration and forging are available at the Sunfall healing mosaic.</p><p><b>'+chosen.name+'</b><br>'+craftDescription(chosen)+'</p>'+CraftRules.SPELLCRAFT.map((row,i)=>'<button class="'+(p.light===i?'chosen':'')+'" '+(can?'':'disabled')+' onclick="craftBase('+i+')">'+(p.light===i?'◆ ':'')+row[0].name+'</button>').join('')+'<div class="rack">'+CraftRules.SPELLCRAFT[p.light].map((v,i)=>'<button '+(can?'':'disabled')+' class="'+(s.branches[p.light]===i?'chosen':'')+'" onclick="craftBranch('+i+')"><span><strong>'+v.name+'</strong><i>'+craftDescription(v)+'</i></span><b>'+(s.branches[p.light]===i?'◆':'›')+'</b></button>').join('')+'</div><hr><h3>Style relics · '+s.shards+' shards · '+p.gold+' gold</h3><p>One permanent craft per style. Costs '+CraftRules.RELIC_SHARDS+' shards and '+CraftRules.RELIC_GOLD+' gold. No refunds. Relics do not stack across styles.</p><div class="rack">'+CraftRules.RELICS[p.k].map(([name,description],i)=>'<button '+(!can||s.forged&(1<<i)||s.shards<CraftRules.RELIC_SHARDS||p.gold<CraftRules.RELIC_GOLD?'disabled':'')+' onclick="carveStyleRelic('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+arsenals[p.k][i][0]+'</small><i>'+description+'</i></span><b>'+(s.forged&(1<<i)?p.style===i?'Active':'Bound':'Forge')+'</b></button>').join('')+'</div><hr><h3>Salvage spare equipment</h3><p>Consume a spare item for 1–3 shards according to rarity. Equipped and Unique items are protected. Sale and salvage are mutually exclusive.</p>'+p.pack.map((a,i)=>{let amount=CraftRules.salvageYield(a);return '<button '+(!can||!amount||s.shards+amount>CraftRules.SHARD_CAP?'disabled':'')+' onclick="salvageAt('+i+')">'+itemName(a)+'<i>'+(amount?'+'+amount+' shards':'Protected Unique')+'</i></button>'}).join('')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
+}
+function craftCommit(change){
+ if(!craftAtSanctuary()||!save())return false
+ let before={craft:p.craft===undefined?undefined:structuredClone(p.craft),light:p.light,gold:p.gold,pack:structuredClone(p.pack)}
+ if(!change())return false
+ if(save())return true
+ if(before.craft===undefined)delete p.craft;else p.craft=before.craft
+ p.light=before.light;p.gold=before.gold;p.pack=before.pack
+ slots[p.k]=structuredClone(snapshot())
+ say('Forge paused · Save failed; resources retained')
+ return false
+}
+function craftBase(i){
+ if(!Number.isInteger(i)||!CraftRules.SPELLCRAFT[i])return
+ craftCommit(()=>{p.light=i;return true});craftMenu()
+}
+function craftBranch(i){
+ if(!Number.isInteger(i)||!CraftRules.SPELLCRAFT[p.light]?.[i])return
+ craftCommit(()=>{p.craft=CraftRules.selectBranch(p.craft,p.k,p.light,i);return true});craftMenu()
+}
+function carveStyleRelic(i){
+ if(!craftAtSanctuary()||!CraftRules.RELICS[p.k]?.[i])return
+ let result=CraftRules.carveRelic(p.craft,p.k,i,p.gold)
+ if(!result||!confirm('Bind '+CraftRules.RELICS[p.k][i][0]+'? This consumes 6 shards and 100 gold.'))return
+ craftCommit(()=>{let r=CraftRules.carveRelic(p.craft,p.k,i,p.gold);if(!r)return false;p.craft=r.craft;p.gold=r.gold;return true});craftMenu()
+}
+function salvageAt(i){
+ if(!craftAtSanctuary()||!Number.isInteger(i)||i<0||i>=p.pack.length)return
+ let a=p.pack[i],amount=CraftRules.salvageYield(a)
+ if(!amount||!CraftRules.salvageSpare(p.craft,p.k,a)||!confirm('Destroy '+itemName(a)+' for '+amount+' shards?'))return
+ craftCommit(()=>{if(p.pack[i]!==a)return false;let next=CraftRules.salvageSpare(p.craft,p.k,a);if(!next)return false;p.pack.splice(i,1);p.craft=next;return true});craftMenu()
+}
+
 const rarity=['Worn','Tempered','Rare','Legendary','Unique'],dyes=['#c9c3b5','#80d3ed','#d1a2ff','#ffc061','#ff8056']
 const labels=['Damage','Life','Mana/sec']
 const kind=i=>[p.k?'Staff':'Blade','Plate','Focus'][i]
@@ -657,6 +705,7 @@ function paths(){
  show('<small>'+names[p.k]+'</small><h2>Skill paths</h2><p>'+unspent()+(unspent()===1?' point':' points')+' available · One point every two levels through level 12.</p>'+['Weapon','Spell','Evasion'].map((title,j)=>'<small>'+title+'</small><div class=path>'+[2*j,2*j+1].map(i=>'<button '+(learned(i)||!unspent()||i%2&&!learned(i-1)?'disabled':'')+' onclick="learn('+i+')">'+(learned(i)?'✓ ':'')+disciplines[p.k][i][0]+'<i>'+disciplines[p.k][i][1]+'</i></button>').join('<span>→</span>')+'</div>').join('')+'<button onclick="p.tree=0;paths()">Reset paths</button><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
 }
 function extras(a,n){
+ if(a.craft!==undefined){a.craft=CraftRules.readCraft(a.craft,a.k);if(!a.dawns||a.archive?.shortcut!==true)throw Error('Spellcraft before Archive victory')}
  if(a.dawns===undefined)a.dawns=0
  if(a.light===undefined)a.light=0
  if(!n(a.dawns)||!n(a.light,2)||(!a.dawns&&a.light))throw Error('Invalid dawn spell')
@@ -688,7 +737,7 @@ function decode(raw,k){
  if(!Array.isArray(a.jobs)||a.jobs.length!==4||!a.jobs.every(x=>n(x))||!n(a.claimed,15)||!n(a.charm,4)||(a.charm&&!(a.claimed&(1<<(a.charm-1)))))throw Error('Invalid relics')
  extras(a,n)
  let b={}
- for(let t of [...Object.keys(fresh(a.k)),'dawns','light','archive','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials'])if(t in a)b[t]=a[t]
+ for(let t of [...Object.keys(fresh(a.k)),'dawns','light','archive','craft','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials'])if(t in a)b[t]=a[t]
  if(b.v===1&&!('vale'in b)){b.vale=false;b.intro=true}
  b.v=2;b.skill??=0;b.rest??=0;b.vale??=true;b.intro??=true
  return b
@@ -819,7 +868,7 @@ function resume(){modal.hidden=true;live=!!p;last=null;reset()}
 function show(s){live=false;reset();panel.innerHTML=s;modal.hidden=false;panel.scrollTop=0}
 function help(){show('<h2>The Hollow Crypt</h2><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Recover missed items in Hero → Pack → Lost loot. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
 const life=()=> (p.k?100:150)+12*(p.l-1)+20*p.t[1]+6*p.gear[1]+9*bonus(1),power=()=> (p.k?17:25)+3*p.l+4*p.gear[0]+5*p.t[0]+3*rank()+2*p.trials+3*bonus(0),need=()=>50+p.l*20,points=()=>p.l-1-p.t.reduce((a,b)=>a+b,0),cost=i=>20+10*p.gear[i]
-function menu(){let saved=save();if(duel){show('<h2>'+masters[duel.style]+'</h2><p>Trial paused. Retreat keeps your character progress.</p><button onclick="downloadSave()">Export save</button><button onclick="finish(false)">Retreat</button><button onclick="resume()">Resume</button>');return}show('<h2>'+names[p.k]+' · '+p.l+'</h2><p>'+power()+' damage · '+life()+' life · '+p.gold+' gold<br>'+p.kills+' slain · '+p.boss+' crowns · '+p.xp+'/'+need()+' XP</p><button class=arsenalLink onclick="temple()">Court of First Light · '+(p.dawns?pathsOfLight[p.light][0]:'Chapter I')+'</button><button class=arsenalLink onclick="archiveMenu()">Drowned Archive · Chapter II</button><button class=arsenalLink onclick="armory()">Armory · '+stance()[0]+' ›</button><div class=mainlinks><button onclick="inventory()">Pack '+p.pack.length+'/24</button><button onclick="paths()">Skills · '+unspent()+'</button><button onclick="descent()">'+(dawn()?'Court':'Hollow Crypt')+'</button></div><p>Mastery '+rank()+' · '+p.skill%12+'/12 marks · '+p.rest+' rested kills</p><i>'+(rank()>=1?'◆':'◇')+' Rank 1 · '+(p.k?'Every third shot splits into a fan':gun()?'Every third shot triggers a fire ring':'Every third cleave strikes all around you')+'<br>'+(rank()>=3?'◆':'◇')+' Rank 3 · Wider '+skills[p.k][2]+'</i>'+(crypt()?'':'<button onclick="challenge()">Trial · Lv '+threshold()+'</button>')+'<button onclick="huntMode()">Difficulty · '+(p.night?'Nightfall':'Hunt')+'</button><button onclick="setCamera((cameraIndex+1)%3)">Camera · '+zoomNames[cameraIndex]+'</button><button onclick="toggleEffects()">Effects · '+(reduced?'Reduced':'Full')+'</button><button onclick="switchGraphics()">'+(low?'Enable 3D':engine?'3D · '+engine.quality():'Classic view')+'</button><button onclick="contracts()">Veyra · Relics</button><button onclick="travel()">'+(crypt()?dawn()?'Court options':'Crypt options':p.vale?'Travel to wilderness':'Return to Sunfall Vale')+'</button><hr>Talents ◆ '+points()+' available<br>'+['Power','Life','Haste'].map((n,i)=>'<button onclick="train('+i+')" '+(points()?'':'disabled')+'>'+n+' '+p.t[i]+' +</button>').join('')+'<hr>Forge ◆ Upgrade gear with gold<br>'+[p.k?'Staff':'Blade','Armor','Focus'].map((n,i)=>'<button onclick="forge('+i+')" '+(p.gold>=cost(i)?'':'disabled')+'>'+n+' +'+p.gear[i]+'<i>'+cost(i)+' gold</i></button>').join('')+'<i>Focus speeds mana recovery.</i><hr>Support rune<br>'+['Leech','Fury','Echo'].map((n,i)=>'<button onclick="p.rune='+i+';menu()">'+(p.rune===i?'◆ ':'')+n+'</button>').join('')+'<i>'+['Heal 3 life per enemy hit','Deal 35% more damage','Specials cost half mana'][p.rune]+'</i><hr><p>'+(saved?'Saved in this browser':'Save paused. Export before leaving.')+'</p><button onclick="vault()">Save vault</button><button onclick="downloadSave()">Export save</button><button onclick="file.click()">Import save</button><button onclick="help()">Help</button><button onclick="sound=!sound;menu()">Sound '+(sound?'on':'off')+'</button><button onclick="heroSelect()">Heroes</button><button onclick="resume()">Resume</button>')}
+function menu(){let saved=save();if(duel){show('<h2>'+masters[duel.style]+'</h2><p>Trial paused. Retreat keeps your character progress.</p><button onclick="downloadSave()">Export save</button><button onclick="finish(false)">Retreat</button><button onclick="resume()">Resume</button>');return}show('<h2>'+names[p.k]+' · '+p.l+'</h2><p>'+power()+' damage · '+life()+' life · '+p.gold+' gold<br>'+p.kills+' slain · '+p.boss+' crowns · '+p.xp+'/'+need()+' XP</p><button class=arsenalLink onclick="temple()">Court of First Light · '+(p.dawns?pathsOfLight[p.light][0]:'Chapter I')+'</button><button class=arsenalLink onclick="archiveMenu()">Drowned Archive · Chapter II</button><button class=arsenalLink onclick="craftMenu()">Seal Forge · Spellcraft</button><button class=arsenalLink onclick="armory()">Armory · '+stance()[0]+' ›</button><div class=mainlinks><button onclick="inventory()">Pack '+p.pack.length+'/24</button><button onclick="paths()">Skills · '+unspent()+'</button><button onclick="descent()">'+(dawn()?'Court':'Hollow Crypt')+'</button></div><p>Mastery '+rank()+' · '+p.skill%12+'/12 marks · '+p.rest+' rested kills</p><i>'+(rank()>=1?'◆':'◇')+' Rank 1 · '+(p.k?'Every third shot splits into a fan':gun()?'Every third shot triggers a fire ring':'Every third cleave strikes all around you')+'<br>'+(rank()>=3?'◆':'◇')+' Rank 3 · Wider '+skills[p.k][2]+'</i>'+(crypt()?'':'<button onclick="challenge()">Trial · Lv '+threshold()+'</button>')+'<button onclick="huntMode()">Difficulty · '+(p.night?'Nightfall':'Hunt')+'</button><button onclick="setCamera((cameraIndex+1)%3)">Camera · '+zoomNames[cameraIndex]+'</button><button onclick="toggleEffects()">Effects · '+(reduced?'Reduced':'Full')+'</button><button onclick="switchGraphics()">'+(low?'Enable 3D':engine?'3D · '+engine.quality():'Classic view')+'</button><button onclick="contracts()">Veyra · Relics</button><button onclick="travel()">'+(crypt()?dawn()?'Court options':'Crypt options':p.vale?'Travel to wilderness':'Return to Sunfall Vale')+'</button><hr>Talents ◆ '+points()+' available<br>'+['Power','Life','Haste'].map((n,i)=>'<button onclick="train('+i+')" '+(points()?'':'disabled')+'>'+n+' '+p.t[i]+' +</button>').join('')+'<hr>Forge ◆ Upgrade gear with gold<br>'+[p.k?'Staff':'Blade','Armor','Focus'].map((n,i)=>'<button onclick="forge('+i+')" '+(p.gold>=cost(i)?'':'disabled')+'>'+n+' +'+p.gear[i]+'<i>'+cost(i)+' gold</i></button>').join('')+'<i>Focus speeds mana recovery.</i><hr>Support rune<br>'+['Leech','Fury','Echo'].map((n,i)=>'<button onclick="p.rune='+i+';menu()">'+(p.rune===i?'◆ ':'')+n+'</button>').join('')+'<i>'+['Heal 3 life per enemy hit','Deal 35% more damage','Specials cost half mana'][p.rune]+'</i><hr><p>'+(saved?'Saved in this browser':'Save paused. Export before leaving.')+'</p><button onclick="vault()">Save vault</button><button onclick="downloadSave()">Export save</button><button onclick="file.click()">Import save</button><button onclick="help()">Help</button><button onclick="sound=!sound;menu()">Sound '+(sound?'on':'off')+'</button><button onclick="heroSelect()">Heroes</button><button onclick="resume()">Resume</button>')}
 function train(i){if(points()){p.t[i]++;if(i===1)p.hp+=20}menu()}
 function forge(i){if(p.gold>=cost(i)){p.gold-=cost(i);p.gear[i]++}menu()}
 const arsenals=[
@@ -864,7 +913,7 @@ function paintActions(){
 function launch(angle,surge,split=false){
  let bullet=gun(),lance=p.k&&p.style===2,velocity=bullet?870:lance?790:620
  shots.push({x:p.x,y:p.y,dx:cos(angle)*velocity,dy:sin(angle)*velocity,t:(range()+62)/velocity,
- surge,split,bullet,lance,scale:stance()[4],mana:p.k&&twins()&&combo%3===0&&!split,
+ surge,split,bullet,lance,scale:stance()[4]*(p.k&&p.style===0&&relicBound()?1.08:1),mana:p.k&&twins()&&combo%3===0&&!split?(relicBound()?12:8):0,
  pierce:split?1:lance?3:bullet&&combo%3===0?2:1,touched:[]})
 }
 function projectiles(dt){
@@ -875,7 +924,7 @@ function projectiles(dt){
   if(!m)continue
   s.touched.push(m)
   hit(m,power()*(learned(0)?1.2:1)*(s.split?.55:1)*(s.surge?2:1)*s.scale,s.surge)
-  if(s.mana)p.mp=min(100,p.mp+8)
+  if(s.mana)p.mp=min(100,p.mp+s.mana)
   effect(m,s.bullet?20:32,s.bullet?'#ffbc67':'#8defff')
   if(--s.pierce<=0)s.t=0
  }
@@ -931,7 +980,7 @@ onkeydown=e=>{if(e.repeat||!p)return;let k=gameKey(e);if(k==='escape'||k==='i'){
 onkeyup=e=>delete keys[gameKey(e)]
 onblur=()=>{if(live)menu()};onpagehide=()=>save();document.onvisibilitychange=()=>{if(document.hidden&&live)menu()}
 setInterval(()=>{if(live)save()},5000)
-const zone=()=>floor(hypot(p.x,p.y)/1000)%4,range=()=>stance()[2]
+const zone=()=>floor(hypot(p.x,p.y)/1000)%4,range=()=>stance()[2]+(p.k&&p.style===2&&relicBound()?36:0)
 function hash(x,y,s){let n=sin(x*71.92+y*13.52+p.seed+s*41)*43758.54;return n-floor(n)}
 function spawn(x,y,type,id){let level=floor(hypot(x,y)/1300)+p.boss,hp=([0,0,55,41,340,38][type])*(1+.22*level);mobs.push({arrival:type===4?1.65:.58,x,y,type,id,hp,max:hp,level,wait:.74,slow:0,hit:0,vx:0,vy:0,pace:0,step:0,facing:atan2(p.y-y,p.x-x)})
  if(!duel&&!crypt()&&(!p.vale||type===4))harden(mobs.at(-1))
@@ -1041,6 +1090,7 @@ function adventurer(){
  let a=pt(s*(13+j*1.45),0,26-j*3),b=pt(s*(14+j*1.45),0,23-j*3)
  limb(a,b,4+j*.3,6.3,mage?cloth:j===1?steel:metal)
  limb(b,[b[0],b[1],b[2]-.8],6.45,6.45,trim)}
+ if((p.worn[1]?.[1]||0)>=2){let a=pt(s*18,0,24),b=pt(s*23,0,22);limb(a,b,6,2,trim);if(p.worn[1][1]>=3)limb(pt(s*15,2,27),pt(s*22,2,29),3.5,0,light)}
  if(s<0&&buckler()){
  limb([hand[0],hand[1]+2,hand[2]+7],[hand[0],hand[1]+6,hand[2]+7],17,16,trim)
  limb([hand[0],hand[1]+6,hand[2]+7],[hand[0],hand[1]+8,hand[2]+7],15,11,metal)
@@ -1049,7 +1099,7 @@ function adventurer(){
  let arc=.84+1.51*sweep-.84*drive,pitch=mage?1.38-.64*drive:.58+.13*walk+.37*sweep-.4*drive,
  at=(d,w=0,v=0)=>[hand[0]+d*cos(pitch)*sin(arc)+w*cos(arc),hand[1]+d*cos(pitch)*cos(arc)-w*sin(arc),hand[2]+d*sin(pitch)+v],
  L=twins()?42:59+min(9,bonus(0))
- if(gun()){limb(hand,[hand[0],hand[1]+32,hand[2]+7],5,4,metal);limb([hand[0],hand[1]+30,hand[2]+7],[hand[0],hand[1]+35,hand[2]+8],5,5,trim);continue}
+ if(relicBound())limb([hand[0],hand[1]+1,hand[2]+3],[hand[0],hand[1]+1,hand[2]+10],3.6,0,[238,205,104]);if(gun()){limb(hand,[hand[0],hand[1]+32,hand[2]+7],5,4,metal);limb([hand[0],hand[1]+30,hand[2]+7],[hand[0],hand[1]+35,hand[2]+8],5,5,trim);continue}
  if(s<0)arc=-arc
  limb(at(mage?-41:-11),at(10),1.65,1.65,leather);limb(at(-9),at(-13),2.6,1.4,trim)
  if(mage){
@@ -1365,11 +1415,17 @@ function strike(){
  let surge=!q.area&&riposte>0
  if(surge){riposte=0;effect(p,90,'#90ffe4',.24);say("Counterstrike ◆ Double damage")}
  let color=p.k?'#82eaff':'#ff9039'
- if(q.area){let lit=p.dawns&&mobs.some(e=>e.hp>0&&!(e.arrival>0)&&dist(e)<((rank()>=3?230:196)+(learned(3)?55:0))&&!obstruction(p,e))
+ if(q.area){
+ let s=p.dawns?currentSpell():null,radius=(rank()>=3?230:196)+(learned(3)?55:0)+(s?.radius||0)
+ let targets=mobs.filter(e=>e.hp>0&&!(e.arrival>0)&&dist(e)<radius&&!obstruction(p,e))
+ let lit=s&&targets.length>0
  if(lit){
- let [spell,,tint]=pathsOfLight[p.light];p.hp=min(life(),p.hp+life()*[.12,0,.06][p.light]);effect(p,0,tint,.84,spell);effect(p,105,tint,.54)
+ let tint=pathsOfLight[p.light][2];p.hp=min(life(),p.hp+life()*s.heal)
+ if(s.refund)p.mp=min(100,p.mp+s.refund)
+ if(s.ward)craftWardUntil=time+s.ward
+ effect(p,0,tint,.84,s.name);effect(p,105,tint,.54)
  }
- let radius=(rank()>=3?230:196)+(learned(3)?55:0);effect(p,radius,color,.5);for(let e of mobs)if(e.hp>0&&dist(e)<radius&&!obstruction(p,e)){hit(e,power()*2.3*(lit?[1,1.3,1.15][p.light]:1)*(learned(2)?1.35:1));if(p.k)e.slow=3}return}
+ effect(p,radius,color,.5);for(let e of targets){hit(e,power()*2.3*(lit?s.damage:1)*(learned(2)?1.35:1));if(p.k)e.slow=3}return}
  let angle=q.angle
  if(p.k||gun()){if(q.enemy?.hp>0)angle=atan2(q.enemy.y-p.y,q.enemy.x-p.x)
  launch(angle,surge)
@@ -1384,7 +1440,7 @@ function strike(){
  let spin=surge||unique(0)||(twins()||rank()>=1)&&combo%3===0;effect(p,spin?144:112,color,.24);if(!spin)fx.at(-1).arc=angle
  for(let e of mobs)if(e.hp>0&&!obstruction(p,e)&&(spin?dist(e)<144:dist(e)<112&&cos(atan2(e.y-p.y,e.x-p.x)-angle)>-.2)){
  let bash=buckler()&&combo%3===0
- hit(e,power()*stance()[4]*(learned(0)?1.2:1)*(combo%3===0?1.45:1)*(surge?2:1),surge||bash)
+ hit(e,power()*stance()[4]*(!p.k&&p.style===0&&relicBound()?1.08:1)*(learned(0)?1.2:1)*(combo%3===0?1.45:1)*(surge?2:1),surge||bash)
  if(bash&&e.hp>0&&e.type!==4&&e.arrival<=0){e.cast=null;e.guard=0;e.wait=max(e.wait,.8);e.stun=time+.44;effect(e,29,'#fff1bc',.25)}
  }
  }}
@@ -1394,9 +1450,9 @@ function act(i){
  if(i===1){evade={x:p.x,y:p.y,time};buffer=null;swing=0;direction=speed>.1?atan2(vy,vx):face;remember("rolls",{x:cos(direction),y:sin(direction)});dash=.235;shield=.38;cd[1]=(p.charm===1?1.25:1.65)*(learned(4)?.75:1)*(unique(2)?.5:1);if(learned(5)){if(p.k)p.mp=min(100,p.mp+18);else p.hp=min(life(),p.hp+8)}target=null;queued=null;effect(p,48,'#a7dfff');beep(235);return}
  if(queued||dash>0||swing>.17)return
  let m=target?.hp>0&&!(target.arrival>0)?target:mobs.filter(m=>m.hp>0&&!(m.arrival>0)&&dist(m)<range()+45&&!obstruction(p,m)).sort((a,b)=>dist(a)-dist(b))[0]
- if(i===2){let cost=p.rune===2?15:30;if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
+ if(i===2){let cost=(p.rune===2?15:30)+(p.dawns?currentSpell().cost:0);if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
  else{if(m&&dist(m)<range()+45){face=atan2(m.y-p.y,m.x-p.x);focus=m}
- cd[3]=max(twins()?.26:.29,stance()[3]/(1+p.t[2]*.12))+(gun()&&combo%3===2?.7:0);if(!gun())soundFx(p.k?850:3600,p.k?5400:285,.32,.21)}
+ cd[3]=max(twins()?.26:.29,stance()[3]*(!p.k&&p.style===1&&relicBound()?.92:1)/(1+p.t[2]*.12))+(gun()&&combo%3===2?(relicBound()?.55:.7):0);if(!gun())soundFx(p.k?850:3600,p.k?5400:285,.32,.21)}
  remember("moves",{skill:i});swing=.36;if(i===3)combo++;queued={enemy:m,angle:face,area:i===2}
 }
 function move(dt){
@@ -1474,7 +1530,7 @@ function hudText(){
  goal.innerHTML='First Light<br>'+(clearRoom()?'Dawn restored':p.fallen===3?'Defeat Oruun':'Watchers · '+(p.fallen?1:2))
  }
  if(gun())goal.innerHTML+='<br>Rounds '+(combo>0&&combo%3===0&&cd[3]>0?'◇◇◇':'◆'.repeat(3-combo%3)+'◇'.repeat(combo%3))
- if(chill>0)goal.innerHTML+='<br>❄ Chilled';if(p.night&&!duel)goal.innerHTML+=wounds?'<br><b style="color:#ff9771">Wounds +'+(25*wounds)+'% · '+M.ceil(bleedUntil-time)+'s</b>':'<br>◆ Nightfall';if(duel)goal.innerHTML='Trial '+duel.n+'<br>'+ (focus?.cast?.label||'Watch the ground')
+ if(time<craftWardUntil)goal.innerHTML+='<br>Stoneveil ward · '+(craftWardUntil-time).toFixed(1)+'s';if(chill>0)goal.innerHTML+='<br>❄ Chilled';if(p.night&&!duel)goal.innerHTML+=wounds?'<br><b style="color:#ff9771">Wounds +'+(25*wounds)+'% · '+M.ceil(bleedUntil-time)+'s</b>':'<br>◆ Nightfall';if(duel)goal.innerHTML='Trial '+duel.n+'<br>'+ (focus?.cast?.label||'Watch the ground')
  jobtext.textContent=jobs.some((_,i)=>ready(i))?'◆ Forge now':p.charm?jobs[p.charm-1][3]:'Contracts'
  bag.textContent='☰ Hero'+(points()+unspent()?' +'+(points()+unspent()):'')
  ;[...actions.children].forEach((b,i)=>{b.classList.toggle("primed",i===3&&riposte>0);b.style.opacity=cd[i]>0?.62:1;b.lastChild.textContent=cd[i]>.1?(i===3&&gun()&&combo%3===0?'Reload':cd[i].toFixed(1)):(i===3?(riposte?'Counter':stance()[1]):skills[p.k][i])+(i?'':' '+p.flask)})

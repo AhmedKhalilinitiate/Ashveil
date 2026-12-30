@@ -1,0 +1,29 @@
+name: Generate Phase 4 standalone HTML (branch only)
+on:
+  push:
+    branches: [engineering/phase4-seal-forge]
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: node build.mjs && node spellcraft_test.mjs
+      - name: Save generated HTML to isolated branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/engineering/phase4-seal-forge
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if git diff --quiet -- index.html; then echo "Already generated"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html
+          git commit -m "Generate standalone Phase 4 HTML from audited source"
+          git push origin HEAD:refs/heads/engineering/phase4-seal-forge

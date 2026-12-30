@@ -1,6 +1,6 @@
 import * as T from 'three'
 const {PI,sin,cos,min,max,acos,atan2,hypot}=Math
-export function champion(mage,armor,weapon,focusTier,style){
+export function champion(mage,armor,weapon,focusTier,style,relic=false){
  const vertices=[],indices=[],colors=[],bones=[],skin=[],weight=[],geo=new T.BufferGeometry()
  function bone(parent,x=0,y=0,z=0){
   let b=new T.Bone();b.position.set(x,y,z);if(parent)parent.add(b)
@@ -86,6 +86,20 @@ export function champion(mage,armor,weapon,focusTier,style){
    plate(upper,j===2?steel:iron,[[y,6.7,7,s],[y+3,6.1,6.3],[y+6,3.1,4]])
    plate(upper,gold,[[y,6.8,7.2,s],[y+.85,6.8,7.2,s]])
   }
+  // Rarity changes the silhouette, not only the trim tint.
+  if(armor>=2){
+   plate(upper,steel,[[2,5.5,5.8,s*1.5],[6,8.2,7,s*2.4],[10,3.5,4,s*3]])
+   plate(upper,gold,[[5,8.3,7.1,s*2.4],[6.2,8.3,7.1,s*2.4]])
+  }
+  if(armor>=3){
+   rod(upper,gold,[s*4,6,1],[s*11,10,2],2.8,0)
+   rod(upper,gem,[s*8,5,1],[s*11,10,2],.8,.15)
+  }
+  if(armor>=4){
+   for(let j=0;j<3;j++)plate(thigh,j===1?gold:steel,[[-7-j*3,6.7,6.4,s*1.7],[-3-j*3,5.6,5.4,s*1.2]])
+   oval(chest,gold,s*9,13,9,2.4,3,1.5)
+  }
+  if(armor>=5)rod(upper,gem,[s*6,7,-2],[s*11,13,-4],2.2,0)
   oval(arm,dark,0,0,0,4.25,4.4,4.3)
   plate(arm,steel,[[-14,3.35],[-6,4],[-2,4.8]])
   for(let y of [-13,-4])plate(arm,gold,[[y,y===-13?3.6:4.7],[y+1,y===-13?3.6:4.7]])
@@ -134,6 +148,14 @@ export function champion(mage,armor,weapon,focusTier,style){
    }
    oval(h,iron,0,9,0,3.6,4,2.2);oval(h,gem,0,9,2,1.5,2,.8)
   }
+ }
+ if(relic){
+  const mark=mage?0x74fff0:0xffdd84
+  for(let h of dual?[grip,off]:[grip]){
+   oval(h,mark,0,6,4.2,3,3,2)
+   for(let s of [-1,1])rod(h,gold,[s*2,3,4],[s*3,10,4],1.2,.4)
+  }
+  if(guard)oval(off,mark,0,3,10,4,4,1.7)
  }
  // Skin the mantle across the upper and lower joints.
  let base=vertices.length/3
