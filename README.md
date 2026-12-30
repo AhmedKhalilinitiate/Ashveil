@@ -1,4 +1,4 @@
-# Ashveil · Counterstrike
+# Ashveil · Nightfall
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
@@ -18,7 +18,7 @@ Each class has a local autosave. Use Hero → Export save to back up the active 
 
 ## The Hollow Crypt
 
-Enter from Frost Abbey or select Hero → Hollow Crypt. Level 3 is recommended. Clear the Ossuary, Lantern Vault and Choir of Ash. Walk to the north seal or use Claim cache to continue. The last chamber guarantees a legendary item. A full pack holds the cache until you make room. Returning restores your entry position. Each victory strengthens the next run.
+Enter from Frost Abbey or select Hero → Hollow Crypt. Level 4 is recommended for Hunt and level 7 for Nightfall. Clear the Ossuary, Lantern Vault and Choir of Ash. Walk to the north seal or use Claim cache to continue. The last chamber guarantees a legendary item. A full pack holds the cache until you make room. Returning restores your entry position. Each victory strengthens the next run.
 
 Kills persist inside each chamber. Reloading restores surviving enemies at full health. If defeated, retry the current chamber. Abandoning a run resets its rooms and retains earned items. Trials and wilderness travel are available outside the crypt.
 
@@ -76,6 +76,14 @@ For future releases, keep existing storage keys and old decoders readable, archi
 ## Development
 
 Open index.html directly or serve it with a static HTTP server. No external assets, dependencies or build step. GitHub Pages serves the repository root. Run `python terrain_test.py` with Playwright Chromium to check WebGL terrain, enemy mechanics and a save outside the original map.
+
+## Hunt and Nightfall
+
+At the central healing mosaic, open Hero → Difficulty to enable Nightfall for your current hero. Older saves default to Hunt. Both modes feature wolves that leap toward moving targets, guards who brace and bash, twin Hexcaller strikes, and ranged Ashfall from the Crownless. Gold crowns mark Stormbound elites. Leave their lightning circles or defeat them before impact. They grant double gold, 50% more kill XP and at least Rare equipment.
+
+Nightfall adds 45% monster health and 30% damage, faster attack recovery, and extra elite spawns. Each hit adds 25% incoming damage up to +100%. Avoid damage for five seconds or time a perfect evade to clear wounds. Flask cooldown increases to six seconds. Nightfall grants 40% more kill XP and gold. The separate trials are unchanged.
+
+Run `python nightfall_test.py` for save and combat checks. Run `python balance.py` for first-room wins, mean time in seconds, HP lost across simulation steps and casts started. Run `python fullsim.py` for eight seeded three-room runs per class, difficulty and dodge strategy. Both simulations use level-six heroes with forge ranks 3/2/1, automatic targeting and area attacks. The full run also uses flasks. These scripts measure simulated combat, not human win rates.
 
 ## Counterstrike
 
