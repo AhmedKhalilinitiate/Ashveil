@@ -33,7 +33,7 @@ i,p{display:block;font:14px/1.5 Arial;color:#d3cabe;margin:6px 0}
 #modal{background:#020408bb;display:grid;place-items:center;touch-action:auto}
 article{background:linear-gradient(145deg,#222327,#0e1016);padding:18px;width:min(490px,96vw);border:1px solid #ad8756;max-height:94dvh;overflow:auto;box-shadow:0 0 60px #000}
 article button{touch-action:pan-y;margin:4px;padding:10px}h2{font-weight:400;margin:6px;letter-spacing:2px}hr{border:0;border-top:1px solid #695339}
-@media(max-aspect-ratio:1/1){#home{background-size:100% 100%,auto 53%;background-repeat:no-repeat;background-position:center top; padding-bottom:8vh}h1{font-size:16vw}#classes button{padding:15px 5px}#classes i{font-size:12px}#classes small{letter-spacing:.05em}#actions{display:grid;grid-template-columns:62px 78px;align-items:center;right:9px}#stick{left:18px}}
+@media(max-aspect-ratio:1/1){#home{background-size:100% 100%,110% min(95vw, 53vh);background-repeat:no-repeat;background-position:center top; padding-bottom:8vh}h1{font-size:16vw}#classes button{padding:15px 5px}#classes i{font-size:12px}#classes small{letter-spacing:.05em}#actions{display:grid;grid-template-columns:62px 78px;align-items:center;right:9px}#stick{left:18px}}
 @media(max-height:510px){#home{padding-bottom:1vh}#classes{margin:2vh 0 0}#classes button{padding:6px}#classes small{margin-top:3px}#classes i{margin:0}#goal{top:101px}#info{padding:5px}}
 #xpLine{position:absolute;bottom:0;width:100%;border-top:1px solid #c69a59}#xpLine .bar{margin:0;font:12px/19px Arial;color:#fff4d7}#actions{bottom:30px}#stick{bottom:43px}#info{padding:7px}#goal{top:86px;font-size:13px}#notice{top:30%;font-size:18px}#actions button{background:radial-gradient(#514230,#100f13);border:2px solid #ad8d5e}#actions button:nth-child(2){background:radial-gradient(#536a70,#131824)}#actions button:nth-child(3){background:radial-gradient(#6b4393,#161525)}#actions button:first-child{background:radial-gradient(#8c2531,#130e12)}
 @media(max-height:470px){#notice{top:20%}#goal{font-size:11px}#actions button{height:55px;width:55px}}
@@ -67,10 +67,19 @@ article button{touch-action:pan-y;margin:4px;padding:10px}h2{font-weight:400;mar
 .rack strong{font:18px Georgia;color:#ffe3b6}.rack span{flex:1}.rack small{display:block;font:10px Arial;letter-spacing:.1em;margin-top:5px}
 .rack i{color:#d2c9be;font:13px/1.3 Arial;margin:4px 0 0}.rack b{color:#fdc677}
 @media(max-height:520px) and (min-width:670px){article:has(.rack){width:90vw}.rack{grid-template-columns:1fr 1fr}.rack button{padding:6px}.rack i{font-size:11px}.rack svg{width:44px}}
+#home{height:100dvh}
+#home .portrait{position:absolute;top:0;width:35%;height:60%;background:transparent;border:0;padding:0;touch-action:manipulation}
+#home .portrait:first-child{left:0}
+#home .portrait:nth-child(2){right:0}
+#home .portrait:focus-visible{outline:2px solid #ffdf96;outline-offset:-5px}
+#home>:not(.portrait){position:relative}
+#home h1,#home .cap{pointer-events:none}
+#classes button{touch-action:manipulation}
+@media(max-aspect-ratio:1/1){#home .portrait{height:min(80vw,51vh)}}
 </style>
 <canvas id=depth></canvas><canvas id=c></canvas>
 <div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
-<div id=home><h1>ASHVEIL</h1><div class=cap>━━ ◆ &nbsp; First Light &nbsp; ◆ ━━</div><div id=classes></div><div><button class=link onclick="file.click()">Import save</button> ◆ <button class=link onclick="vault()">Save vault</button> ◆ <button class=link onclick="help()">How to play</button></div></div>
+<div id=home><button type="button" class="portrait" aria-label="Choose the knight portrait" onclick="openHero(0)"></button><button type="button" class="portrait" aria-label="Choose the mage portrait" onclick="openHero(1)"></button><h1>ASHVEIL</h1><div class=cap>━━ ◆ &nbsp; First Light &nbsp; ◆ ━━</div><div id=classes></div><div><button class=link onclick="file.click()">Import save</button> ◆ <button class=link onclick="vault()">Save vault</button> ◆ <button class=link onclick="help()">How to play</button></div></div>
 <div id=modal hidden><article id=panel></article></div>
 <input type=file id=file hidden accept=".json,application/json">
 <script>/*The MIT License
@@ -4941,12 +4950,12 @@ function craftMenu(){
 }
 function craftCommit(change){
  if(!craftAtSanctuary()||!save())return false
- let before={craft:p.craft===undefined?undefined:structuredClone(p.craft),light:p.light,gold:p.gold,pack:structuredClone(p.pack)}
+ let before={craft:p.craft===undefined?undefined:copyHeroData(p.craft),light:p.light,gold:p.gold,pack:copyHeroData(p.pack)}
  if(!change())return false
  if(save())return true
  if(before.craft===undefined)delete p.craft;else p.craft=before.craft
  p.light=before.light;p.gold=before.gold;p.pack=before.pack
- slots[p.k]=structuredClone(snapshot())
+ slots[p.k]=copyHeroData(snapshot())
  say('Forge paused · Save failed; resources retained')
  return false
 }
@@ -5068,13 +5077,20 @@ function archive(raw,reason){
  let id=prefix+Date.now()+'.'+reason+'.'+Math.random().toString(36).slice(2)
  writeChecked(id,raw)
 }
+function copyHeroData(value){
+ return typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value))
+}
+const storageDenied=[false,false]
 function loadSlots(){
  for(let k of [0,1])try{
- let raw=seen[k]=localStorage.getItem(active(k)),legacy=localStorage.getItem(key(k))
+ let raw,legacy
+ try{raw=seen[k]=localStorage.getItem(active(k));legacy=localStorage.getItem(key(k))}
+ catch{storageDenied[k]=true;continue}
  if(raw!==null||legacy!==null)slots[k]=decode(raw??legacy,k)
  }catch{blocked[k]=true}
 }
 function commit(a){
+ if(storageDenied[a.k])throw Error('Session only')
  let k=a.k,raw=encode(a),old=localStorage.getItem(active(k))
  if(old!==seen[k])throw Error('Another tab changed this hero. Export your current progress and reload.')
  if(old===raw)return
@@ -5084,7 +5100,7 @@ function commit(a){
 function snapshot(){return duel?{...p,...duel.home}:p}
 function save(){
  if(!p)return true
- let k=p.k;slots[k]=structuredClone(snapshot())
+ let k=p.k;slots[k]=copyHeroData(snapshot())
  try{
  commit(snapshot());failures[k]=false;warning.hidden=true
  try{localStorage.setItem('ashRest'+k,Date.now())}catch{}
@@ -5176,9 +5192,21 @@ function paintRelic(){
 }
 function heroSelect(){if(p&&!save()){alert("Export your progress before leaving. Storage failed or another tab changed this hero.");return}p=null;live=false;hud.hidden=modal.hidden=true;home.hidden=false
 classes.innerHTML=names.map((n,k)=>{
+if(storageDenied[k])return '<button onclick="openHero('+k+')">'+n+'<i>Storage unavailable</i><small>Play without autosave</small></button>'
 if(blocked[k])return '<button onclick="vault()">'+n+'<i>Protected slot</i><small>Open save vault</small></button>'
-return '<button onclick="start('+k+')">'+n+'<i>'+tags[k]+'</i><small>◆ '+(slots[k]?'Continue · Lv '+slots[k].l:'Begin journey')+'</small></button>'}).join('')}
-function start(k){if(blocked[k])return vault();try{audio??=new AudioContext();audio.resume()}catch{}duel=null;orders.hidden=false;p=structuredClone(slots[k]||fresh(k));init();try{settle()}catch{};clearCombat();mobs=[];shots=[];fx=[];cd=[0,0,0,0];shield=2;face=heading;home.hidden=true;hud.hidden=false;paintActions();resume();say(crypt()?halls[p.room]:p.vale?'Sunfall Vale  ◆  Tap a foe to hunt':regions[zone()]);save()}
+return '<button onclick="openHero('+k+')">'+n+'<i>'+tags[k]+'</i><small>◆ '+(slots[k]?'Continue · Lv '+slots[k].l:'Begin journey')+'</small></button>'}).join('')}
+function openHero(k){
+ if(live||p)return
+ if(blocked[k])return vault()
+ if(storageDenied[k]&&!confirm('This browser cannot access your saves. Play a temporary hero? Export the hero before closing or open this link in your usual browser to continue.'))return
+ try{start(k)}
+ catch(err){
+  console.error('Hero launch failed',err)
+  live=false;p=null;heroSelect()
+  show('<h2>Could not open '+names[k]+'</h2><p>Keep your saved data. You can download your hero in Save vault.</p><button onclick="vault()">Save vault</button><button onclick="resume()">Back</button>')
+ }
+}
+function start(k){if(blocked[k])return vault();try{audio??=new AudioContext();audio.resume()}catch{}duel=null;orders.hidden=false;p=copyHeroData(slots[k]||fresh(k));init();try{settle()}catch{};clearCombat();mobs=[];shots=[];fx=[];cd=[0,0,0,0];shield=2;face=heading;home.hidden=true;hud.hidden=false;paintActions();resume();say(crypt()?halls[p.room]:p.vale?'Sunfall Vale  ◆  Tap a foe to hunt':regions[zone()]);save()}
 function say(t){notice.textContent=t;toast=2.2}
 function reset(){steering=null;assisted=null;buffer=null;keys={};held={};target=null;joy=[0,0];knob.style.transform=''}
 function resume(){modal.hidden=true;live=!!p;last=null;reset()}
@@ -6325,8 +6353,13 @@ let chill=0
 function draw(){
  if(!attempted&&p.vale&&!low){attempted=true;try{engine=Realm.realm(depth,ground,mossArt);depth.addEventListener('webglcontextlost',()=>low=true)}catch(e){console.warn('Using classic view',e)}}
  depth.hidden=!view3()
- if(view3())scene3()
- else{
+ if(view3()){
+ try{scene3()}catch(error){
+  console.warn('3D draw failed, using Classic',error)
+  low=true;meshFace=null;depth.hidden=true;resize()
+ }
+}
+if(!view3()){
 
 let A=W/Z/2,B=H/Z/2,X=cx,Y=cy
 g.save();g.translate(W/2,H/2);g.scale(Z,Z);g.translate(-X,-Y)
@@ -6392,5 +6425,10 @@ function frame(t){
  }
  requestAnimationFrame(frame)
 }
-loadSlots();heroSelect();requestAnimationFrame(frame)
+loadSlots();heroSelect()
+const launchParams=new URLSearchParams(location.search)
+if(launchParams.get('classic')==='1')low=true
+const directClass=['knight','frostweaver'].indexOf(launchParams.get('hero'))
+if(directClass>=0&&!storageDenied[directClass])openHero(directClass)
+requestAnimationFrame(frame)
 </script></html>
