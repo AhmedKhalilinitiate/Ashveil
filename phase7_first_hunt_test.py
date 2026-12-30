@@ -11,7 +11,8 @@ with sync_playwright() as pw:
   a.add_init_script("window.requestAnimationFrame=()=>{}")
   a.goto(Path(path).resolve().as_uri())
   a.evaluate(f"if(!p)start({k});sound=false;world();draw();hudText()")
-  assert a.locator('#goal').inner_text().startswith('First hunt')
+  assert a.locator('#goal').inner_text().lower().startswith('first hunt'),a.locator('#goal').inner_text()
+  assert a.evaluate("!!firstHunt()&&goal.classList.contains('first-hunt')")
   a.screenshot(path=str(root/f'{Path(path).stem}-{k}-opening.png'))
   result=a.evaluate("""()=>{
    const q=weaponBeat(ATTACK_CONTACT),pre=weaponBeat(ATTACK_DURATION),post=weaponBeat(0);
