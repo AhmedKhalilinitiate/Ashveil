@@ -253,6 +253,7 @@ const active=k=>'ashveil.2.'+k,previous=k=>active(k)+'.previous',prefix='ashveil
 let records=[],busy=false
 const dawn=()=>p?.room===4
 ARCHIVERULES
+BRIARART
 STARRULES
 TRAILRULES
 const archiveRoom=()=>p?.room===5||p?.room===6
@@ -1419,39 +1420,7 @@ if(!m)adventurer();else if(regionalFoe(m)){
  limb([0,lean,85+z],[0,lean-9,102+z],4,0,edge)
  }
  }else if(huntFoe(m)&&m.type===5){
- const {arc,coil,rest,hit,fall,swing}=pose
- const fur=m.elite?[170,115,66]:[99,113,132],mane=[42,46,61],ash=[167,172,177],ivory=[249,213,158],eye=[255,63,13]
- const hip=31+rise-5*coil-6*rest-19*fall,shoulder=34+rise-15*coil-9*rest+6*hit-25*fall,
- throat=shoulder+4+arc*6-5*fall,reach=29+9*swing-7*hit-5*coil
- for(let s of [-1,1]){
-  for(let front of [-1,1]){
-   const gait=t+(s*front<0?M.PI:0),lift=max(0,sin(gait))*run,
-   y=front*19,x=s*(8+fall*6),paw=y-11*cos(gait)*run+front*(17*arc+5*coil+9*fall),z=3+lift*11+arc*10
-   let root=[x,y,front>0?shoulder:hip],joint=[x,y-front*7+(paw-y)*.32,root[2]*.61+lift*4],ankle=[x,paw-3,z+5],toe=[x,paw,z]
-   limb(root,joint,7.8,4.6,fur);limb(joint,ankle,4.6,2.6,mane);limb(ankle,toe,2.6,3.3,ash);limb(toe,[x,paw+7,z],4,2.8,fur,.7)
-  }
- }
- limb([0,-23,hip],[0,-4,hip-2],11,9,fur)
- limb([0,-6,hip-2],[0,17,shoulder],10,15,fur)
- limb([0,11,shoulder],[0,reach-3,throat],16,10,mane)
- for(let i=-2;i<=2;i++){
-  const y=16-M.abs(i)*2
-  limb([i*5,y,shoulder+7],[i*8,y-15,shoulder+18-M.abs(i)*5],5.3,0,i%2?fur:ash)
- }
- limb([0,reach-6,throat],[0,reach+6,throat],11,8,fur)
- limb([0,reach+3,throat-1],[0,reach+16,throat-4],6,4,ash)
- limb([0,reach+14,throat-4],[0,reach+18,throat-3],4,3,mane)
- limb([0,reach,throat-6],[0,reach+14,throat-9-6*(coil+arc)],5,2.7,mane)
- for(let s of [-1,1]){
-  limb([s*6,reach-3,throat+5],[s*11,reach-7-8*coil,throat+18-6*coil],4.5,0,mane)
-  limb([s*5,reach+8,throat+1],[s*9,reach+3,throat+4],2,1.3,eye)
-  limb([s*4,reach+12,throat-5],[s*4,reach+11,throat-12],1.7,0,ivory)
-  limb([s*8,12,shoulder+7],[s*15,10,shoulder+16],3,0,ivory)
-  if(!reduced)limb([s*7,reach+4,throat-2],[s*8,reach+13,throat-4],1.1,.5,mane)
- }
- let wave=7*sin(time*4+t*.4)
- limb([0,-20,hip],[wave,-37,hip-3],4,7,mane)
- limb([wave,-37,hip-3],[wave*1.5,-54,hip-13+run*10+12*arc],7,1,ash)
+ BriarArt.drawBriarWolf({limb,poly,pose,run,stride:t,rise,time,elite:!!m.elite,reduced});
  }else if(huntFoe(m)&&m.type===2){
  // Iron Guard. Keep the lead foot under the raised shield, drive from the rear knee.
  const {coil,swing,rest,hit,fall,u}=pose,bash=m.cast?.bash||rest&&m.lastBash,
