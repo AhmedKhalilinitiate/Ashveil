@@ -40,7 +40,7 @@ with sync_playwright() as pw:
  for(let rank of [4,8])for(let k of [0,1])for(let style of (k?[0,1,2]:[0,1,2,3]))for(let night of [false,true])for(let echo of [1,2,3]){
   let wins=0,reward=0,times=0
   for(let seed=1;seed<=2;seed++){
-   seedSim=seed;start(k);stylePick(style);p.seed=700+seed;p.l=rank===8?20:14;p.skill=rank===8?120:72;p.gear=rank===8?[8,7,6]:[5,4,3];p.hp=life();p.night=night
+   time=0;lastImpact=-1;seedSim=seed;start(k);stylePick(style);p.seed=700+seed;p.l=rank===8?20:14;p.skill=rank===8?120:72;p.gear=rank===8?[8,7,6]:[5,4,3];p.hp=life();p.night=night
    p.dawns=1;p.light=2;p.archive={v:1,stage:'complete',clears:1,shortcut:true};p.ash={v:1,heard:3,oath:1,won:true}
    p.trail={...freshTrail(),clears:(rank-1)*2};startTrail()
    p.fallen=63;p.trail.second=true;p.trail.resolved=p.trail.clean=3;p.trail.clears++

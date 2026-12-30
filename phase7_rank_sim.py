@@ -33,7 +33,7 @@ with sync_playwright() as pw:
  for(let rank of [1,4,5,8])for(let k of [0,1])for(let style of (k?[0,1,2]:[0,1,2,3]))for(let night of [false,true])for(let aware of [true,false]){
   let wins=0,clean=0,gold=0,xp=0,seconds=0
   for(let i=0;i<5;i++){
-   seedSim=i+1;start(k);p.style=style;p.seed=700+i;p.l=[0,8,0,0,14,16,0,0,20][rank];p.skill=rank===8?120:rank*12;p.gear=rank===8?[8,7,6]:rank===1?[3,2,1]:rank===4?[5,4,3]:[6,5,4];p.hp=life();p.night=night
+   time=0;lastImpact=-1;seedSim=i+1;start(k);p.style=style;p.seed=700+i;p.l=[0,8,0,0,14,16,0,0,20][rank];p.skill=rank===8?120:rank*12;p.gear=rank===8?[8,7,6]:rank===1?[3,2,1]:rank===4?[5,4,3]:[6,5,4];p.hp=life();p.night=night
    p.dawns=1;p.light=2;p.archive={v:1,stage:'complete',clears:1,shortcut:true}
    p.ash={v:1,heard:3,oath:1,won:true}
    if(rank>1)p.trail={...freshTrail(),clears:(rank-1)*2,nightWins:rank-1};let before=p.gold,t=time;startTrail()
