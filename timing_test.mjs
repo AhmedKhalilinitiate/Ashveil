@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const game=readFileSync('game','utf8'), html=readFileSync('index.html','utf8')
-const source=game.slice(game.indexOf('const FRAME_MAX='),game.indexOf('loadSlots();heroSelect();requestAnimationFrame(frame)'))
+const source=game.slice(game.indexOf('const FRAME_MAX='),game.indexOf('loadSlots();heroSelect()',game.indexOf('const FRAME_MAX=')))
 assert(source.includes('function frame(t)'))
 assert(html.includes(source), 'generated HTML must contain identical frame function')
 const run=(times,initialLast=0)=>new Function('times','last',`
@@ -10,6 +10,7 @@ const run=(times,initialLast=0)=>new Function('times','last',`
  function step(d){sim+=d;steps++;largest=max(largest,d)}
  function draw(){draws++}
  function requestAnimationFrame(){}
+ const document={hidden:false}
  ${source}
  for(const t of times)frame(t)
  return {sim,steps,largest,draws,frameDropped}

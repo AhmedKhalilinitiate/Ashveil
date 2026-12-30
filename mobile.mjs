@@ -31,12 +31,9 @@ replace('loadSlots();heroSelect()',`document.addEventListener('pointerdown',()=>
 loadSlots();heroSelect()`)
 js=js.replaceAll('mobs.at(-1)','mobs[mobs.length-1]').replaceAll('fx.at(-1)','fx[fx.length-1]')
 replace('requestAnimationFrame(frame)\n}', 'requestAnimationFrame(frame)\n}')
-replace('function frame(t){',`function frame(t){
- if(document.hidden){last=null;requestAnimationFrame(frame);return}`)
-replace('  draw()\n }\n requestAnimationFrame(frame)',`  draw()
+replace('  draw()\n  }catch(error)',`  draw()
   document.getElementById('starting').hidden=true
- }
- requestAnimationFrame(frame)`)
+  }catch(error)`)
 js+=`
 if(!live)document.getElementById('starting').hidden=true
 `
