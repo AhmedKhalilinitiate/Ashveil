@@ -1,4 +1,4 @@
-# Ashveil · Nightfall
+# Ashveil · Ironbound
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
@@ -7,7 +7,8 @@ A single-player browser action RPG. Choose the Cinder Knight for sweeping fire a
 | Action | Desktop | Touch |
 | --- | --- | --- |
 | Camera | Mouse wheel or Z | Hero → Camera |
-| Move | WASD or click | Left stick or tap |
+| Armory | B | Hero → Armory |
+| Move | WASD, arrows, click or hold right mouse | Left stick or tap |
 | Attack | Hold J or click a foe | Hold attack or tap a foe |
 | Special | K | Inferno or Nova |
 | Evade | Space | Roll or Blink |
@@ -76,6 +77,22 @@ For future releases, keep existing storage keys and old decoders readable, archi
 ## Development
 
 Open index.html directly or serve it with a static HTTP server. No external assets, dependencies or build step. GitHub Pages serves the repository root. Run `python terrain_test.py` with Playwright Chromium to check WebGL terrain, enemy mechanics and a save outside the original map.
+
+## Weapon styles
+
+Open the Armory outside a trial. Weapon styles are free and use the weapon slot's existing rarity, stats and forge rank. Changing styles ends the current combo and clears flying shots. Each hero remembers the chosen style. Old saves default to Longsword and Frost staff.
+
+| Style | How to use it |
+| --- | --- |
+| Longsword | Land a stronger third strike. |
+| Twin sabers | Close the distance and spin every third hit. |
+| Sword and shield | Face incoming strikes to block 35% of damage. The third strike interrupts regular foes and breaks Iron Guard shields. |
+| Ember pistol | Line up enemies. The third round pierces a second foe, followed by a reload. Emberwake adds a fire ring. |
+| Frost staff | Chill enemies from range. Mastery rank one adds a three-way volley on the third shot. |
+| Twin wands | Stay close for fast casts. Land the main bolt of the third cast for eight mana. |
+| Glacial lance | Align up to three targets for one piercing attack. |
+
+Run `python armory_test.py` with Playwright Chromium for controls, persistence and combat checks. Run `python arsenal_sim.py` for five seeded runs per style and difficulty using level-six characters with automatic targeting, flasks and timed evasion.
 
 ## Hunt and Nightfall
 
