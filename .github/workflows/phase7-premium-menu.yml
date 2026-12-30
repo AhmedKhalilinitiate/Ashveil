@@ -1,25 +1,71 @@
-name: Phase 7 menu isolated artifact generation
+name: Phase 7 premium menu verification
 on:
   push:
     branches: [engineering/phase7-premium-menu]
+  pull_request:
+    branches: [main]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
-      - run: node build.mjs && node mobile.mjs && node timing_test.mjs
-      - run: |
-          test "$GITHUB_REF" = refs/heads/engineering/phase7-premium-menu
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git add -- index.html knight.html
-          if ! git diff --cached --quiet; then
-            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Rebuild both pause menu entry points"
-            git push origin HEAD:refs/heads/engineering/phase7-premium-menu
-          fi
+      - run: node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
+      - run: node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: New pause menu screenshot and navigation checks
+        run: |
+          git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html
+          python phase7_menu_test.py /tmp/menu-before.html
+      - name: New recovery and launch regressions
+        run: |
+          python phase7_boss_art_test.py
+          python phase7_echo_reward_test.py
+          python phase7_monster_art_test.py
+          python phase7_ux_test.py
+          python phase7_visual_test.py
+          python phase7_recovery_test.py
+          python focus_test.py
+          python launch_test.py
+          python mobile_test.py
+      - name: Core, story and economy regression
+        run: |
+          set -e
+          for test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do
+            echo "::group::$test"
+            if [ "$test" = spellcraft_browser_test.py ]; then
+              git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html
+              python "$test" /tmp/phase3-before.html
+            else
+              python "$test"
+            fi
+            echo "::endgroup::"
+          done
+      - name: Same-resolution baseline and regional frame profiles
+        run: |
+          git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/before-monsters.html
+          python phase7_profile.py --equipped /tmp/before-monsters.html index.html
+          python phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html
+          python phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html
+      - name: Save rendered monster contact sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: menu-and-monster-state-screenshots
+          path: |
+            menu-screenshots/
+            boss-screenshots/
+            monster-screenshots/
+          if-no-files-found: warn

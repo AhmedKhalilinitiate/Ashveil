@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     assert a.get_by_role('button',name=section,exact=True).get_attribute('aria-pressed')=='true'
     a.screenshot(path=str(root/f'{version}-{w}x{h}-{section}.png'))
    a.get_by_text('Save & heroes',exact=True).click()
-   assert a.get_by_text('Save vault',exact=True).is_visible()
+   assert a.locator('#panel').get_by_text('Save vault',exact=True).is_visible()
    a.get_by_role('button',name='Back',exact=True).click()
    a.get_by_text('Audio · 100%',exact=True).click()
    a.get_by_role('button',name='Back',exact=True).click()
