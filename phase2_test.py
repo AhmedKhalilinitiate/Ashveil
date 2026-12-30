@@ -71,6 +71,8 @@ with sync_playwright() as pw:
  js('low=false;mobs[1].x=p.x;mobs[1].y=p.y+26;draw();ensure(engine.rig().children.some(c=>c.isSkinnedMesh&&c.visible),"occluded hero")')
  if os.getenv('SCREENSHOTS'):a.screenshot(path='crowd.jpg')
  js("""menu()""")
+ a.get_by_role("button",name="Settings",exact=True).tap()
+ a.get_by_text("Display & controls",exact=True).tap()
  a.get_by_text("Effects · Full",exact=True).tap()
  assert js("reduced&&localStorage.getItem('ashReduced')==='1'")
  js('resume();draw()')

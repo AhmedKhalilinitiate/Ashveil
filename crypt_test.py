@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(25000)
     js=page.evaluate
     js('start(0);p.l=6;p.hp=life();p.x=56;p.y=-829;menu()')
+    page.get_by_role('button',name='Journey',exact=True).click()
     page.get_by_text('Hollow Crypt',exact=True).first.click()
     page.get_by_text('Enter crypt',exact=True).click()
     page.wait_for_function('mobs.length===4')

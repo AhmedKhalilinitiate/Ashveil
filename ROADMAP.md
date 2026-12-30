@@ -92,9 +92,13 @@ Bounded terrain mesh chunks retain the same original vertices, normals, material
 
 [PR8](https://github.com/AhmedKhalilinitiate/Ashveil/pull/8) added four original regional silhouettes and matching Classic/WebGL procedural animation, with 56 actual PNG captures. [PR9](https://github.com/AhmedKhalilinitiate/Ashveil/pull/9) tuned intermediate ranks 5–7, added fixed Neris/Vael reward premiums and charge/defeat art; 1,120 expedition and 336 echo before/after runs, 80 actual screenshots, no character save migration. Rank5 reactive 35/35 and attack-only 34→33 of 35 in isolated rank contexts; full-loop gold/second gap narrowed, not eliminated. No human or physical-device quality sign-off.
 
-## Phase 7 · Static rendering candidate
+## Phase 7 · Static rendering (published)
 
 Smaller spatial scenery batches allow frustum culling without changing geometry/detail. Cache the invariant minimap at the actual canvas density while rendering live markers and use a single-pass off-screen enemy priority. Gate equal resolution draw submissions and unchanged screen picking, actual minimap pixel differences, orientation/resize cache invalidation, landscape/portrait performance and full previous tests. See the [physical-device and external-player acceptance runbook](docs/phase7-acceptance.md).
+
+## Phase 7 · Creative direction reset
+
+The owner's feedback is clear: functional breadth is insufficient; menu clutter and prototype feel remain. [Creative direction and vertical-slice plan](docs/creative-direction.md). First candidate replaces the one-scroll pause panel with a smaller tab structure, persistent Resume and progressively disclosed controls; actual screenshots and navigation tests at the four target sizes. No further expansion until external player and physical-device gates have credible evidence.
 
 ## Next development session
 

@@ -30,6 +30,7 @@ with sync_playwright() as pw:
   assert js("JSON.parse(encode(p))")==h
   a.set_viewport_size(dict(width=390,height=844) if k else dict(width=844,height=390))
   js("resize();menu()")
+  a.get_by_role("button",name="Journey",exact=True).tap()
   a.get_by_text("Shifting Wilds · Expeditions",exact=True).tap()
   a.get_by_text("Begin expedition",exact=True).tap()
   assert js("onTrail()&&p.fallen===0")

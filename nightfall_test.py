@@ -11,6 +11,7 @@ with sync_playwright() as pw:
  page.goto(Path('index.html').resolve().as_uri())
  js=page.evaluate
  js('start(0);menu()')
+ page.get_by_role('button',name='Settings',exact=True).tap()
  page.get_by_text('Difficulty · Hunt',exact=True).tap()
  page.get_by_text('Enter Nightfall',exact=True).tap()
  assert js('p.night&&decode(encode(p)).night&&decode(JSON.stringify(fresh(0))).night===false')
