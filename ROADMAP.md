@@ -76,6 +76,10 @@ The first pass let the attack controller clear 133 of 140 Nightfall runs. Increa
 
 The browser checks import two synthetic Phase 5 saves, compare serialized fields, reload in both camps, exercise the northern crossing and the button, retry after death, open all three rematches, reject invalid records and check return to the sanctuary. The rematch checks use forced damage and advance the final seal to verify state transitions. They do not measure rematch difficulty. The story simulation separately reached both endings across 28 runs. Ten regression suites passed during development, covering earlier saves, storage faults, combat, controls, gear, loot, Nightfall, terrain and chapters I and III.
 
+## Phase 7 · First reliability slice (staged)
+
+A frame exception pauses combat and prevents later autosaves from replacing the last successful checkpoint. A recovery dialog offers the stored original bytes for download and an explicit Classic retry. The same protection applies to both the full and lightweight mobile entry points. The screen vignette is cached by size and critical-health state. Menu buttons have larger minimum targets and visible keyboard focus. This is not a release-candidate sign-off; physical phone confirmation, broader character/terrain art, combat cue recognition and measured economy tuning remain required.
+
 ## Next development session
 
 1. Keep Phase 2 through Phase 6 quality acceptance open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
