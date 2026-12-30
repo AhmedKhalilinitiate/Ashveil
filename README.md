@@ -1,8 +1,18 @@
-# Ashveil · Ironbound
+# Ashveil · First Light
 
 [Play Ashveil](https://ahmedkhalilinitiate.github.io/Ashveil/)
 
 A single-player browser action RPG. Choose the Cinder Knight for sweeping fire attacks or the Frostweaver for chilling projectiles. Defeat eight fallen to summon the Crownless. Dodge red warnings and earn gear, talent points and gold.
+
+## First Age · Chapter I
+
+[Development phases, design sources and test criteria](ROADMAP.md)
+
+At level five, try **Hero → Court of First Light** outside the crypt and trials. Defeat two Watchers, then face Oruun. Leave the red marks. During the eclipse, enter the turquoise circle or time an evade. Defeated Watchers remain down after a death or reload. Leaving before victory resets the encounter.
+
+After victory, use **Choose spell** to adjust Inferno or Nova. Still Water restores 12% of maximum life on a successful cast. Searing Light increases special damage by 30%. Equinox heals 6% and adds 15% damage. Swap freely in the Court menu. Returning restores your previous location. Missed gear remains available in Lost loot.
+
+Run `python dawn_test.py` for the encounter and save checks or `python dawn_sim.py` for five seeded runs per style with a level-five hero on Hunt.
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
