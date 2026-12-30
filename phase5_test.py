@@ -22,6 +22,7 @@ with sync_playwright() as pw:
   a.wait_for_function('!busy',polling=50)
   assert js('JSON.parse(encode(snapshot()))')==hero
   js('menu()')
+  a.get_by_role('button',name='Journey',exact=True).tap()
   a.get_by_text('Observatory of Ash · Chapter III',exact=True).tap()
   a.get_by_text('Ascend to the Observatory',exact=True).tap()
   assert js("p.room===7&&p.ash.heard===0")

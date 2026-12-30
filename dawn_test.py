@@ -11,6 +11,7 @@ with sync_playwright() as pw:
  a.goto(Path('index.html').resolve().as_uri())
  js=a.evaluate
  js('start(0);p.l=6;p.x=82;p.y=44;p.hp=life();menu()')
+ a.get_by_role('button',name='Journey',exact=True).tap()
  a.get_by_text('Court of First Light · Chapter I',exact=True).tap()
  a.get_by_text('Enter court',exact=True).tap()
  js('world();mobs.forEach(m=>m.arrival=0);draw()')
