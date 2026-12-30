@@ -14,7 +14,7 @@ with sync_playwright() as pw:
   assert records==80 and not errors
   a.evaluate("p.gold=786;p.l=6;save()")
   raw=a.evaluate("localStorage.getItem(active(0))")
-  a.evaluate("draw=()=>{p.gold=123;throw Error('synthetic frame failure')}")
+  a.evaluate("()=>{draw=()=>{p.gold=123;throw Error('synthetic frame failure')};return true}")
   a.locator('#recovery').wait_for(state='visible')
   assert a.evaluate("runtimeFault&&!live&&!save()")
   assert a.evaluate("localStorage.getItem(active(0))")==raw
