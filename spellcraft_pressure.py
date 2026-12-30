@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  act=function(i){let b=p.flask;realAct(i);if(i===0&&p.flask<b)flaskUse++}
  hit=function(m,n,c){let before=max(0,m.hp);realHit(m,n,c);dmg+=max(0,before-max(0,m.hp))}
  strike=function(){if(queued?.area&&p.dawns){let s=currentSpell(),r=(rank()>=3?230:196)+(learned(3)?55:0)+s.radius
- if(mobs.some(e=>e.hp>0&&!e.arrival&&dist(e)<r&&!obstruction(p,e)))healed+=min(max(0,life()-p.hp),life()*s.heal)}
+ if(mobs.some(e=>e.hp>0&&!(e.arrival>0)&&dist(e)<r&&!obstruction(p,e)))healed+=min(max(0,life()-p.hp),life()*s.heal)}
  realStrike()}
  for(let k of [0,1])for(let style of [0,2])for(let night of [false,true])for(let path=0;path<3;path++)for(let choice=0;choice<3;choice++){
   let wins=0,deaths=0,seconds=0,damage=0,healing=0,harm=0,flasks=0
