@@ -7,7 +7,7 @@ export const SPELLCRAFT=[
  [base('Equinox',.06,1.15),branch('Tide Balance',.09,1.10,12),branch('Ember Balance',.04,1.22,0,4,0,6)]
 ]
 export const RELICS=[
- [['Sunsteel Edge','Longsword damage +8%'],['Twinned Seal','Twin saber attack cooldown −8%'],['Pillar Ward','Frontal blocking rises from 35% to 40%'],['Ember Coil','Pistol reload surcharge −0.15 s']],
+ [['Sunsteel Edge','Longsword basic damage +8%'],['Twinned Seal','Twin saber attack cooldown −8%'],['Pillar Ward','Frontal blocking rises from 35% to 40%'],['Ember Coil','Pistol reload surcharge −0.15 s']],
  [['Frost Lens','Frost staff shot damage +8%'],['Twin Reservoir','Third main wand bolt restores 12 mana instead of 8'],['Glacial Prism','Glacial lance reach +36 world units']]
 ]
 export const SHARD_CAP=99999, RELIC_SHARDS=6, RELIC_GOLD=100

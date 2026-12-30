@@ -34,9 +34,13 @@ with sync_playwright() as pw:
   assert js("p.craft.shards===0&&p.gold===150&&relicBound()&&p.pack.length===1")
   js("carveStyleRelic(0);salvageAt(0)")
   assert js("p.craft.shards===0&&p.gold===150&&p.pack.length===1")
+  js("armory()");a.get_by_text("Bound relic · "+relic,exact=False).first.wait_for();js("inventory()")
+  a.get_by_role("button",name="Seal Forge · Salvage and bind").tap()
   a.get_by_role("button",name="Still Water",exact=False).first.tap()
   a.get_by_role("button",name="Wellspring",exact=False).first.tap()
   assert js("p.light===0&&p.craft.branches[0]===1")
+  js("p.x=350;craftBranch(2)");assert js("p.craft.branches[0]===1")
+  js("p.x=0;craftMenu()")
   # Both the UI and the actual combat function, all paths/branches.
   results=js("""()=>{const out=[]
      p.rune=2;p.night=false;p.charm=0;p.worn=[null,null,null];p.tree=0;p.skill=0;p.style=0

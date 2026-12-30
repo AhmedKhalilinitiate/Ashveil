@@ -4536,7 +4536,7 @@ const SPELLCRAFT=[
  [base('Equinox',.06,1.15),branch('Tide Balance',.09,1.10,12),branch('Ember Balance',.04,1.22,0,4,0,6)]
 ]
 const RELICS=[
- [['Sunsteel Edge','Longsword damage +8%'],['Twinned Seal','Twin saber attack cooldown −8%'],['Pillar Ward','Frontal blocking rises from 35% to 40%'],['Ember Coil','Pistol reload surcharge −0.15 s']],
+ [['Sunsteel Edge','Longsword basic damage +8%'],['Twinned Seal','Twin saber attack cooldown −8%'],['Pillar Ward','Frontal blocking rises from 35% to 40%'],['Ember Coil','Pistol reload surcharge −0.15 s']],
  [['Frost Lens','Frost staff shot damage +8%'],['Twin Reservoir','Third main wand bolt restores 12 mana instead of 8'],['Glacial Prism','Glacial lance reach +36 world units']]
 ]
 const SHARD_CAP=99999, RELIC_SHARDS=6, RELIC_GOLD=100
@@ -4659,7 +4659,7 @@ function sellAt(i){
 function inventory(){
  save()
  let line=(a,i)=>'<b style="color:'+dyes[a[1]]+'">'+itemName(a)+'</b><i>+'+a[2]*[3,9,1][a[0]]+' '+labels[a[0]]+' · '+perks[a[3]]+(a[1]===4?' · Unique ◆ '+gift(a[0]):'')+(i==null?'':' · '+((a[2]-bonus(a[0]))* [3,9,1][a[0]]>=0?'+':'')+((a[2]-bonus(a[0]))*[3,9,1][a[0]])+' vs equipped')+'</i>'
- show('<small>'+p.gold+' gold · '+power()+' damage · '+life()+' life</small><h2>Equipment</h2><button onclick="lost()">Lost loot · '+p.floorLoot.length+'</button>'+p.worn.map((a,i)=>'<div class="item">'+(a?line(a)+(a[1]<3?'<button onclick="temper('+i+')" '+(p.gold<70*a[1]+10*a[2]?'disabled':'')+'>Temper · '+(70*a[1]+10*a[2])+' gold</button>':''):'◇ '+kind(i)+' · Empty')+'</div>').join('')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button><hr>Pack · '+p.pack.length+'/24<p>Temper adds two ranks and raises rarity. Tap labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches.</p>'+p.pack.map((a,i)=>'<div class="item">'+line(a,i)+'<button onclick="equipAt('+i+')">Equip</button><button onclick="sellAt('+i+')">Sell · '+worth(a)+'</button></div>').join(''))
+ show('<small>'+p.gold+' gold · '+power()+' damage · '+life()+' life</small><h2>Equipment</h2>'+(craftReady()?'<button onclick="craftMenu()">Seal Forge · Salvage and bind</button>':'')+'<button onclick="lost()">Lost loot · '+p.floorLoot.length+'</button>'+p.worn.map((a,i)=>'<div class="item">'+(a?line(a)+(a[1]<3?'<button onclick="temper('+i+')" '+(p.gold<70*a[1]+10*a[2]?'disabled':'')+'>Temper · '+(70*a[1]+10*a[2])+' gold</button>':''):'◇ '+kind(i)+' · Empty')+'</div>').join('')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button><hr>Pack · '+p.pack.length+'/24<p>Temper adds two ranks and raises rarity. Tap labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches.</p>'+p.pack.map((a,i)=>'<div class="item">'+line(a,i)+'<button onclick="equipAt('+i+')">Equip</button><button onclick="sellAt('+i+')">Sell · '+worth(a)+'</button></div>').join(''))
 }
 const disciplines=[
  [['Keen edge','+20% basic attack damage'],['Execution','+50% against foes below 35% life'],['Firebrand','Inferno deals 35% more damage'],['Wildfire','Inferno also hits a wider area'],['Iron stride','Roll recharges 25% faster'],['Second wind','Roll restores 8 life']],
@@ -4862,7 +4862,7 @@ function crest(k,i){
 }
 function armory(){
  if(!p||duel)return
- show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+desc+'</i></span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
+ show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+desc+'</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
 }
 function stylePick(i){
  if(duel||!arsenals[p.k][i])return
@@ -4870,7 +4870,7 @@ function stylePick(i){
   p.style=i;combo=0;queued=null;swing=0;cd[3]=max(.25,cd[3]);shots=[]
   paintActions();save()
  }
- resume();say(stance()[0]+' equipped')
+ resume();say(stance()[0]+' equipped'+(relicBound()?' · '+CraftRules.RELICS[p.k][p.style][0]:''))
 }
 function paintActions(){
  actions.classList.toggle("ice",!!p.k)

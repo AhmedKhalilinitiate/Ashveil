@@ -39,6 +39,6 @@ jobs:
           done
       - name: Compare software-rendered actual frame loop
         run: |
-          git show 432095e485e6aa7cc6a2db1145f9e17f4c428dcc:index.html > /tmp/phase2-before.html
           git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html > /tmp/phase3-before.html
-          python frame_profile.py /tmp/phase2-before.html /tmp/phase3-before.html index.html
+          python frame_profile.py /tmp/phase3-before.html index.html
+          python frame_profile.py --equipped /tmp/phase3-before.html index.html
