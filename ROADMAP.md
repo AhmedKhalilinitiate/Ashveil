@@ -2,7 +2,7 @@
 
 **Direction** — An original dark fantasy action RPG in which each ancient site teaches a combat skill, reveals a piece of the world's history and changes how an existing hero can fight. A player should be able to finish a short hunt on a phone, export the hero and carry on at a desktop.
 
-## Current milestone · Phase 2 combat readability
+## Current milestone · Phase 3 playable Archive slice (acceptance open)
 
 The playable foundation includes two classes, seven fighting styles, farming, ground loot, a three-room crypt, adaptive trials, Hunt and Nightfall. Chapter I adds the Court of First Light. The court is a short, repeatable encounter. It does not establish the scale or quality of a finished campaign.
 
@@ -40,11 +40,19 @@ Five seeds per weapon style with scripted evasion produced 35/35 Court clears at
 | Two Watchers | 108.1 / 138.7 | 139.5 / 180.6 | 2.7 / 11 | 11.3 / 37.6 |
 | Nine Nightfall enemies | 317.6 / 351.7 | 384.4 / 604.6 | 5 / 10 | 14 / 31.7 |
 
+## Phase 2 timing follow-up · 30 December 2026
+
+[Timing update PR](https://github.com/AhmedKhalilinitiate/Ashveil/pull/2) was independently tested and published. Actual browser frame function simulated one second at 30–144 Hz and across 384.4 ms slow frames. A one-second stall is capped at 500 ms to avoid runaway catch-up; menu resume does not add phantom elapsed time. Held movement, cooldown, evade and deliberate 34 ms hit-stop passed. This remedies discarded simulation time, not a claim of improved rendering FPS. Physical hardware and cue comprehension remain open.
+
+## Phase 3 playable slice
+
+[Chapter II design and implementation](docs/phase3-archive.md): follow the Court's north gate after defeating Oruun, open the sluice, fight the river serpent, descend to the keeper and unlock a persistent sanctuary shortcut. Archive progress and two new loot zones explicitly round-trip through the current save codec. Both classes passed actual browser route, checkpoint, tide/evade, reload, fresh-profile export/import and shortcut tests. Legacy First Light fixtures still round-trip exactly. Scripted balance runs cleared both encounters in 70/70 seeded attempts over seven weapon styles and two difficulties; this is not a human win-rate estimate. The compact 3D preview uses existing crypt geometry with new aquatic lighting, water cues and articulated serpent. It does not complete the full underwater environment or human/device quality gates.
+
 ## Next development session
 
-1. Keep Phase 2 open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
+1. Keep Phase 2 and Phase 3 acceptance open. Prioritize crowded frame times. Profile the terrain, character geometry and warnings separately on a physical Android phone and a GPU desktop for ten minutes. Check touch response during attacks.
 2. Give five first-time players two encounters per enemy without coaching. Ask what predicted each attack and how to avoid it. Record correct answers separately for each enemy. Revise any cue scoring below four of five.
-3. Retest the Court reversal with both classes and verify the pilot and device results before widening the world.
+3. Retest the Court reversal and Archive tide/shortcut with both classes. Replace the reused crypt architecture with unique submerged structures, add bespoke keeper animation and directional water cues; verify pilot and device results before widening the world.
 
 ## Standing release checks
 

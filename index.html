@@ -4446,7 +4446,7 @@ function roomWorld(){
 }
 function descent(){
  if(archiveRoom())return archiveMenu()
- if(dawn())return temple()
+ if(dawn())return clearRoom()&&northArchiveGate()?archiveMenu():temple()
  if(duel)return
  let done=clearRoom(),inside=crypt(),last=p.room===3
  show('<small>Frost Abbey · Descent '+(p.runs+1)+'</small><h2>'+(inside?halls[p.room]:'The Hollow Crypt')+'</h2><p>Three chambers lie beneath the abbey. Defeat each pack to open the northern seal. Each cleared chamber yields a cache. The final cache guarantees a legendary item.</p><p>'+halls.slice(1,4).map((h,i)=>(i+1<p.room?'✓ ':p.room===i+1?'◆ ':'◇ ')+h).join(' &nbsp; ')+'</p><p>'+(inside?(done?'Seal broken. Claim your cache.':'Progress saves after each kill. Leaving now resets this run.'):'Recommended level 4 · Level 7 in Nightfall. Returning restores your world position.')+'</p><button onclick="resume()">Back</button>'+(inside?done?'<button onclick="advanceRoom()">'+(last?'Claim and return':'Claim and descend')+'</button>':'<button onclick="leaveCrypt()">Abandon run</button>':'<button onclick="advanceRoom()">Enter crypt</button>'))
@@ -5388,7 +5388,7 @@ function hudText(){
  if(crypt())goal.innerHTML=halls[p.room]+'<br>'+(clearRoom()?'North gate open':(waves[p.room].length-p.fallen.toString(2).split('1').length+1)+' remaining')
  if(archiveRoom()){gateBtn.textContent='Archive · Options';goal.innerHTML=halls[p.room]+'<br>'+({sluice:'Open amber sluice',causeway:'Defeat river serpent',keeper:p.room===5?'Northern gate':'Defeat keeper',complete:'Shortcut unlocked'}[archiveProgress().stage]||'Explore')}
  if(dawn()){
- gateBtn.textContent=clearRoom()?'Choose spell':'Court · Exit'
+ gateBtn.textContent=clearRoom()?(northArchiveGate()?'Archive gate':'Choose spell'):'Court · Exit'
  goal.innerHTML='First Light<br>'+(clearRoom()?'Dawn restored':p.fallen===3?'Defeat Oruun':'Watchers · '+(p.fallen?1:2))
  }
  if(gun())goal.innerHTML+='<br>Rounds '+(combo>0&&combo%3===0&&cd[3]>0?'◇◇◇':'◆'.repeat(3-combo%3)+'◇'.repeat(combo%3))
