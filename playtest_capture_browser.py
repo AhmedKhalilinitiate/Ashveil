@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  for page,touch in [('index.html',False),('knight.html',True)]:
-  a=b.new_page(viewport={'width':390 if touch else 844,'height':844 if touch else 540},has_touch=touch,is_mobile=touch,accept_downloads=True)
+  a=b.new_page(viewport={'width':390 if touch else 844,'height':844 if touch else 390},has_touch=touch,is_mobile=touch,accept_downloads=True)
   net=[];errors=[];a.on('request',lambda req:net.append(req.url) if req.url.startswith(('http:','https:')) else None);a.on('pageerror',lambda e:errors.append(str(e)))
   a.goto(Path(page).resolve().as_uri()+'?hero=knight',wait_until='load')
   a.wait_for_function('()=>!!p&&live',timeout=30000)

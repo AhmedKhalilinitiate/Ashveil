@@ -80,7 +80,7 @@ article button{touch-action:pan-y;margin:4px;padding:10px}h2{font-weight:400;mar
 @media(max-aspect-ratio:1/1){#home .portrait{height:min(80vw,51vh)}}
 button:focus-visible,a:focus-visible{outline:3px solid #ffe7a3;outline-offset:3px}
 article button,.mainlinks button{min-height:44px;min-width:44px}
-#recovery{position:fixed;inset:0;z-index:1200;background:#0c111a;color:#ffe6ba;display:grid;place-items:center;padding:20px;touch-action:auto}#recovery article{max-height:90vh}#recovery button{display:block;width:100%;margin:8px 0}
+#recovery{position:fixed;inset:0;z-index:1200;background:#0c111a;color:#ffe6ba;display:grid;place-items:center;padding:20px;touch-action:auto}#recovery article{max-height:90vh;overflow:auto}#recovery button{display:block;width:100%;margin:8px 0}
 /* A compact pause shell: consistent hierarchy, controlled scrolling and a persistent resume action. */
 #panel.pause-shell{width:min(680px,96vw);padding:0;max-height:92vh;max-height:92dvh;overflow:hidden;text-align:left;border:1px solid #655039;background:linear-gradient(145deg,#1c1c21,#10121a 70%);box-shadow:0 18px 72px #000c}
 .pause-root{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:92vh;max-height:92dvh;min-height:300px}
