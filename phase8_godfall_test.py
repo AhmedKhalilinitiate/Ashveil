@@ -55,6 +55,7 @@ with sync_playwright() as pw:
     a.evaluate('p.pack=window.spacer;save();abyssMenu()')
     a.get_by_role('button',name='Claim relic and return').click()
     assert a.evaluate("p.abyss.claimed&&p.room===0&&p.pack.filter(x=>x[1]===5).length===1")
+    assert a.evaluate("()=>{let n=p.pack.findIndex(x=>x[1]===5),g=p.gold;sellAt(n);return p.gold===g&&p.pack[n][1]===5}")
     a.evaluate('if(!godEquipped())equipAt(p.pack.findIndex(x=>x[1]===5));resume();draw()')
     assert a.evaluate('godEquipped()&&!runtimeFault')
     # Exact decoder rejects fabricated and duplicate relics
