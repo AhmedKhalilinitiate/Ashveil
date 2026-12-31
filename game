@@ -2469,7 +2469,7 @@ function frame(t){
   while(dt>STEP_MAX+1e-9&&live){step(STEP_MAX);dt-=STEP_MAX}
   if(live&&dt>1e-9)step(dt)
   draw()
-  if(measure){let meta=null;if(t-diagMetaAt>=1000||!diagMetaAt){diagMetaAt=t;meta={renderer:view3()?'WebGL':'Classic',quality:view3()?engine.quality():'Classic',width:W,height:H,pixelRatio:view3()?engine.metrics().pixelRatio:c.width/W}}
+  if(measure&&elapsed>0){let meta=null;if(t-diagMetaAt>=1000||!diagMetaAt){diagMetaAt=t;meta={renderer:view3()?'WebGL':'Classic',quality:view3()?engine.quality():'Classic',width:W,height:H,pixelRatio:view3()?engine.metrics().pixelRatio:c.width/W}}
   if(Diagnostics.frame(elapsed*1000,(time-measure.start)*1000,max(0,elapsed-FRAME_MAX)*1000,measure.pause*1000,meta))say('Device capture complete ◆ Download from settings')}
   }catch(error){pauseOnFault(error)}
  }
