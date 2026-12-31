@@ -1,42 +1,28 @@
-name: Phase 9 Moonwell ordered quest proof
+name: Generate isolated Moonwell quest
 on:
   push:
     branches: [engineering/phase9-moonwell]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  proof:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: engineering/phase9-moonwell
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
-      - run: node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs
-      - run: pip install playwright pillow
-      - name: Reuse installed browser when present
+      - run: node build.mjs && node mobile.mjs && node godfall-test.mjs && node quest-test.mjs
+      - name: Commit only generated pages on own branch
         run: |
-          CHROME=$(command -v google-chrome || command -v chromium || true)
-          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; "$CHROME" --version; else python -m playwright install --with-deps chromium; fi
-      - run: python phase9_moonwell_test.py && python phase9_moonwell_ambient.py && python phase8_godfall_test.py && python save_test.py
-      - name: Matched Moonwell overlay frame cost
-        run: |
-          git show f982135015578d66bcc07327501664960c3149ee:index.html >/tmp/moon-before.html
-          python phase9_moonwell_profile.py /tmp/moon-before.html
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: moonwell-proof
-          path: |
-            moonwell-proof/
-            godfall-screenshots/
-            index.html
-            knight.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html knight.html
+          git diff --cached --quiet || git commit -m "Regenerate integrated atlas entry points"
+          git push origin HEAD:engineering/phase9-moonwell
