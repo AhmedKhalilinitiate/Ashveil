@@ -1777,12 +1777,39 @@ function saltSpawn(){
 }
 // The eye of the tide is safe until it collapses. Both strikes lock their
 // positions at windup, so a late dash or a deliberate sidestep can evade.
+// Both breakers stay centered on the original target. Stepping diagonally
+// avoids both. Share the same footprints with danger rendering and evasion.
+function breakerCast(x,y,angle,second){
+ const duration=second?.84:1.16
+ const spots=Array.from({length:7},(_,i)=>({
+  x:x+cos(angle)*(i-3)*48,y:y+sin(angle)*(i-3)*48,r:39
+ }))
+ return {x,y,angle,spots,second,breaker:true,duration,t:duration,
+  label:second?'Return wave · Move off line':'Crosscurrent · Step aside'}
+}
 function tideFight(m,dt){
  m.hit-=dt;m.slow-=dt;m.wait-=dt*m.tempo
  if(m.cast){
   let a=m.cast
   steer(m,0,0,0,dt)
   if((a.t-=dt)>0)return
+  if(a.breaker){
+   const attempt=evade
+   dodgeTest(m,a.spots)
+   if(attempt&&!evade)m.breakerCounter=true
+   // Adjacent crests overlap visually but deal damage only once per wave.
+   if(a.spots.some(z=>dist(z)<z.r))damage(23*m.force,m)
+   for(const z of a.spots)effect(z,z.r,'#80dbea',.26)
+   if(!a.second){
+    m.cast=breakerCast(a.x,a.y,a.angle+M.PI/2,true)
+    soundFx(370,190,.20,.14)
+   }else{
+    m.cast=null;m.wait=2.55;m.openUntil=time+1.65
+    if(m.breakerCounter)Resonance.mark(m,true)
+    m.breakerCounter=false
+   }
+   return
+  }
   dodgeTest(m,[a])
   const d=dist(a)
   if(d<a.r&&d>=(a.inner||0))damage((a.inner?25:31)*m.force,m)
@@ -1797,6 +1824,13 @@ function tideFight(m,dt){
   steer(m,m.home.x-m.x,m.home.y-m.y,109,dt);return
  }
  if(m.wait<=0&&dist(m)<345){
+  if(m.hp<m.max*.5&&!m.lastBreaker){
+   m.lastBreaker=true;m.breakerCounter=false
+   m.cast=breakerCast(p.x,p.y,atan2(p.y-m.y,p.x-m.x),false)
+   soundFx(165,380,.36,.17)
+   steer(m,0,0,0,dt);return
+  }
+  m.lastBreaker=false
   const duration=m.hp<m.max*.5?1.04:1.30
   m.cast={x:p.x,y:p.y,r:155,inner:69,duration,t:duration,label:'High tide · Hold the eye'}
   soundFx(230,520,.22,.18)
@@ -1843,7 +1877,7 @@ function saltArt(){
   const [x,y]=place(m.x,m.y,143)
   if(y> -170&&y<H+130){
    g.textAlign='center';g.font='bold 13px Georgia';g.strokeStyle='#08121b';g.lineWidth=4
-   let label=m.cast?.label||'Vesper · Tidekeeper'
+   let label=m.cast?.label||(m.openUntil>time?'Vesper · Strike now':'Vesper · Tidekeeper')
    const u=clamp(x,99,W-99),v=clamp(y,H>490?110:101,H-120)
    g.strokeText(label,u,v);g.fillStyle=m.cast?'#fff1b9':'#a5fff5';g.fillText(label,u,v)
   }
