@@ -1,0 +1,53 @@
+name: Phase 11 ordinary surface reward pacing
+on:
+  push:
+    branches: [engineering/surface-reward-pacing]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: node economy-rules-test.mjs && node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
+      - run: pip install playwright pillow
+      - name: Reuse installed browser when present
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; "$CHROME" --version; else python -m playwright install --with-deps chromium; fi
+      - name: Actual reward domains and exact existing hero encoding
+        run: |
+          git show 84be7ad1ecd2363adb06724560d0bee5b2936073:index.html >/tmp/economy-before.html
+          python economy_reward_contract.py /tmp/economy-before.html
+      - name: Deterministic repeat and controlled current baseline vs candidate
+        run: |
+          ECONOMY_PAGE=/tmp/economy-before.html ECONOMY_SEEDS=13,13 ECONOMY_ASSERT_REPEAT=1 ECONOMY_LABEL=repeat-baseline ECONOMY_OUT=repeat-baseline.json python economy_pacing_audit.py
+          ECONOMY_SEEDS=13,13 ECONOMY_ASSERT_REPEAT=1 ECONOMY_LABEL=repeat-candidate ECONOMY_OUT=repeat-candidate.json python economy_pacing_audit.py
+          ECONOMY_PAGE=/tmp/economy-before.html ECONOMY_SEEDS=13,71,101,211,307 ECONOMY_LABEL=controlled-baseline ECONOMY_OUT=economy-baseline.json python economy_pacing_audit.py
+          ECONOMY_SEEDS=13,71,101,211,307 ECONOMY_LABEL=controlled-candidate ECONOMY_OUT=economy-candidate.json python economy_pacing_audit.py
+          python economy_compare.py economy-baseline.json economy-candidate.json
+      - run: python phase9_moonwell_ambient.py && python save_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: economy-release-proof
+          path: |
+            index.html
+            knight.html
+            repeat-baseline.json
+            repeat-candidate.json
+            economy-baseline.json
+            economy-candidate.json
