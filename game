@@ -1873,6 +1873,10 @@ function hit(m,amount,counter=false,kind){if(m.hp<=0||m.arrival>0)return
   n=min(n,max(0,m.hp-floorHP))
   if(!n){if(!(m.sealedUntil>time)){effect(m,0,'#ffe6ac',.53,'Sealed until impact');m.sealedUntil=time+.62}return}
  }
+ if(m.abyss&&m.resolved<m.abyss&&n>=m.hp){
+  if(!(m.sealedUntil>time)){effect(m,0,'#f9d99e',.65,'Seal ward · Read the next attack');m.sealedUntil=time+.8}
+  n=m.hp-1;if(n<=0)return
+ }
  m.hp-=n;impact(m,crit,kind);m.aggro=time+5;focus=m;m.hit=.12;if(p.k)m.slow=1.4;p.hp=min(life(),p.hp+(p.rune===0?3:0)+2*aff(1))
 effect(m,0,crit?'#ffce54':'#fff',.55,n+(crit?'!':''))
 if(m.hp>0)return

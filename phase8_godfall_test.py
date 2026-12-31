@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     a.goto(Path(src).resolve().as_uri())
     a.evaluate("""({k,style})=>{if(!p||p.k!==k)start(k);sound=false;reduced=true;p.l=14;p.t=[5,5,0];p.gear=[5,5,5];p.worn=[[0,3,12,0],[1,3,12,3],null];p.hp=life();p.style=style;paintActions();p.x=cx=-475;p.y=cy=820;document.getElementById('starting')?.setAttribute('hidden','');world=()=>{};keys.a=1;for(let i=0;i<50;i++)step(.02);keys={};save();draw()}""",{'k':k,'style':style})
     assert a.evaluate('!!p.abyss&&abyssNear()&&p.abyss.cleared===0')
-    a.reload();a.evaluate(f"if(!p||p.k!=={k})start({k});sound=false;reduced=true;atlasMenu()")
+    a.reload();a.evaluate(f"if(!p||p.k!=={k})start({k});sound=false;reduced=true;document.getElementById('starting')?.setAttribute('hidden','');atlasMenu()")
     assert a.locator('#panel').get_by_text('Secret discovered',exact=False).is_visible()
     if style==0:a.screenshot(path=str(root/f'{mode}-{k}-atlas.png'))
     a.get_by_role('button',name='Godfall Vault · guide').click()
@@ -28,19 +28,24 @@ with sync_playwright() as pw:
       if(!live)resume();let m=mobs.find(x=>x.hp>0);if(m&&m.arrival<=0){target=m;keys.j=1;if(p.hp<life()*.35&&p.flask)act(0);
       if(m.cast&&m.cast.t<.13&&cd[1]<=0&&m.cast.spots.some(z=>dist(z)<z.r&&dist(z)>=(z.inner||0))){face=atan2(p.y-m.y,p.x-m.x);act(1)}}
       step(.02)
-      }keys={};target=null;draw();hudText();return {cleared:p.abyss.cleared,fallen:p.fallen,hp:initial.max,steps:limits,gold:p.gold,room:p.room,fault:runtimeFault}
+      }keys={};target=null;draw();hudText();return {cleared:p.abyss.cleared,fallen:p.fallen,hp:initial.max,resolved:initial.resolved,steps:limits,gold:p.gold,room:p.room,fault:runtimeFault}
      }""",stage)
-     assert result['cleared']==stage+1 and result['fallen']==1 and not result['fault'],(mode,k,style,stage,result)
+     assert result['cleared']==stage+1 and result['fallen']==1 and result['resolved']>=stage+1 and not result['fault'],(mode,k,style,stage,result)
      if style==0:a.screenshot(path=str(root/f'{mode}-{k}-stage-{stage+1}.png'))
      print(mode,k,style,'boss',stage+1,result,flush=True)
      # Save/reload after every kill: no respawn or repeat payout.
      assert a.evaluate('save()'),a.evaluate('({warning:warning.textContent,blocked,failures})')
      before=a.evaluate('[p.abyss,p.floorLoot,p.gold,p.xp,p.kills]')
-     a.reload();a.evaluate(f"if(!p||p.k!=={k})start({k});sound=false;world();draw();hudText()")
+     a.reload();a.evaluate(f"if(!p||p.k!=={k})start({k});sound=false;document.getElementById('starting')?.setAttribute('hidden','');world();draw();hudText()")
      after=a.evaluate('[p.abyss,p.floorLoot,p.gold,p.xp,p.kills]')
      assert after==before,(before,after)
      assert a.evaluate('clearRoom()&&!mobs.some(m=>m.hp>0)')
-     if stage<2:
+     if stage==0 and style==0:
+      a.evaluate('exitAbyss()')
+      assert a.evaluate('p.room===0&&p.abyss.cleared===1&&abyssNear()')
+      a.evaluate('enterAbyss()')
+      assert a.evaluate('p.room===10&&p.fallen===0')
+     elif stage<2:
       a.evaluate('abyssMenu()')
       a.get_by_role('button',name='Descend to the next guardian').click()
     # full pack preserves the final reward; no duplicate even after reload
