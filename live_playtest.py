@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
 root=Path('live-playtest');root.mkdir(exist_ok=True)
 BASE='https://ahmedkhalilinitiate.github.io/Ashveil/'
-routes=[('desktop','index.html',844,540,'Cinder Knight','093e47147f26f3cee23d2a0d6d592c781dfae3b4'),('touch','knight.html',390,844,'Frostweaver','0bd3e6926050824232418fbe7ab1ddd4f876c529')]
+routes=[('desktop','index.html',844,540,'Cinder Knight','093e47147f26f3cee23d2a0d6d592c781dfae3b4'),('touch','index.html',390,844,'Frostweaver','093e47147f26f3cee23d2a0d6d592c781dfae3b4'),('classic','knight.html',390,844,'Cinder Knight','0bd3e6926050824232418fbe7ab1ddd4f876c529')]
 def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
@@ -19,7 +19,7 @@ with sync_playwright() as pw:
  for name,page,w,h,hero,expected in routes:
   url=BASE+page+'?v=f982135';actual=fetch_hash(url)
   if actual!=expected:raise RuntimeError(f'Live page changed from planned base: {page} {actual}')
-  a=b.new_page(viewport={'width':w,'height':h},has_touch=name=='touch',is_mobile=name=='touch')
+  a=b.new_page(viewport={'width':w,'height':h},has_touch=name!='desktop',is_mobile=name!='desktop')
   errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
   t0=time.monotonic();events=[]
   def note(event):
@@ -35,7 +35,8 @@ with sync_playwright() as pw:
     c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+dx*47,'y':y,'id':1}]})
     a.wait_for_timeout(ms);c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});c.detach()
   a.goto(url,wait_until='load',timeout=60000)
-  a.get_by_role('button',name=re.compile(hero)).first.click()
+  if name!='classic':a.get_by_role('button',name=re.compile(hero)).first.click()
+  else:a.wait_for_function('()=>!!p && live',timeout=30000)
   a.locator('#starting').wait_for(state='hidden',timeout=30000)
   a.wait_for_timeout(500);note('fresh hero loaded');shot('spawn')
   move(-1,850);a.wait_for_timeout(300);note('west road');shot('road')
@@ -49,7 +50,7 @@ with sync_playwright() as pw:
     if name=='desktop':a.keyboard.press('Space')
     else:a.locator('#actions button').nth(1).tap()
     dodges+=1
-   elif name=='touch':a.locator('#actions button').nth(3).tap()
+   elif name!='desktop':a.locator('#actions button').nth(3).tap()
    a.wait_for_timeout(100)
   if name=='desktop':a.keyboard.up('j')
   v=note('first encounter ended');shot('combat')
@@ -84,7 +85,7 @@ with sync_playwright() as pw:
   a.close()
  b.close()
 (root/'report.json').write_text(json.dumps(results,indent=2))
-canvas=Image.new('RGB',(1040,6*280),'#11171b');d=ImageDraw.Draw(canvas)
+canvas=Image.new('RGB',(1560,6*280),'#11171b');d=ImageDraw.Draw(canvas)
 for j,label in enumerate(['spawn','road','combat','loot','pack','atlas']):
  for i,(name,*_) in enumerate(routes):
   path=root/f'{name}-{label}.png'
