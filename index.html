@@ -4389,7 +4389,7 @@ function abyssMenu(){
  else{
   body='<p>Three guardians hold the last spark of the first gods. Each defeated guardian remains cleared even if you retreat.</p>'+AbyssRules.BOSSES.map((v,i)=>'<div class="item"><b>'+(q.cleared>i?'✓ ':i===stage?'◆ ':'◇ ')+v.name+'</b><p>'+v.hall+' · Recommended level '+v.level+' · '+v.hint+'</p></div>').join('');
   if(inside){
-   body+=clearRoom()?(stage===2?'<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>':'<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>'):'<p>Watch the marked attacks. A failed guardian resets; earlier victories are retained.</p>';
+   body+=clearRoom()?(stage===2?'<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>':'<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>'):'<p>Watch the marked attacks. Each guardian’s ward breaks after its signature attacks resolve. A failed guardian resets; earlier victories are retained.</p>';
    body+='<button onclick="exitAbyss()">Return to entrance</button>';
   }else if(abyssNear())body+='<button '+(p.l<5?'disabled':'')+' onclick="enterAbyss()">'+(p.l<5?'Requires level 5':q.cleared?'Resume descent':'Enter hidden vault')+'</button>';
   else body+='<p>Return to the hidden entrance marked on the atlas.</p>';
@@ -4421,7 +4421,7 @@ const godName=k=>k?'Aetherheart of the First Sky':'Dawnrender of the First Sky'
 const godEquipped=()=>p.worn[0]?.[1]===5
 function abyssWorld(){
  mobs=mobs.filter(m=>m.hp>0);if(clearRoom()||mobs.length)return;
- let i=p.room-9,b=AbyssRules.BOSSES[i];spawn(0,-115,4,0);let m=mobs[mobs.length-1];m.abyss=i+1;m.name=b.name;m.level=b.level;m.hp=m.max=b.hp*(p.night?1.32:1);m.wait=1.1;m.seq=0;m.home={x:0,y:-115};m.aggro=Infinity
+ let i=p.room-9,b=AbyssRules.BOSSES[i];spawn(0,-115,4,0);let m=mobs[mobs.length-1];m.abyss=i+1;m.name=b.name;m.level=b.level;m.hp=m.max=b.hp*(p.night?1.32:1);m.wait=1.1;m.seq=0;m.resolved=0;m.home={x:0,y:-115};m.aggro=Infinity
 }
 function abyssFight(m,dt){
  let i=m.abyss-1,b=AbyssRules.BOSSES[i];m.hit-=dt;m.slow-=dt;m.wait-=dt;
@@ -4429,14 +4429,14 @@ function abyssFight(m,dt){
   let a=m.cast;a.t-=dt;steer(m,0,0,0,dt);
   if(a.t<=0){dodgeTest(m,a.spots);if(!obstruction(m,p)&&a.spots.some(z=>dist(z)<z.r&&dist(z)>=(z.inner||0)))damage(b.damage*(p.night?1.26:1),m);
    for(let z of a.spots)effect(z,z.r,'#e7a656',.25);
-   m.cast=null;m.wait=b.wait*(m.hp<m.max*.4?.78:1);soundFx(490,95,.24,.32)}
+   m.resolved++;m.cast=null;m.wait=b.wait*(m.hp<m.max*.4?.78:1);soundFx(490,95,.24,.32)}
   return
  }
  let d=dist(m);if(m.wait<=0&&d<375){m.cast=AbyssRules.attack(i,m.seq++,p.x,p.y,m.x,m.y,p.night);soundFx(180,1100,.30,.20);return}
  let speed=d>105?(72+i*18)*(m.slow>0?.55:1):0;steer(m,p.x-m.x,p.y-m.y,speed,dt)
 }
 function abyssVictory(m){
- if(!inAbyss()||clearRoom()||p.abyss.cleared!==p.room-9)return;
+ if(!inAbyss()||clearRoom()||p.abyss.cleared!==p.room-9||m.resolved<m.abyss)return;
  let i=p.room-9,b=AbyssRules.BOSSES[i];p.fallen=1;p.abyss.cleared=i+1;p.kills++;p.skill+=4;p.gold+=b.gold;gain(b.xp);
  if(i<2)scatter(m,true,1,3);effect(m,87,'#fff1ab',.8,'Seal broken');
  say(i===2?'The last seal is broken ◆ Claim the divine cache':'Guardian defeated ◆ Lower stair open');save()
@@ -6448,6 +6448,10 @@ function hit(m,amount,counter=false,kind){if(m.hp<=0||m.arrival>0)return
   let floorHP=M.ceil(m.max*[.75,.5,.25,.08][m.phase])
   n=min(n,max(0,m.hp-floorHP))
   if(!n){if(!(m.sealedUntil>time)){effect(m,0,'#ffe6ac',.53,'Sealed until impact');m.sealedUntil=time+.62}return}
+ }
+ if(m.abyss&&m.resolved<m.abyss&&n>=m.hp){
+  if(!(m.sealedUntil>time)){effect(m,0,'#f9d99e',.65,'Seal ward · Read the next attack');m.sealedUntil=time+.8}
+  n=m.hp-1;if(n<=0)return
  }
  m.hp-=n;impact(m,crit,kind);m.aggro=time+5;focus=m;m.hit=.12;if(p.k)m.slow=1.4;p.hp=min(life(),p.hp+(p.rune===0?3:0)+2*aff(1))
 effect(m,0,crit?'#ffce54':'#fff',.55,n+(crit?'!':''))

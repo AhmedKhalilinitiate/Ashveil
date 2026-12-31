@@ -652,7 +652,7 @@ function abyssMenu() {
   else {
     body = "<p>Three guardians hold the last spark of the first gods. Each defeated guardian remains cleared even if you retreat.</p>" + AbyssRules.BOSSES.map((v, i) => '<div class="item"><b>' + (q.cleared > i ? "\u2713 " : i === stage ? "\u25C6 " : "\u25C7 ") + v.name + "</b><p>" + v.hall + " \xB7 Recommended level " + v.level + " \xB7 " + v.hint + "</p></div>").join("");
     if (inside) {
-      body += clearRoom() ? stage === 2 ? '<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>' : '<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>' : "<p>Watch the marked attacks. A failed guardian resets; earlier victories are retained.</p>";
+      body += clearRoom() ? stage === 2 ? '<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>' : '<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>' : "<p>Watch the marked attacks. Each guardian\u2019s ward breaks after its signature attacks resolve. A failed guardian resets; earlier victories are retained.</p>";
       body += '<button onclick="exitAbyss()">Return to entrance</button>';
     } else if (abyssNear()) body += "<button " + (p.l < 5 ? "disabled" : "") + ' onclick="enterAbyss()">' + (p.l < 5 ? "Requires level 5" : q.cleared ? "Resume descent" : "Enter hidden vault") + "</button>";
     else body += "<p>Return to the hidden entrance marked on the atlas.</p>";
@@ -726,6 +726,7 @@ function abyssWorld() {
   m.hp = m.max = b.hp * (p.night ? 1.32 : 1);
   m.wait = 1.1;
   m.seq = 0;
+  m.resolved = 0;
   m.home = { x: 0, y: -115 };
   m.aggro = Infinity;
 }
@@ -742,6 +743,7 @@ function abyssFight(m, dt) {
       dodgeTest(m, a.spots);
       if (!obstruction(m, p) && a.spots.some((z) => dist(z) < z.r && dist(z) >= (z.inner || 0))) damage(b.damage * (p.night ? 1.26 : 1), m);
       for (let z of a.spots) effect(z, z.r, "#e7a656", 0.25);
+      m.resolved++;
       m.cast = null;
       m.wait = b.wait * (m.hp < m.max * 0.4 ? 0.78 : 1);
       soundFx(490, 95, 0.24, 0.32);
@@ -758,7 +760,7 @@ function abyssFight(m, dt) {
   steer(m, p.x - m.x, p.y - m.y, speed2, dt);
 }
 function abyssVictory(m) {
-  if (!inAbyss() || clearRoom() || p.abyss.cleared !== p.room - 9) return;
+  if (!inAbyss() || clearRoom() || p.abyss.cleared !== p.room - 9 || m.resolved < m.abyss) return;
   let i = p.room - 9, b = AbyssRules.BOSSES[i];
   p.fallen = 1;
   p.abyss.cleared = i + 1;
@@ -4100,6 +4102,14 @@ function hit(m, amount, counter = false, kind2) {
       }
       return;
     }
+  }
+  if (m.abyss && m.resolved < m.abyss && n >= m.hp) {
+    if (!(m.sealedUntil > time)) {
+      effect(m, 0, "#f9d99e", 0.65, "Seal ward \xB7 Read the next attack");
+      m.sealedUntil = time + 0.8;
+    }
+    n = m.hp - 1;
+    if (n <= 0) return;
   }
   m.hp -= n;
   impact(m, crit, kind2);
