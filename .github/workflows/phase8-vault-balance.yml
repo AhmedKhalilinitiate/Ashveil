@@ -10,11 +10,18 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: node build.mjs && node mobile.mjs && node godfall-test.mjs
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python phase8_vault_balance.py
+      - run: python phase8_godfall_test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
