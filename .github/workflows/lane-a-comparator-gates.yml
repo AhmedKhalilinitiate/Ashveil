@@ -1,0 +1,24 @@
+name: Lane A isolated comparator gates
+on:
+  push:
+    branches: [engineering/lane-a-comparator-gates]
+permissions:
+  contents: read
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Strict historical and active main comparisons
+        run: |
+          git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html
+          git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/endgame-before.html
+          git show 2c563c973d9dd447c0ebfae5ba4b0080344a8198:index.html >/tmp/main-resonance.html
+          python phase8_combined_balance.py /tmp/phase7-before.html /tmp/endgame-before.html /tmp/main-resonance.html
