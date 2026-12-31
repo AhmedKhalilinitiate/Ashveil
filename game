@@ -298,6 +298,8 @@ RESONANCECODE
 HEROFORM
 ABYSSRULES
 ABYSSRUNTIME
+QUEST_RULES
+MOONWELL_RUNTIME
 STARRULES
 TRAILRULES
 const archiveRoom=()=>p?.room===5||p?.room===6
@@ -635,6 +637,7 @@ function roomWorld(){
  })
 }
 function descent(){
+ if(moonNearby())return moonMenu()
  if(inAbyss()||abyssNear())return abyssMenu()
  if(onTrail())return trailMenu()
  if(atAsh())return ashMenu()
@@ -835,6 +838,7 @@ function extras(a,n){
  readAsh(a)
  readTrail(a,n)
  AbyssRules.readAbyss(a,n)
+ if(a.moonwell!==undefined)a.moonwell=QuestRules.readOrderedQuest(a.moonwell,QuestRules.MOONWELL.stones.length)
  if(!n(a.room,11)||a.room===4&&(![0,1,2,3,7].includes(a.fallen)||a.fallen===7&&!a.dawns)||!n(a.runs)||!n(a.fallen,(1<<waves[a.room].length)-1)||a.room&&(!a.vale||!Array.isArray(a.origin)||a.origin.length!==3||!a.origin.slice(0,2).every(v=>Number.isFinite(v)&&M.abs(v)<1e12)||typeof a.origin[2]!=='boolean'||M.abs(a.x)>360||M.abs(a.y)>270))throw Error('Invalid dungeon progress')
  if(!a.room)a.origin=null
 }
@@ -851,7 +855,7 @@ function decode(raw,k){
  if(!Array.isArray(a.jobs)||a.jobs.length!==4||!a.jobs.every(x=>n(x))||!n(a.claimed,15)||!n(a.charm,4)||(a.charm&&!(a.claimed&(1<<(a.charm-1)))))throw Error('Invalid relics')
  extras(a,n)
  let b={}
- for(let t of [...Object.keys(fresh(a.k)),'dawns','light','archive','craft','ash','trail','abyss','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials'])if(t in a)b[t]=a[t]
+ for(let t of [...Object.keys(fresh(a.k)),'dawns','light','archive','craft','ash','trail','abyss','moonwell','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials'])if(t in a)b[t]=a[t]
  if(b.v===1&&!('vale'in b)){b.vale=false;b.intro=true}
  b.v=2;b.skill??=0;b.rest??=0;b.vale??=true;b.intro??=true
  return b
@@ -1167,7 +1171,7 @@ c.onpointermove=e=>{if(steering?.id===e.pointerId){steering.x=e.clientX;steering
 c.onlostpointercapture=e=>{if(steering?.id===e.pointerId)steering=null}
 
 const gameKey=e=>({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[e.key.toLowerCase()]||e.key.toLowerCase())
-onkeydown=e=>{if(e.repeat||!p)return;let k=gameKey(e);if(k==='escape'||k==='i'){live?menu():resume();return}if(live){if(k==='b'&&!duel){armory();return}if(k==='z'){setCamera((cameraIndex+1)%3);return}if(k==='e'&&!duel){let d=p.floorLoot.filter(a=>a.zone===domain()&&dist(a)<130).sort((a,b)=>dist(a)-dist(b))[0];if(d)take(d);return}keys[k]=1;let action=['q',' ','k','j'].indexOf(k);if(action>=0)command(action);if(k===' ')e.preventDefault()}}
+onkeydown=e=>{if(e.repeat||!p)return;let k=gameKey(e);if(k==='escape'||k==='i'){live?menu():resume();return}if(live){if(k==='b'&&!duel){armory();return}if(k==='z'){setCamera((cameraIndex+1)%3);return}if(k==='e'&&!duel){let d=p.floorLoot.filter(a=>a.zone===domain()&&dist(a)<130).sort((a,b)=>dist(a)-dist(b))[0];if(d)take(d);else if(moonNearby())moonMenu();return}keys[k]=1;let action=['q',' ','k','j'].indexOf(k);if(action>=0)command(action);if(k===' ')e.preventDefault()}}
 onkeyup=e=>delete keys[gameKey(e)]
 onblur=()=>{if(live)menu()};onpagehide=()=>save();document.onvisibilitychange=()=>{if(document.hidden&&live)menu()}
 setInterval(()=>{if(live)save()},5000)
@@ -1800,7 +1804,7 @@ function move(dt){
  collide(p);let traveled=hypot(p.x-prevX,p.y-prevY);if(dash<=0){let prev=floor(stride/M.PI);stride+=traveled*.062832;if(floor(stride/M.PI)!==prev&&speed>.35)soundFx(430,105,.14,.079)}if(traveled<.01)speed=0;cx+=(p.x-cx)*(1-M.exp(-dt*11));cy+=(p.y-cy)*(1-M.exp(-dt*11))
  if(ridgeOpen()&&hypot(p.x,p.y+219)<51){nextCamp();return}
  if(crypt()&&!dawn()&&!archiveRoom()&&!atAsh()&&!onTrail()&&!inAbyss()&&clearRoom()&&absNorth()){advanceRoom();return}
- abyssFind()
+ abyssFind();moonFind()
  if(p.vale&&!duel&&biome()!==lastRegion){let entered=!!lastRegion;lastRegion=biome();if(entered)say(lastRegion)}
  swing=max(0,swing-dt);special=max(0,special-dt);chain-=dt
  if(queued&&swing<ATTACK_CONTACT)strike()
@@ -1899,14 +1903,14 @@ function hudText(){
  goal.innerHTML=(p.vale?biome():regions[zone()])+'<br>◆ '+(p.hunt>=8?(p.vale?'Boss at north gate':'Slay the Crownless'):'Hunt '+p.hunt+' / 8')+(chain>0&&streak>1?'<br>Chain ×'+streak+' · +'+(streak-1)*10+'% XP':'')+(here()?'<br>Sanctuary · Healing':'')
  trialBtn.hidden=!!duel||crypt()||p.l<threshold();trialBtn.textContent='⚔ Trial · Lv '+threshold()
  let entrance=!duel&&p.vale&&hypot(p.x,p.y+940)<150
- gateBtn.hidden=!crypt()&&!entrance&&!abyssNear();gateBtn.textContent=crypt()?(clearRoom()?'Claim cache ◆':'Crypt · '+p.room+'/3'):'Enter crypt'
+ gateBtn.hidden=!crypt()&&!entrance&&!abyssNear()&&!moonNearby();gateBtn.textContent=crypt()?(clearRoom()?'Claim cache ◆':'Crypt · '+p.room+'/3'):'Enter crypt'
  if(crypt())goal.innerHTML=halls[p.room]+'<br>'+(clearRoom()?'North gate open':(waves[p.room].length-p.fallen.toString(2).split('1').length+1)+' remaining')
  if(atAsh()){
   let q=p.ash
   gateBtn.textContent=q.won?'Read ending':q.oath?'Star chart':q.heard===3&&atLens()?'Take oath':testimony.some((_,i)=>byTablet(i)&&!(q.heard&(1<<i)))?'Listen':'Star chart'
   goal.innerHTML=ashObjective()
  }
- if(inAbyss()){gateBtn.textContent=clearRoom()?(p.room===11?'Claim divine cache':'Lower stair'):'Vault · Guide';goal.innerHTML=halls[p.room]+'<br>'+(clearRoom()?'Seal broken':AbyssRules.BOSSES[p.room-9].name)}else if(abyssNear())gateBtn.textContent='Hidden stair';
+ if(inAbyss()){gateBtn.textContent=clearRoom()?(p.room===11?'Claim divine cache':'Lower stair'):'Vault · Guide';goal.innerHTML=halls[p.room]+'<br>'+(clearRoom()?'Seal broken':AbyssRules.BOSSES[p.room-9].name)}else if(abyssNear())gateBtn.textContent='Hidden stair';else if(moonNearby())gateBtn.textContent='Moonwell · Read';
  if(onTrail())trailHud()
  if(archiveRoom()){gateBtn.textContent='Archive · Options';goal.innerHTML=halls[p.room]+'<br>'+({sluice:'Open amber sluice',causeway:'Defeat river serpent',keeper:p.room===5?'Northern gate':'Defeat keeper',complete:'Shortcut unlocked'}[archiveProgress().stage]||'Explore')}
  if(dawn()){
@@ -2428,7 +2432,7 @@ if(steering){
  let [ax,ay]=place(p.x,p.y),ang=atan2(steering.y-ay,steering.x-ax)
  g.save();g.translate(ax,ay);g.rotate(ang);g.translate(38,0);g.strokeStyle='#ffdd90';g.lineWidth=2;g.beginPath();g.moveTo(-5,-5);g.lineTo(1,0);g.lineTo(-5,5);g.stroke();g.restore()
 }
-Resonance.paint();warnings();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt()
+Resonance.paint();warnings();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt();moonArt()
 if(time-lastUI>.085){lastUI=time;hudText()}else dodgeCue()
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.
