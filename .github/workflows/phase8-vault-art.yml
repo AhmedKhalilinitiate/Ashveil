@@ -1,0 +1,32 @@
+name: Phase 8 Vault environment art proof
+on:
+  push:
+    branches: [engineering/phase8-vault-art]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: node build.mjs && node mobile.mjs
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: |
+          git show 8ed6ad08ce565114f180e68bf054c5337576c3d6:index.html >/tmp/vault-art-before.html
+          python phase8_vault_art_test.py /tmp/vault-art-before.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vault-art-proof
+          path: vault-art-proof/

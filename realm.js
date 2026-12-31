@@ -434,6 +434,66 @@ for(let side of [-1,1]){
 for(let j=0;j<12;j++)cavePart('stone',caveRock,-330+j*60,22,-282,35,54,36,j*.7);
 for(let j=0;j<18;j++){let a=j*PI/9;cavePart('block',caveSlate,cos(a)*110,1,sin(a)*110,13,2,21,a)}
 for(let {shape,mat,arr} of caveBatch.values()){let mesh=new T.InstancedMesh(shapes[shape],mat,arr.length);arr.forEach((x,i)=>mesh.setMatrixAt(i,x));mesh.receiveShadow=true;cavern.add(mesh)}
+// Godfall chamber identity: original static architectural detail, one batched
+// vertex-colored mesh per room. Decorations sit outside the fighting lanes.
+const caveIdentity=[];
+for(let stage=0;stage<3;stage++){
+ let pos=[],cols=[];
+ const add=(shape,x,y,z,w,h,d,tint,rot=0,tilt=0)=>{
+  let source=shapes[shape],geometry=source.index?source.toNonIndexed():source.clone(),a=geometry.attributes.position,color=new T.Color(tint),v=new T.Vector3;
+  dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,rot,tilt);dummy.updateMatrix();
+  for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(dummy.matrix);pos.push(v.x,v.y,v.z);cols.push(color.r,color.g,color.b)}
+  geometry.dispose()
+ };
+ if(stage===0){
+  // Stone reliquaries, weathered carved lid and bronze seal plates.
+  for(let side of [-1,1])for(let z of [-150,28,180]){
+   let x=side*299;
+   add('block',x,17,z,48,32,75,0x7d6b55);
+   add('block',x,35,z,52,6,80,0x9d876b);
+   add('block',x,39,z,33,4,62,0x5a4c3d);
+   add('gem',x,42,z-15,8,4,9,0xb9975e);
+   for(let j=-1;j<=1;j++)add('block',x,38,z+23+j*10,24,3,3,0xc8ad76);
+  }
+  for(let side of [-1,1]){
+   add('block',side*212,72,-260,95,130,16,0x74634f);
+   for(let j=0;j<3;j++)add('block',side*212,42+j*30,-249,67,4,3,0xc4a979);
+   add('gem',side*212,109,-245,15,22,4,0xe1ba73);
+  }
+ }else if(stage===1){
+  // Narrow wall-side runoff channels and bronze sluice relief.
+  for(let side of [-1,1]){
+   add('block',side*310,2,0,45,3,460,0x23373f);
+   add('block',side*310,4,0,29,2,453,0x315e64);
+   for(let x of [side*285,side*335])add('block',x,7,0,5,8,465,0x776f54);
+   for(let z of [-170,-40,90,220]){
+    add('block',side*310,15,z,52,27,14,0x53656a);
+    add('block',side*310,30,z,39,3,12,0xa98d5b);
+   }
+   add('pillar',side*174,55,-261,22,110,22,0x52676c);
+   add('pillar',side*174,111,-261,30,9,30,0xa59168);
+   add('gem',side*174,125,-250,12,30,12,0x8bd5be);
+  }
+ }else{
+  // Fractured celestial court: fallen obelisks, arc fragments and star relief.
+  for(let side of [-1,1]){
+   for(let z of [-164,68]){
+    add('stone',side*306,18,z,34,22,34,0x544457);
+    add('pillar',side*305,56,z,15,75,15,0x8e6b89,.2,side*.23);
+    add('gem',side*287,105,z,16,42,14,0xb080b1,.3,side*.27);
+   }
+   for(let j=0;j<5;j++){
+    let a=(j+1)*.21;
+    add('block',side*(188+cos(a)*56),111+sin(a)*60,-265,28,12,18,0x9e7199,0,side*a);
+   }
+   add('gem',side*219,65,-249,18,34,5,0xe1b8cf);
+  }
+  for(let j=0;j<14;j++){let a=j*PI/7;if(Math.abs(cos(a))>.72)add('block',cos(a)*274,2,sin(a)*218,22,3,9,0x876483,a)}
+ }
+ const geo=new T.BufferGeometry;
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.91}));mesh.receiveShadow=true;mesh.visible=false;cavern.add(mesh);caveIdentity.push(mesh)
+}
 let count=0,geo=new T.BufferGeometry,verts=new Float32Array(540000),tints=new Float32Array(540000)
 geo.setAttribute('position',new T.BufferAttribute(verts,3).setUsage(T.DynamicDrawUsage));geo.setAttribute('color',new T.BufferAttribute(tints,3).setUsage(T.DynamicDrawUsage))
 let people=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));people.frustumCulled=false;
@@ -534,7 +594,7 @@ function begin(){
 
  outer.visible=onTrail()||archiveRoom()
  if(outer.visible)landscape(archiveRoom()?3:trailPlan().region)
- skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible&&!inAbyss();cavern.visible=inAbyss();scenery.visible=terrainTiles.visible=!crypt();sunfallArt.visible=!crypt()&&!duel;for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
+ skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible&&!inAbyss();cavern.visible=inAbyss();caveIdentity.forEach((obj,i)=>obj.visible=inAbyss()&&p.room===9+i);scenery.visible=terrainTiles.visible=!crypt();sunfallArt.visible=!crypt()&&!duel;for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
  if(atAsh()){
  const tint=p.ash.won?(p.ash.oath===1?0xffb15e:0x55e6ed):0xe8ddff
  starCore.material.color.setHex(tint);sun.color.setHex(tint)
