@@ -30,6 +30,7 @@ jobs:
           git show 4da19aabfdde2916d9cec1b1054642f6e8040b41:index.html >/tmp/relic-before.html
           git show 4da19aabfdde2916d9cec1b1054642f6e8040b41:knight.html >/tmp/relic-classic-before.html
           python phase8_relic_art_test.py /tmp/relic-before.html /tmp/relic-classic-before.html
+          python phase8_relic_profile.py /tmp/relic-before.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
