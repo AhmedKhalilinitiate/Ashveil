@@ -4,16 +4,18 @@ from playwright.sync_api import sync_playwright
 from statistics import median
 import os,json
 out=[]
+seeds=[int(x) for x in os.getenv('ECONOMY_SEEDS','13,71').split(',')]
+page=os.getenv('ECONOMY_PAGE','index.html');label=os.getenv('ECONOMY_LABEL','default');output=os.getenv('ECONOMY_OUT','economy-proof.json')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  for k,styles in [(0,4),(1,3)]:
   a=b.new_page(viewport={'width':844,'height':390})
   a.add_init_script("window.requestAnimationFrame=()=>{};window.setSimSeed=n=>{let s=n;Math.random=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)}")
-  a.goto(Path('index.html').resolve().as_uri())
+  a.goto(Path(page).resolve().as_uri())
   for style in range(styles):
    for level in [1,5,10,25]:
     for night in [False,True]:
-     for seed in [13,71]:
+     for seed in seeds:
       r=a.evaluate("""({k,style,level,night,seed})=>{
        setSimSeed(seed);save=()=>true;slots[k]=fresh(k);start(k);sound=false;time=0;p.l=level;p.x=cx=0;p.y=cy=0;p.seed=seed;p.boss=0;p.skill=(level-1)*3;p.style=style;p.night=night;p.vale=true;p.rest=0;
        let spent=level-1;p.t=[Math.floor(spent*.45),Math.floor(spent*.35),0];p.t[2]=spent-p.t[0]-p.t[1];
@@ -41,12 +43,12 @@ with sync_playwright() as pw:
       }""",{'k':k,'style':style,'level':level,'night':night,'seed':seed})
       assert not r['fault'] and r['gold']>=0 and r['xp']>=0,r
       out.append(r)
-      print('ECONOMY_CASE',json.dumps(r,separators=(',',':')),flush=True)
+      print('ECONOMY_CASE',label,json.dumps(r,separators=(',',':')),flush=True)
   a.close()
  b.close()
-assert len(out)==112,len(out)
-Path('economy-proof.json').write_text(json.dumps(out,indent=2))
+assert len(out)==56*len(seeds),len(out)
+Path(output).write_text(json.dumps(out,indent=2))
 for lv in [1,5,10,25]:
  for night in [False,True]:
   r=[v for v in out if v['level']==lv and v['night']==night]
-  print('ECONOMY_SUMMARY',lv,night,'n',len(r),'alive',sum(v['alive'] for v in r),'kills_med',median(v['kills'] for v in r),'levels_med',median(v['endLevel']-lv for v in r),'xp_med',median(v['xp'] for v in r),'gold_med',median(v['gold'] for v in r),'harm_med',median(v['harm'] for v in r),'seconds_med',median(v['seconds'] for v in r),flush=True)
+  print('ECONOMY_SUMMARY',label,lv,night,'n',len(r),'alive',sum(v['alive'] for v in r),'kills_med',median(v['kills'] for v in r),'levels_med',median(v['endLevel']-lv for v in r),'xp_med',median(v['xp'] for v in r),'gold_med',median(v['gold'] for v in r),'harm_med',median(v['harm'] for v in r),'seconds_med',median(v['seconds'] for v in r),flush=True)
