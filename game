@@ -114,9 +114,26 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
 #orders.first-hunt-link{top:181px}
 @media(max-height:520px){#orders.first-hunt-link{top:10px}}
 @media(max-width:440px) and (min-height:521px){#orders.first-hunt-link{top:181px}}
+#goal.first-hunt{top:96px;left:12px;width:min(235px,61vw);border:1px solid #a7895266;border-left:3px solid #edc181;background:linear-gradient(110deg,#100f10f5,#151318cf);text-shadow:none}
+#goal.first-hunt b{font-size:15px;margin:2px 0 4px}
+#goal.first-hunt span{font-size:13px;color:#faf0dd}
+#goal.first-hunt small{color:#ebc381;letter-spacing:.14em}
+#orders.first-hunt-link{top:207px}
+#actions button.evade-now{outline:3px solid #fff4cd;outline-offset:3px;background:#68421d}
+#actions button.evade-now i{color:#fff;font-weight:bold;letter-spacing:1px}
+#actions button:focus-visible,#bag:focus-visible,#orders:focus-visible{outline:3px solid #b6efff;outline-offset:3px}
+#hud.opening #notice{font:600 14px Georgia;top:auto;bottom:calc(50% - 114px);pointer-events:none}
+#hud.opening #notice:empty{display:none}
+@media(max-height:560px){
+ #goal.first-hunt{width:min(215px,32vw);padding:6px 8px;top:95px}
+ #goal.first-hunt span{font-size:12px}
+ #hud.opening #notice{top:7px;bottom:auto;left:37%;width:39%;font-size:13px}
+}
+@media(max-width:360px){#goal.first-hunt{left:8px;padding:7px;width:62vw}#orders.first-hunt-link{top:213px}}
+@media(max-width:600px) and (max-height:440px){#goal.first-hunt small{display:none}#goal.first-hunt{top:94px;width:37vw}#goal.first-hunt b{font-size:13px}}
 </style>
 <section id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><article><h2 id="recoveryTitle">Game paused safely</h2><p>A frame could not complete. Autosave is stopped to protect your last saved hero.</p><p id="recoverDetail">No saved data was cleared.</p><button onclick="safeBackup()">Download last saved hero</button><button onclick="safeReload()">Retry in Classic mode</button><button onclick="location.reload()">Reload this version</button></article></section><canvas id=depth></canvas><canvas id=c></canvas>
-<div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
+<div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=huntSpeech role="status" aria-atomic="true" style="position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden"></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
 <div id=home><button type="button" class="portrait" aria-label="Choose the knight portrait" onclick="openHero(0)"></button><button type="button" class="portrait" aria-label="Choose the mage portrait" onclick="openHero(1)"></button><h1>ASHVEIL</h1><div class=cap>━━ ◆ &nbsp; First Light &nbsp; ◆ ━━</div><div id=classes></div><div><button class=link onclick="file.click()">Import save</button> ◆ <button class=link onclick="vault()">Save vault</button> ◆ <button class=link onclick="help()">How to play</button></div></div>
 <div id=modal hidden><article id=panel role="dialog" aria-modal="true" aria-label="Ashveil menu" tabindex="-1"></article></div>
 <input type=file id=file hidden accept=".json,application/json">
@@ -139,6 +156,7 @@ function clearCombat(){
 }
 let reduced=false
 try{reduced=localStorage.getItem('ashReduced')==='1'}catch{}
+try{if(localStorage.getItem('ashReduced')===null&&matchMedia('(prefers-reduced-motion: reduce)').matches)reduced=true}catch{}
 function toggleEffects(){
  reduced=!reduced
  try{localStorage.setItem('ashReduced',reduced?'1':'0')}catch{}
@@ -221,8 +239,21 @@ function battleFrame(dt){
 }
 function command(i){
  if(i===3){pressAttack();if(assisted&&assisted===target)return}
- if(i>1&&(queued||swing>=.17||dash>0||cd[i]>0&&cd[i]<.17))buffer={i,until:time+.18}
+ if(i>1&&(queued||swing>=.17||dash>0||cd[i]>0&&cd[i]<.17)){
+  if(i===2||buffer?.i!==2)buffer={i,until:time+(i===2 ? .27 : .18)}
+ }
  else act(i)
+}
+function dodgeCue(){
+ let button=actions.children[1]
+ if(!button)return
+ let prompt=!!closingThreat()
+ if(button.classList.contains('evade-now')!==prompt){
+  button.classList.toggle('evade-now',prompt)
+  button.setAttribute('aria-label',skills[p.k][1]+(prompt?' now':''))
+ }
+ if(prompt&&button.lastChild.textContent!=='NOW')button.lastChild.textContent='NOW'
+ else if(!prompt&&button.lastChild.textContent==='NOW')button.lastChild.textContent=skills[p.k][1]
 }
 function battlePaint(){
  g.save()
@@ -1728,9 +1759,9 @@ function act(i){
  if(!live||cd[i]>0)return
  if(i===0){if(!p.flask||p.hp>=life())return;p.flask--;p.hp=min(life(),p.hp+life()*.55);cd[i]=p.night&&!duel?6:2;effect(p,60,'#85ffa0');beep(600);return}
  if(i===1){evade={x:p.x,y:p.y,time};buffer=null;swing=0;direction=speed>.1?atan2(vy,vx):face;remember("rolls",{x:cos(direction),y:sin(direction)});dash=.235;shield=.38;cd[1]=(p.charm===1?1.25:1.65)*(learned(4)?.75:1)*(unique(2)?.5:1);if(learned(5)){if(p.k)p.mp=min(100,p.mp+18);else p.hp=min(life(),p.hp+8)}target=null;queued=null;effect(p,48,'#a7dfff');beep(235);return}
- if(queued||dash>0||swing>.17)return
+ if(queued||dash>0||swing>.17||i===3&&buffer?.i===2&&cd[2]<=0&&p.mp>=spellCost())return
  let m=target?.hp>0&&!(target.arrival>0)?target:mobs.filter(m=>m.hp>0&&!(m.arrival>0)&&dist(m)<range()+45&&!obstruction(p,m)).sort((a,b)=>dist(a)-dist(b))[0]
- if(i===2){let cost=spellCost();if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
+ if(i===2){buffer=null;let cost=spellCost();if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
  else{if(m&&dist(m)<range()+45){face=atan2(m.y-p.y,m.x-p.x);focus=m}
  cd[3]=max(twins()?.26:.29,stance()[3]*(!p.k&&p.style===1&&relicBound()?.92:1)/(1+p.t[2]*.12))+(gun()&&combo%3===2?(relicBound()?.55:.7):0);if(!gun())soundFx(...CombatArt.profile(CombatArt.profileKey(p.k,p.style)).wind)}
  remember("moves",{skill:i});swing=ATTACK_DURATION;if(i===3)combo++;queued={enemy:m,angle:face,area:i===2}
@@ -1803,7 +1834,7 @@ function overlay(){
  for(let m of mobs)if(m.hp>0)circle(m.x*sx,m.y*sy,m.type===4?3:1.4,m.type===4?'#ffcc48':m.type>5?'#ff965a':'#ea7164')
  g.translate(p.x*sx,p.y*sy);circle(0,0,6,'#87faff65');g.rotate(heading);g.fillStyle='white';g.beginPath();g.moveTo(6,0);g.lineTo(-3,3);g.lineTo(-2,0);g.lineTo(-3,-3);g.fill();g.restore()
  }
- if(focus&&focus.hp>0&&(duel||dist(focus)<480)){
+ if(focus&&focus.hp>0&&(duel||dist(focus)<480)&&!hud.classList.contains("opening")){
  let width=min(focus.elite?315:260,W*.69),x=W/2-width/2,y=W>750?20:155
  if(H<470)y=85
  if(crypt()&&H<470)y=W>=750?20:124
@@ -1814,6 +1845,21 @@ function overlay(){
  if(d&&!(atAsh()&&d.cast)&&(M.abs(d.x-cx)*Z>W*.44||M.abs(d.y-cy)*Z>H*.39)){let a=atan2(d.y-cy,d.x-cx);g.save();g.translate(W/2,H/2);g.rotate(a);g.translate(min(W,H)*.33,0);g.fillStyle='#ffcf71';g.font='23px Georgia';g.fillText('➤',0,6);g.restore()}
 }
 // Derive the first-hunt beat from existing progress; no new save flags or mandatory tutorial.
+function openingRoad(){
+ return p.vale&&!duel&&!crypt()&&!p.boss&&p.kills<=1&&p.l<=2&&!p.night&&p.x>=-300&&p.x<=60&&p.y>=-180&&p.y<=100
+}
+// An unprovoked pack circles while its partner is committed to a strike.
+// Home and identity checks exclude crypt, trial and wilderness creatures.
+function westPack(m){return m.home&&m.type===5&&m.id>=1&&m.id<=5&&p.vale&&!duel&&!crypt()}
+function closingThreat(){
+ if(!p.vale||duel||crypt()||cd[1]>0||dash>0)return null
+ for(let m of mobs){
+  let a=m.cast
+  if(m.hp>0&&huntFoe(m)&&a&&!a.blocked&&a.t>0&&a.t<=.21&&
+    (a.spots||[a]).some(z=>dist(z)<z.r)&&!obstruction(m,p))return m
+ }
+ return null
+}
 function firstHunt(){
  if(!p.vale||duel||crypt()||p.boss||p.kills>1||p.l>2||p.night)return null
  let touch=matchMedia('(pointer: coarse)').matches;
@@ -1826,12 +1872,16 @@ function firstHunt(){
  let wolf=mobs.find(m=>m.id===0&&m.hp>0);
  if(!wolf)return {title:'Follow the old road',hint:'Leave the sanctuary toward the west.',point:{x:-185,y:-97}};
  if(riposte>0)return {title:'Counter now',hint:'Your next strike deals double damage.',point:wolf};
- if(wolf.cast)return {title:'Read the attack',hint:touch?'Use '+skills[p.k][1]+' as the ring closes.':'Press Space as the ring closes.',point:wolf};
+ if(wolf.cast){
+  const key=touch?skills[p.k][1]:'Space'
+  let hint=dist(wolf.cast)>=wolf.cast.r?'Stay outside the ring.':cd[1]>0?'Move out of the ring.':wolf.cast.t<=.21?key+' now for a counter!':'Use '+key+' when the teeth close.'
+  return {title:'Read the attack',hint,point:wolf}
+ }
  if(dist(wolf)<180)return {title:'Hunt the Briar Wolf',hint:touch?'Tap the wolf or hold your attack.':'Click the wolf or hold J to attack.',point:wolf};
  return {title:'Follow the old road',hint:touch?'Use the stick or tap the ground.':'Use WASD or click the ground.',point:wolf};
 }
 function firstHuntMarker(){
- let beat=firstHunt();if(!beat||!beat.point)return;
+ let beat=firstHunt();if(!beat||!beat.point||beat.point.cast||beat.point.a)return;
  let [x,y]=place(beat.point.x,beat.point.y,5),edge=x<36||x>W-36||y<100||y>H-130;
  x=clamp(x,26,W-26);y=clamp(y,110,H-140);
  g.save();g.translate(x,y-12);g.strokeStyle='#f3cb80';g.fillStyle='#191510d9';g.lineWidth=2;
@@ -1863,12 +1913,16 @@ function hudText(){
  }
  if(gun())goal.innerHTML+='<br>Rounds '+(combo>0&&combo%3===0&&cd[3]>0?'◇◇◇':'◆'.repeat(3-combo%3)+'◇'.repeat(combo%3))
  if(time<craftWardUntil)goal.innerHTML+='<br>Stoneveil ward · '+(craftWardUntil-time).toFixed(1)+'s';if(chill>0)goal.innerHTML+='<br>❄ Chilled';if(p.night&&!duel)goal.innerHTML+=wounds?'<br><b style="color:#ff9771">Wounds +'+(25*wounds)+'% · '+M.ceil(bleedUntil-time)+'s</b>':'<br>◆ Nightfall';if(duel)goal.innerHTML='Trial '+duel.n+'<br>'+ (focus?.cast?.label||'Watch the ground')
- let opening=firstHunt();goal.classList.toggle('first-hunt',!!opening);orders.classList.toggle('first-hunt-link',!!opening);
+ let opening=firstHunt();hud.classList.toggle('opening',!!opening);goal.classList.toggle('first-hunt',!!opening);orders.classList.toggle('first-hunt-link',!!opening);
  if(opening)goal.innerHTML='<small>First hunt · Sunfall</small><b>'+opening.title+'</b><span>'+opening.hint+'</span>'+(gun()?'<span>Rounds '+(combo>0&&combo%3===0&&cd[3]>0?'Reloading':'◆'.repeat(3-combo%3)+'◇'.repeat(combo%3))+'</span>':'')
  jobtext.textContent=jobs.some((_,i)=>ready(i))?'◆ Forge now':p.charm?jobs[p.charm-1][3]:'Contracts'
  bag.textContent='☰ Hero'+(points()+unspent()?' +'+(points()+unspent()):'')
+ const instruction=opening?opening.title+'. '+opening.hint:''
+ const speech=document.getElementById('huntSpeech')
+ if(speech.textContent!==instruction)speech.textContent=instruction
  let empowered=Resonance.anchor()&&cd[2]<=0&&p.mp>=spellCost()
  ;[...actions.children].forEach((b,i)=>{b.classList.toggle("primed",i===3&&riposte>0);b.classList.toggle("resonant",i===2&&!!empowered);b.style.opacity=cd[i]>0?.62:1;b.lastChild.textContent=cd[i]>.1?(i===3&&gun()&&combo%3===0?'Reload':cd[i].toFixed(1)):(i===3?(riposte?'Counter':stance()[1]):i===2&&empowered?Resonance.label():skills[p.k][i])+(i?'':' '+p.flask)})
+ dodgeCue()
 }
 function bar2(v,m,col,s){return '<div class=bar style="background:linear-gradient(90deg,'+col+' '+100*v/m+'%,#050609db 0)">'+s+'</div>'}
 function effect(a,r,color,t=.35,label=''){fx.push({x:a.x,y:a.y,r,color,t,max:t,label})}
@@ -1992,6 +2046,9 @@ function foe(m,dt){
  let x=p.x-m.x,y=p.y-m.y,v=0
  let wolf=m.type===5,iron=m.type===2
  m.leapWait-=dt;m.blockWait-=dt
+ if(m.home&&m.id!==0&&openingRoad()&&!(m.aggro>time)&&!m.cast&&d>92){
+  steer(m,m.home.x-m.x,m.home.y-m.y,85,dt);return
+ }
  if(!m.trial&&((here()&&!(m.aggro>time))||(m.home&&d>345&&!(m.aggro>time)&&!m.cast))){
  m.cast=null;m.guard=0
  if(m.home){x=m.home.x-m.x;y=m.home.y-m.y;v=90}
@@ -2017,9 +2074,15 @@ function foe(m,dt){
  }else if(m.trial&&m.rush?.end>time){
  x=m.rush.x-m.x;y=m.rush.y-m.y;v=490
  }else if(m.trial&&m.wait<=0){m.rush=null;plan(m)}
- else if(wolf&&d>78&&d<206&&m.leapWait<=0&&!obstruction(m,p,32)){
+ else if(wolf&&d<236&&d>48&&westPack(m)&&mobs.some(other=>other!==m&&other.hp>0&&westPack(other)&&(other.cast||time-other.landed<.36)&&dist(other)<255)){
+  // Ease into a flank rather than launching several pounces on one frame.
+  const side=m.id%2?1:-1,radial=clamp((d-138)/60,-1,1)
+  v=m.slow>0?52:96
+  x=x*radial-side*y;y=y*radial+side*(p.x-m.x)
+ }else if(wolf&&d>78&&d<206&&m.leapWait<=0&&!obstruction(m,p,32)){
  let z={x:p.x+vx*.17,y:p.y+vy*.17};collide(z,35);if(obstruction(m,z,32))z={x:p.x,y:p.y}
- m.cast={...z,r:57,t:.72,duration:.72,leap:true,label:'Pounce · Sidestep'};m.leapWait=3.5
+ let windup=m.id===0&&m.home&&openingRoad()&&!p.kills ? .96 : .72
+ m.cast={...z,r:57,t:windup,duration:windup,leap:true,label:'Pounce · Sidestep'};m.leapWait=3.5
  }else if(iron&&m.blockWait<=0&&d<168&&m.wait<=0&&!obstruction(m,p,32)){
  m.guard=time+.68;m.blockWait=4.4
  m.cast={x:p.x,y:p.y,r:66,bash:true,t:.88,duration:.88,label:'Shield bash · Evade'}
@@ -2082,6 +2145,17 @@ function warnings(){
    }
   }
   if(a.leap||a.bash){
+   // Paired fangs meet the danger boundary at the actual 210 ms counter window.
+   if(p.vale&&!duel&&!crypt()){
+    const closing=a.t<=.21, gap=clamp((a.t-.21)/(a.duration-.21),0,1)
+    for(let s of [-1,1]){
+     let [tx,ty]=place(a.x+s*(a.r+7+gap*39),a.y,4)
+     g.save();g.translate(tx,ty);g.scale(s,1)
+     g.beginPath();g.moveTo(-5,0);g.lineTo(10,-10);g.lineTo(6,0);g.lineTo(10,10);g.closePath()
+     g.strokeStyle='#2c110b';g.lineWidth=3;g.stroke();g.fillStyle=closing?'#fff3b0':'#ff7645';g.fill()
+     g.restore()
+    }
+   }
    let [x,y]=place(m.x,m.y,4),[u,v]=place(a.x,a.y,4),angle=atan2(v-y,u-x),d=hypot(v-y,u-x)
    g.save();g.translate(x,y);g.rotate(angle)
    for(let i=20;i<d-22;i+=16){
@@ -2353,7 +2427,7 @@ if(steering){
  g.save();g.translate(ax,ay);g.rotate(ang);g.translate(38,0);g.strokeStyle='#ffdd90';g.lineWidth=2;g.beginPath();g.moveTo(-5,-5);g.lineTo(1,0);g.lineTo(-5,5);g.stroke();g.restore()
 }
 Resonance.paint();warnings();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt()
-if(time-lastUI>.085){lastUI=time;hudText()}
+if(time-lastUI>.085){lastUI=time;hudText()}else dodgeCue()
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.
 const FRAME_MAX=.5, STEP_MAX=.02

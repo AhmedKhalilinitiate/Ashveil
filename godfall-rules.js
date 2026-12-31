@@ -1,9 +1,9 @@
 // Durable secret-dungeon contract; independent of rendering and save storage.
 const ENTRY={x:-650,y:820}
 const BOSSES=[
- {name:'Vhal, the Stonebound',hall:'Barrow of the First Seal',hp:310,damage:25,level:5,wait:1.15,gold:65,xp:105,hint:'Leave the marked circle.'},
- {name:'Ilyr, the Hollow Warden',hall:'The Hollow Stair',hp:490,damage:34,level:8,wait:.92,gold:95,xp:155,hint:'Stand inside the safe center when the ring forms.'},
- {name:'Aethrion, the Unmaking',hall:'Throne Beneath the Ash',hp:760,damage:43,level:11,wait:.76,gold:145,xp:240,hint:'Read each attack: circle, inner sanctuary, cross.'}
+ {name:'Vhal, the Stonebound',hall:'Barrow of the First Seal',hp:1250,damage:25,level:5,wait:1.15,gold:65,xp:105,hint:'Leave the marked circle.'},
+ {name:'Ilyr, the Hollow Warden',hall:'The Hollow Stair',hp:2650,damage:36,level:8,wait:.92,gold:95,xp:155,hint:'Stand inside the safe center when the ring forms.'},
+ {name:'Aethrion, the Unmaking',hall:'Throne Beneath the Ash',hp:5200,damage:48,level:11,wait:.76,gold:145,xp:240,hint:'Read each attack: circle, inner sanctuary, cross.'}
 ]
 function freshAbyss(){return {v:1,cleared:0,claimed:false}}
 function godItem(k){return [0,5,24,k?1:0]}

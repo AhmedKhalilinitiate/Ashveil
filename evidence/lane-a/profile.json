@@ -1,0 +1,74 @@
+{
+  "classic-before": {
+    "width": 390,
+    "height": 844,
+    "canvas": [
+      390,
+      844,
+      300,
+      150
+    ],
+    "browser": "143.0.7499.0",
+    "draw_ms_median": 14.2,
+    "draw_ms_max": 49.4,
+    "ms_per_frame_in_5_frame_batches_including_readback": [
+      41.66,
+      27.51,
+      19.45
+    ]
+  },
+  "classic-after": {
+    "width": 390,
+    "height": 844,
+    "canvas": [
+      390,
+      844,
+      300,
+      150
+    ],
+    "browser": "143.0.7499.0",
+    "draw_ms_median": 12.8,
+    "draw_ms_max": 20.9,
+    "ms_per_frame_in_5_frame_batches_including_readback": [
+      23.42,
+      26.15,
+      26.58
+    ]
+  },
+  "webgl-before": {
+    "width": 844,
+    "height": 540,
+    "canvas": [
+      844,
+      540,
+      844,
+      540
+    ],
+    "browser": "143.0.7499.0",
+    "draw_ms_median": 4.7,
+    "draw_ms_max": 17,
+    "ms_per_frame_in_5_frame_batches_including_readback": [
+      739.44,
+      804.17,
+      659.79
+    ]
+  },
+  "webgl-after": {
+    "width": 844,
+    "height": 540,
+    "canvas": [
+      844,
+      540,
+      844,
+      540
+    ],
+    "browser": "143.0.7499.0",
+    "draw_ms_median": 5.3,
+    "draw_ms_max": 9.2,
+    "ms_per_frame_in_5_frame_batches_including_readback": [
+      700.18,
+      730.68,
+      675.54
+    ]
+  }
+}
