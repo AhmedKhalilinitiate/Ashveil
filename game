@@ -131,6 +131,7 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
 }
 @media(max-width:360px){#goal.first-hunt{left:8px;padding:7px;width:62vw}#orders.first-hunt-link{top:213px}}
 @media(max-width:600px) and (max-height:440px){#goal.first-hunt small{display:none}#goal.first-hunt{top:94px;width:37vw}#goal.first-hunt b{font-size:13px}}
+INVENTORY_CSS
 </style>
 <section id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><article><h2 id="recoveryTitle">Game paused safely</h2><p>A frame could not complete. Autosave is stopped to protect your last saved hero.</p><p id="recoverDetail">No saved data was cleared.</p><button onclick="safeBackup()">Download last saved hero</button><button id="recoveryDiagnostics" hidden onclick="diagnosticsDownload()">Download device capture</button><button onclick="safeReload()">Retry in Classic mode</button><button onclick="location.reload()">Reload this version</button></article></section><canvas id=depth></canvas><canvas id=c></canvas>
 <div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=huntSpeech role="status" aria-atomic="true" style="position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden"></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
@@ -793,6 +794,7 @@ function dropItem(quality){
  p.pack.unshift(a);return itemName(a)
 }
 function equipAt(i){
+ if(!Number.isInteger(i)||!p.pack[i])return
  let a=p.pack.splice(i,1)[0],old=p.worn[a[0]]
  p.worn[a[0]]=a;if(old)p.pack.unshift(old)
  p.hp=min(p.hp,life());inventory()
@@ -806,11 +808,8 @@ function sellAt(i){
  let a=p.pack[i];if(!a||a[1]===5)return;if(a[1]>=3&&!confirm('Sell '+itemName(a)+' for '+worth(a)+' gold?'))return
  p.gold+=worth(a);p.pack.splice(i,1);inventory()
 }
-function inventory(){
- save()
- let line=(a,i)=>'<b style="color:'+dyes[a[1]]+'">'+itemName(a)+'</b><i>+'+a[2]*[3,9,1][a[0]]+' '+labels[a[0]]+' · '+perks[a[3]]+(a[1]===5?' · God-tier ◆ Perfect evade restores 8% life & 10 mana':a[1]===4?' · Unique ◆ '+gift(a[0]):'')+(i==null?'':' · '+((a[2]-bonus(a[0]))* [3,9,1][a[0]]>=0?'+':'')+((a[2]-bonus(a[0]))*[3,9,1][a[0]])+' vs equipped')+'</i>'
- show('<small>'+p.gold+' gold · '+power()+' damage · '+life()+' life</small><h2>Equipment</h2>'+(craftReady()?'<button onclick="craftMenu()">Seal Forge · Salvage and bind</button>':'')+'<button onclick="lost()">Lost loot · '+p.floorLoot.length+'</button>'+p.worn.map((a,i)=>'<div class="item">'+(a?line(a)+(a[1]<3?'<button onclick="temper('+i+')" '+(p.gold<70*a[1]+10*a[2]?'disabled':'')+'>Temper · '+(70*a[1]+10*a[2])+' gold</button>':''):'◇ '+kind(i)+' · Empty')+'</div>').join('')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button><hr>Pack · '+p.pack.length+'/24<p>Temper adds two ranks and raises rarity. Tap labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches.</p>'+p.pack.map((a,i)=>'<div class="item">'+line(a,i)+'<button onclick="equipAt('+i+')">Equip</button><button '+(a[1]===5?'disabled':'')+' onclick="sellAt('+i+')">'+(a[1]===5?'Soulbound':'Sell · '+worth(a))+'</button></div>').join(''))
-}
+INVENTORY_VIEW
+
 const disciplines=[
  [['Keen edge','+20% basic attack damage'],['Execution','+50% against foes below 35% life'],['Firebrand','Inferno deals 35% more damage'],['Wildfire','Inferno also hits a wider area'],['Iron stride','Roll recharges 25% faster'],['Second wind','Roll restores 8 life']],
  [['Crystal lance','+20% shard damage'],['Shatter','+50% against slowed foes'],['Deep freeze','+35% Nova damage'],['Winter reach','Nova gains 55 radius'],['Slipstream','Blink recharges 25% faster'],['Mana tide','Blink restores 18 mana']]]
@@ -1007,7 +1006,7 @@ function say(t){notice.textContent=t;toast=2.2}
 function reset(){steering=null;assisted=null;buffer=null;keys={};held={};target=null;joy=[0,0];knob.style.transform=''}
 function resume(){let wasOpen=!modal.hidden;modal.hidden=true;live=!!p;last=null;reset();if(wasOpen&&menuOrigin?.isConnected&&!menuOrigin.closest('[hidden]'))menuOrigin.focus()}
 let menuOrigin=null
-function show(s){if(modal.hidden)menuOrigin=document.activeElement;live=false;reset();panel.innerHTML=s;panel.classList.toggle('pause-shell',s.startsWith('<section class="pause-root">'));modal.hidden=false;panel.scrollTop=0;panel.setAttribute('aria-label',panel.querySelector('h2')?.textContent||'Ashveil menu');panel.focus()}
+function show(s){if(modal.hidden)menuOrigin=document.activeElement;live=false;reset();panel.innerHTML=s;panel.classList.toggle('pause-shell',s.startsWith('<section class="pause-root">'));panel.classList.toggle('inventory-shell',s.startsWith('<section class="inventory-screen">'));modal.hidden=false;panel.scrollTop=0;panel.setAttribute('aria-label',panel.querySelector('h2')?.textContent||'Ashveil menu');panel.focus()}
 panel.addEventListener('keydown',e=>{
  if(e.key!=='Tab')return
  const els=[...panel.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled)')].filter(x=>!x.hidden)
