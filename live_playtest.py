@@ -95,7 +95,7 @@ with sync_playwright() as pw:
     a.get_by_role('button',name=re.compile('^Difficulty')).first.click(timeout=5000)
     assert 'After level 5 (level 9 in Nightfall)' in a.locator('#panel').inner_text()
     print('LIVE_ECONOMY_GUIDE',name,'visible reward grace explanation',flush=True)
-    a.get_by_role('button',name='Back',exact=True).click(timeout=5000)
+    a.locator('#panel').get_by_role('button',name='Hero',exact=True).click(timeout=5000)
     a.get_by_role('button',name='Display & controls',exact=True).click(timeout=5000)
     a.get_by_role('button',name='Device diagnostics',exact=True).click(timeout=5000)
     a.get_by_role('button',name='Start new capture',exact=True).click(timeout=5000)
