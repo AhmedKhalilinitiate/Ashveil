@@ -1,0 +1,34 @@
+name: Local opt-in device diagnostics verification
+on:
+  push:
+    branches: [engineering/local-device-diagnostics]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: node playtest-capture-test.mjs && node build.mjs && node mobile.mjs
+      - run: pip install playwright
+      - name: Reuse installed browser when present
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; "$CHROME" --version; else python -m playwright install --with-deps chromium; fi
+      - run: python playtest_capture_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostics-build
+          path: |
+            index.html
+            knight.html
