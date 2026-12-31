@@ -566,7 +566,7 @@ function injury(amount,source){
 }
 function huntMode(){
  if(duel)return
- show('<small>Threat level · '+(p.night?'Nightfall':'Hunt')+'</small><h2>Choose your hunt</h2><p>Wolves leap at your path. Iron Guards brace behind blue shields. Wait for the bash or break their guard with a counterstrike.</p><p>Gold crowns mark Stormbound elites. Leave the lightning circle before it closes, or kill the elite to cancel it. Elites drop equipment and give 50% more XP and twice the gold.</p><p>Nightfall adds 45% enemy life and 30% damage, more elites and faster attacks. Each hit taken adds 25% incoming damage up to 100%. Perfect evade or avoid damage for 5 seconds to clear wounds. Perfect Blink also grants the Frostweaver a brief ice shield. Flasks recharge in 6 seconds. Earn 40% more kill XP and gold. Trials keep their own rules.</p>'+(here()?'<button onclick="changeHunt()">'+(p.night?'Return to Hunt':'Enter Nightfall')+'</button>':'<p>Change difficulty at the Sunfall sanctuary.</p>')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
+ show('<small>Threat level · '+(p.night?'Nightfall':'Hunt')+'</small><h2>Choose your hunt</h2><p>Wolves leap at your path. Iron Guards brace behind blue shields. Wait for the bash or break their guard with a counterstrike.</p><p>Gold crowns mark Stormbound elites. Leave the lightning circle before it closes, or kill the elite to cancel it. Elites drop equipment and give 50% more XP and twice the gold.</p><p>Nightfall adds 45% enemy life and 30% damage, more elites and faster attacks. Each hit taken adds 25% incoming damage up to 100%. Perfect evade or avoid damage for 5 seconds to clear wounds. Perfect Blink also grants the Frostweaver a brief ice shield. Flasks recharge in 6 seconds. Earn 40% more kill XP and gold. After level 5, ordinary surface foes far below your level pay less XP and gold. Bosses, dungeons and quest rewards keep their own payouts. Trials keep their own rules.</p>'+(here()?'<button onclick="changeHunt()">'+(p.night?'Return to Hunt':'Enter Nightfall')+'</button>':'<p>Change difficulty at the Sunfall sanctuary.</p>')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
 }
 function changeHunt(){
  if(!here()||duel||crypt())return
@@ -1711,6 +1711,7 @@ function gain(xp){
  p.xp+=xp
  while(p.xp>=need()){p.xp-=need();p.l++;p.hp=life();p.mp=100;effect(p,125,'#ffc950',.9);say('Level '+p.l+' ◆ Spend a talent in Hero');beep(890)}
 }
+ECONOMY_RULES
 function reward(m,boss){
  if(p.vale&&!crypt()&&!boss)respawn[m.id]=time+14
  streak=chain>0?min(5,streak+1):1;chain=7
@@ -1718,7 +1719,8 @@ function reward(m,boss){
  if(bonus)p.rest--
  earned=M.round(earned*(1+(streak-1)*.1)*(bonus?1.5:1))
  let gold=boss?60:5+floor(random()*7)
- earned=M.round(earned*(m.elite?1.5:1)*(p.night?1.4:1));gold=M.round(gold*(m.elite?2:1)*(p.night?1.4:1));p.gold+=gold;p.kills++
+ earned=M.round(earned*(m.elite?1.5:1)*(p.night?1.4:1));gold=M.round(gold*(m.elite?2:1)*(p.night?1.4:1));
+ let paced=EconomyRules.applyRewardPace(earned,gold,p.l,m.level,p.vale&&!crypt()&&!boss);earned=paced.xp;gold=paced.gold;p.gold+=gold;p.kills++
  let before=rank();p.skill+=boss?4:1
  if(rank()>before) say((p.k?'Frost':'Blade')+' mastery '+rank()+' ◆ +3 damage')
  effect({x:m.x,y:m.y+64},0,'#ffe499',1.45,'+'+earned+' XP   +'+gold+' G'+(bonus?'  Rested':''))
