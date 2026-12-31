@@ -15,7 +15,7 @@ function abyssMenu(){
  else{
   body='<p>Three guardians hold the last spark of the first gods. Each defeated guardian remains cleared even if you retreat.</p>'+AbyssRules.BOSSES.map((v,i)=>'<div class="item"><b>'+(q.cleared>i?'✓ ':i===stage?'◆ ':'◇ ')+v.name+'</b><p>'+v.hall+' · Recommended level '+v.level+' · '+v.hint+'</p></div>').join('');
   if(inside){
-   body+=clearRoom()?(stage===2?'<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>':'<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>'):'<p>Watch the marked attacks. Each guardian's ward breaks after its signature attacks resolve. A failed guardian resets; earlier victories are retained.</p>';
+   body+=clearRoom()?(stage===2?'<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>':'<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>'):'<p>Watch the marked attacks. Each guardian’s ward breaks after its signature attacks resolve. A failed guardian resets; earlier victories are retained.</p>';
    body+='<button onclick="exitAbyss()">Return to entrance</button>';
   }else if(abyssNear())body+='<button '+(p.l<5?'disabled':'')+' onclick="enterAbyss()">'+(p.l<5?'Requires level 5':q.cleared?'Resume descent':'Enter hidden vault')+'</button>';
   else body+='<p>Return to the hidden entrance marked on the atlas.</p>';
