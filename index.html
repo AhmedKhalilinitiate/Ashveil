@@ -4530,10 +4530,44 @@ const abyssNear=()=>!!p&&p.vale&&!crypt()&&!duel&&dist(AbyssRules.ENTRY)<92
 function abyssFind(){
  if(!p.abyss&&p.vale&&!crypt()&&!duel&&dist(AbyssRules.ENTRY)<145){p.abyss=AbyssRules.freshAbyss();if(save())say('A concealed stair ◆ The Godfall Vault')}
 }
+
+function atlasPosition(){
+ if(p.vale&&!crypt()&&!duel)return {x:p.x,y:p.y,mode:'Current position'};
+ if(crypt()&&p.origin?.[2])return {x:p.origin[0],y:p.origin[1],mode:'Return point'};
+ return null
+}
+function atlasRoute(pos,x,y){
+ if(!pos)return 'Return to Sunfall Vale first';
+ let dx=x-pos.x,dy=y-pos.y,d=Math.hypot(dx,dy);
+ if(d<92)return 'Nearby';
+ let names=['east','southeast','south','southwest','west','northwest','north','northeast'];
+ return names[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8]+' · '+Math.round(d/10)*10+' map units'
+}
+function atlasLore(q){
+ let chapters=['Before the Crownless, the three keepers closed a stair under the southern burial stones. The seal was meant to protect the living, not the treasure.',
+ 'Vhal swore to bear the mountain’s grief. His stone oath remains even when his body fails.',
+ 'Ilyr kept the names of the dead beneath the hollow stair. His ward asks intruders to read the rhythm of the flood.',
+ 'Aethrion was the last to abandon the throne. Only after the final seal breaks can a living hand carry the First Sky.',
+ 'The First Sky is carried, not inherited. Return to Sunfall with the relic; the vault will not pay its reward twice.'];
+ return '<details style="margin:8px 0"><summary style="padding:9px;cursor:pointer">Read the Chronicle of the First Sky</summary>'+chapters.slice(0,q?(q.claimed?5:q.cleared+1):1).map((c,i)=>'<p><b>'+['The buried oath','The stonebound','The hollow warden','The unmaking','The bearer'][i]+'</b><br>'+c+'</p>').join('')+'</details>'
+}
 function atlasMenu(){
- const m=p.vale&&!crypt()?'<circle cx="'+(p.x+1500)+'" cy="'+(p.y+1060)+'" r="50" fill="#fff4d1" stroke="#eb9a48" stroke-width="18"/>':'';
- const secret=p.abyss?'<path d="M850 1880l45 55-45 55-45-55z" fill="#f5e0a3"/><text x="850" y="2040" text-anchor="middle" fill="#f5e0a3">Godfall Vault</text>':'';
- show('<small>Field atlas · Sunfall Vale</small><h2>Atlas & field guide</h2><svg role="img" aria-label="World atlas, north at top, current position marked" viewBox="0 0 3000 2120" width="100%" style="background:#141c25;border:1px solid #7e6950"><g opacity=".8"><path d="M0 0H3000V480H0Z" fill="#354855"/><path d="M0 480H690V2120H0Z" fill="#243d31"/><path d="M2310 480H3000V2120H2310Z" fill="#603d30"/><path d="M690 1545H2310V2120H690Z" fill="#5a4c37"/><path d="M690 480H2310V1545H690Z" fill="#384b42"/></g><g stroke="#bba37b" stroke-width="17" fill="none" opacity=".65"><path d="M1500 120V2000M90 1060H2910"/><path d="M1500 1060L850 1880" stroke-dasharray="35 35" opacity="'+(p.abyss?.8:.14)+'"/></g><g font-size="95" text-anchor="middle" fill="#fff0d0"><text x="1500" y="225">Frost Abbey</text><text x="420" y="1020">Witchwood</text><text x="2580" y="1020">Cinder Ridge</text><text x="1500" y="980">Sunfall</text><text x="1500" y="1710">The Barrows</text>'+secret+'</g><circle cx="1500" cy="1060" r="45" fill="#efbd68"/><rect x="1460" y="80" width="80" height="80" fill="#a6d5e8"/>'+m+'</svg><p>Gold circle · sanctuary. Pale square · Hollow Crypt. White marker · your current position. Walk to travel; no teleporting.</p><div class="item"><b>Whisper beneath the Barrows</b><p>'+ (p.abyss?'Secret discovered · '+p.abyss.cleared+'/3 guardians defeated'+(p.abyss.claimed?' · God-tier relic secured':''):'A buried stair lies where the southwest Barrows stones break their pattern. Explore the area to reveal it.')+'</p><button onclick="abyssMenu()">Godfall Vault · guide</button></div><button onclick="localMenu()">Local activities</button><button onclick="menu(\'journey\')">Back</button><button onclick="resume()">Resume</button>')
+ let pos=atlasPosition(),q=p.abyss;
+ let contours='';
+ // Survey contours are decorative, not an invented passable route.
+ for(let i=0;i<7;i++){
+  const z=36+i*29;
+  contours+='<path d="M'+(40+z)+' 70 Q'+(480+z)+' 160 '+(340+z)+' 400T'+(450+z)+' 790T'+(270+z)+' 1260T'+(440+z)+' 2040" />';
+  contours+='<path d="M'+(2960-z)+' 40 Q'+(2450-z)+' 210 '+(2600-z)+' 600T'+(2540-z)+' 1240T'+(2730-z)+' 2070" />';
+ }
+ let tree=(x,y)=>'<path d="M'+x+' '+y+'l-32 62h64z" fill="#304b40" stroke="#8b9c78" stroke-width="8"/>';
+ let forest='';for(let i=0;i<18;i++)forest+=tree(145+(i%4)*122+((i*27)%51),360+Math.floor(i/4)*270+((i*51)%100));
+ let ridge='';for(let i=0;i<8;i++){let x=2400+(i%3)*160,y=250+Math.floor(i/3)*570+(i%2)*83;ridge+='<path d="M'+x+' '+(y+180)+'l100 -210 100 210-70 -32-44 10z" fill="#674d44" stroke="#a08267" stroke-width="8"/>'}
+ let location=pos?'<g data-atlas-marker="'+(pos.mode==='Current position'?'current':'return')+'" transform="translate('+(pos.x+1500)+' '+(pos.y+1060)+')"><circle r="65" fill="#101720" stroke="#fff4d1" stroke-width="16"/><path d="M0 -34L28 23 0 8 -28 23Z" fill="#fff4d1"/></g>':'';
+ let secret=q?'<g data-atlas-secret="revealed"><path d="M1500 1060L850 1880" stroke="#e5c17e" stroke-width="16" stroke-dasharray="40 30" fill="none"/><g transform="translate(850 1880)"><path d="M0 -60L60 0 0 60 -60 0Z" fill="#f5df9a" stroke="#30251d" stroke-width="15"/><path d="M-28 15H28M-18 0H18M-8 -15H8" stroke="#574027" stroke-width="10"/></g><text x="850" y="2010" text-anchor="middle" fill="#fff2c5" font-size="100" paint-order="stroke" stroke="#131a20" stroke-width="16">Godfall Vault</text></g>':'';
+ const map='<svg role="img" aria-label="Sunfall Vale survey map: north at top; text directions below" viewBox="0 0 3000 2120" width="100%" style="display:block;background:#19262a;border:1px solid #a28a60;border-radius:4px"><defs><linearGradient id="atlas-center" x2="0" y2="100%"><stop stop-color="#426064"/><stop offset=".54" stop-color="#34483c"/><stop offset="1" stop-color="#604f37"/></linearGradient><pattern id="atlas-grid" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M180 0H0V180" fill="none" stroke="#e1d4af" stroke-width="4" opacity=".13"/></pattern></defs><rect width="3000" height="2120" fill="url(#atlas-center)"/><path d="M0 0H695V2120H0Z" fill="#263e35"/><path d="M2310 0H3000V2120H2310Z" fill="#513c36"/><path d="M695 600L900 560 1140 610 1500 565 1890 615 2310 600V0H695Z" fill="#465968"/><path d="M695 1545L1000 1510 1300 1570 1760 1500 2150 1590 2310 1545V2120H695Z" fill="#62503a"/><g fill="none" stroke="#bdc5a5" stroke-width="9" opacity=".24">'+contours+'</g><rect width="3000" height="2120" fill="url(#atlas-grid)"/>'+forest+ridge+'<g stroke="#ccbd93" stroke-width="18" fill="none" opacity=".7"><path d="M1500 120V1670M1500 1060Q1300 1040 950 1060T190 1060M1500 1060Q1720 1080 2070 1060T2830 1060"/></g><path d="M1100 1540Q1330 1640 1580 1600T2060 1740" stroke="#8ca1a0" fill="none" stroke-width="15" opacity=".5"/><g fill="#fff0d0" font-size="106" text-anchor="middle" paint-order="stroke" stroke="#142025" stroke-width="17"><text x="1500" y="390">Frost Abbey</text><text x="350" y="1020">Witchwood</text><text x="2650" y="1020">Cinder Ridge</text><text x="1500" y="940">Sunfall</text><text x="1500" y="1730">The Barrows</text></g><g transform="translate(1500 1060)"><circle r="66" fill="#ffe3a0" stroke="#382a22" stroke-width="14"/><path d="M-35 0H35M0 -35V35" stroke="#634b26" stroke-width="14"/></g><g transform="translate(1500 120)"><rect x="-54" y="-54" width="108" height="108" rx="8" fill="#b6d9e7" stroke="#1e2b38" stroke-width="14"/><path d="M-30 18V-15L0 -42 30 -15V18Z" stroke="#334555" stroke-width="10" fill="none"/></g>'+secret+location+'<g transform="translate(2800 170)"><path d="M0 -65L-35 30 0 8 35 30Z" fill="#fff0d0" stroke="#17232a" stroke-width="7"/><text y="120" text-anchor="middle" font-size="90" fill="#fff0d0">N</text></g></svg>';
+ let route='<div class="item"><b>'+(pos?pos.mode+': '+(crypt()?halls[p.room]:biome()):'Outside the surveyed vale')+'</b><p>Sunfall sanctuary · '+atlasRoute(pos,0,0)+'<br>Hollow Crypt · '+atlasRoute(pos,0,-940)+(q?'<br>Godfall stair · '+atlasRoute(pos,AbyssRules.ENTRY.x,AbyssRules.ENTRY.y):'')+'</p></div>';
+ show('<small>Field atlas · Sunfall Vale</small><h2>Atlas & field guide</h2>'+map+'<p>Cross: sanctuary · square: crypt · diamond: discovered vault · arrow: position or return point. Distances are straight-line estimates; travel on foot.</p>'+route+'<div class="item"><b>Whisper beneath the Barrows</b><p>'+(q?'Secret discovered · '+q.cleared+'/3 guardians defeated'+(q.claimed?' · God-tier relic secured':''):'A buried stair lies where the southwest Barrows stones break their pattern. Explore the area to reveal it.')+'</p><button onclick="abyssMenu()">Godfall Vault · guide</button></div>'+atlasLore(q)+'<button onclick="localMenu()">Local activities</button><button onclick="menu(\'journey\')">Back</button><button onclick="resume()">Resume</button>')
 }
 function abyssMenu(){
  let q=p.abyss,inside=inAbyss(),stage=inside?p.room-9:q?min(2,q.cleared):0,b=AbyssRules.BOSSES[stage],body='';
