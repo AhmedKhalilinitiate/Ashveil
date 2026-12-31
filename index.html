@@ -80,7 +80,7 @@ article button{touch-action:pan-y;margin:4px;padding:10px}h2{font-weight:400;mar
 @media(max-aspect-ratio:1/1){#home .portrait{height:min(80vw,51vh)}}
 button:focus-visible,a:focus-visible{outline:3px solid #ffe7a3;outline-offset:3px}
 article button,.mainlinks button{min-height:44px;min-width:44px}
-#recovery{position:fixed;inset:0;z-index:1200;background:#0c111a;color:#ffe6ba;display:grid;place-items:center;padding:20px;touch-action:auto}#recovery article{max-height:90vh}#recovery button{display:block;width:100%;margin:8px 0}
+#recovery{position:fixed;inset:0;z-index:1200;background:#0c111a;color:#ffe6ba;display:grid;place-items:center;padding:20px;touch-action:auto}#recovery article{max-height:90vh;overflow:auto}#recovery button{display:block;width:100%;margin:8px 0}
 /* A compact pause shell: consistent hierarchy, controlled scrolling and a persistent resume action. */
 #panel.pause-shell{width:min(680px,96vw);padding:0;max-height:92vh;max-height:92dvh;overflow:hidden;text-align:left;border:1px solid #655039;background:linear-gradient(145deg,#1c1c21,#10121a 70%);box-shadow:0 18px 72px #000c}
 .pause-root{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:92vh;max-height:92dvh;min-height:300px}
@@ -132,7 +132,7 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
 @media(max-width:360px){#goal.first-hunt{left:8px;padding:7px;width:62vw}#orders.first-hunt-link{top:213px}}
 @media(max-width:600px) and (max-height:440px){#goal.first-hunt small{display:none}#goal.first-hunt{top:94px;width:37vw}#goal.first-hunt b{font-size:13px}}
 </style>
-<section id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><article><h2 id="recoveryTitle">Game paused safely</h2><p>A frame could not complete. Autosave is stopped to protect your last saved hero.</p><p id="recoverDetail">No saved data was cleared.</p><button onclick="safeBackup()">Download last saved hero</button><button onclick="safeReload()">Retry in Classic mode</button><button onclick="location.reload()">Reload this version</button></article></section><canvas id=depth></canvas><canvas id=c></canvas>
+<section id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><article><h2 id="recoveryTitle">Game paused safely</h2><p>A frame could not complete. Autosave is stopped to protect your last saved hero.</p><p id="recoverDetail">No saved data was cleared.</p><button onclick="safeBackup()">Download last saved hero</button><button id="recoveryDiagnostics" hidden onclick="diagnosticsDownload()">Download device capture</button><button onclick="safeReload()">Retry in Classic mode</button><button onclick="location.reload()">Reload this version</button></article></section><canvas id=depth></canvas><canvas id=c></canvas>
 <div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=huntSpeech role="status" aria-atomic="true" style="position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden"></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
 <div id=home><button type="button" class="portrait" aria-label="Choose the knight portrait" onclick="openHero(0)"></button><button type="button" class="portrait" aria-label="Choose the mage portrait" onclick="openHero(1)"></button><h1>ASHVEIL</h1><div class=cap>━━ ◆ &nbsp; First Light &nbsp; ◆ ━━</div><div id=classes></div><div><button class=link onclick="file.click()">Import save</button> ◆ <button class=link onclick="vault()">Save vault</button> ◆ <button class=link onclick="help()">How to play</button></div></div>
 <div id=modal hidden><article id=panel role="dialog" aria-modal="true" aria-label="Ashveil menu" tabindex="-1"></article></div>
@@ -7433,6 +7433,7 @@ function safeReload(){
 }
 function pauseOnFault(error){
  Diagnostics.fault()
+ document.getElementById('recoveryDiagnostics').hidden=!Diagnostics.report()
  runtimeFault=true;live=false;last=null;reset()
  console.warn('Ashveil frame paused',error)
  document.getElementById('recovery').hidden=false
