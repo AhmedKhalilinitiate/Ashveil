@@ -55,15 +55,20 @@ with sync_playwright() as pw:
   v=note('first encounter ended');shot('combat')
   if v['ground']:
    for tries in range(6):
-    if name=='desktop':a.keyboard.press('e')
-    else:
-     v=state(a);visible=[q for q in v['visibleLoot'] if 0<q['x']<w and 0<q['y']<h]
-     if visible:a.touchscreen.tap(visible[0]['x'],visible[0]['y'])
+    v=state(a);visible=[q for q in v['visibleLoot'] if 0<q['x']<w and 0<q['y']<h]
+    if visible:
+     if name=='desktop':a.mouse.click(visible[0]['x'],visible[0]['y'])
+     else:a.touchscreen.tap(visible[0]['x'],visible[0]['y'])
+    elif name=='desktop':a.keyboard.press('e')
+    if v['hp']<v['maxhp']*.55:
+     if name=='desktop':a.keyboard.press('q')
+     else:a.locator('#actions button').nth(0).tap()
     a.wait_for_timeout(220)
     if state(a)['pack']>0:break
   v=note('loot pickup');shot('loot')
-  a.locator('#bag').click()
-  a.get_by_role('button',name=re.compile('^Pack')).first.click();shot('pack')
+  if name=='desktop':a.keyboard.press('i')
+  else:a.locator('#bag').tap()
+  a.get_by_role('button',name=re.compile('^Pack')).first.click(timeout=5000);shot('pack')
   note('pack menu')
   a.get_by_role('button',name='Hero',exact=True).first.click()
   a.get_by_role('button',name='Journey',exact=True).click()
