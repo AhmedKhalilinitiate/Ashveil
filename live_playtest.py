@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
 root=Path('live-playtest');root.mkdir(exist_ok=True)
 BASE='https://ahmedkhalilinitiate.github.io/Ashveil/'
-routes=[('desktop','index.html',844,540,'Cinder Knight','093e47147f26f3cee23d2a0d6d592c781dfae3b4'),('touch','index.html',390,844,'Frostweaver','093e47147f26f3cee23d2a0d6d592c781dfae3b4'),('classic','knight.html',390,844,'Cinder Knight','0bd3e6926050824232418fbe7ab1ddd4f876c529')]
+routes=[('desktop','index.html',844,540,'Cinder Knight','38b82ee532f989903be41dddfd164b82b80c3b37'),('touch','index.html',390,844,'Frostweaver','38b82ee532f989903be41dddfd164b82b80c3b37'),('classic','knight.html',390,844,'Cinder Knight','f5d05fcdf93ea311490cc411af3affbc9df7e6c0')]
 def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  results=[]
  for name,page,w,h,hero,expected in routes:
-  url=BASE+page+'?v=f982135';actual=fetch_hash(url)
+  url=BASE+page+'?v=84be7ad';actual=fetch_hash(url)
   if actual!=expected:raise RuntimeError(f'Live page changed from planned base: {page} {actual}')
   a=b.new_page(viewport={'width':w,'height':h},has_touch=name!='desktop',is_mobile=name!='desktop')
   errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
@@ -87,7 +87,24 @@ with sync_playwright() as pw:
     if v['here'] or not v['active']:break
     move(1 if v['x']<0 else -1,300)
    a.wait_for_timeout(500);v=note('sanctuary return');shot('return')
-   results.append({'mode':name,'url':url,'liveBlob':actual,'dodgesRequested':dodges,'events':events,'pageErrors':errors,'completedFirstHunt':v['kills']>0 and v['pack']>0 and not v['fault']})
+   diag=None
+   if v['active'] and v['here']:
+    if name=='desktop':a.keyboard.press('i')
+    else:a.locator('#bag').tap(timeout=3000)
+    a.get_by_role('button',name='Settings',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Display & controls',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Device diagnostics',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Start new capture',exact=True).click(timeout=5000)
+    a.wait_for_timeout(700)
+    if name=='desktop':a.keyboard.press('i')
+    else:a.locator('#bag').tap(timeout=3000)
+    a.get_by_role('button',name='Display & controls',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Device diagnostics',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Stop capture',exact=True).click(timeout=5000)
+    with a.expect_download() as dl:a.get_by_role('button',name='Download JSON',exact=True).click(timeout=5000)
+    diag=json.loads(dl.value.path().read_text());assert diag['schema']=='ashveil.playtest.v1' and diag['frameCount']>0
+    shot('diagnostics');print('LIVE_DIAGNOSTICS',name,diag['frameCount'],diag['frameMs']['p95'],diag['status'],flush=True)
+   results.append({'mode':name,'url':url,'liveBlob':actual,'dodgesRequested':dodges,'events':events,'pageErrors':errors,'completedFirstHunt':v['kills']>0 and v['pack']>0 and not v['fault'],'deviceCapture':diag})
    a.close()
   except Exception as exc:
    print('PLAYTEST_ROUTE_ERROR',name,str(exc)[:1200],flush=True)
