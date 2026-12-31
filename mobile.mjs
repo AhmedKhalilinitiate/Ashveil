@@ -31,9 +31,9 @@ replace('loadSlots();heroSelect()',`document.addEventListener('pointerdown',()=>
 loadSlots();heroSelect()`)
 js=js.replaceAll('mobs.at(-1)','mobs[mobs.length-1]').replaceAll('fx.at(-1)','fx[fx.length-1]')
 replace('requestAnimationFrame(frame)\n}', 'requestAnimationFrame(frame)\n}')
-replace('  draw()\n  }catch(error)',`  draw()
+replace('  draw()\n  if(measure&&elapsed>0)',`  draw()
   document.getElementById('starting').hidden=true
-  }catch(error)`)
+  if(measure&&elapsed>0)`)
 js+=`
 if(!live)document.getElementById('starting').hidden=true
 `

@@ -1,0 +1,13 @@
+import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';
+const create=new Function(readFileSync('playtest-capture.js','utf8')+'\nreturn createPlaytestCapture')();
+const t=create();assert.equal(t.report(),null);t.request(3,10);assert.equal(t.report(),null);
+t.start();t.request(3,100);t.accept(3,125);t.released(3,250);t.request(1,300);t.accept(1,305);t.perfectEvade();
+t.frame(16,12,0,4,{renderer:'WebGL',quality:'High',width:390,height:844,pixelRatio:1.2});
+t.frame(500,100,400,0,{renderer:'Classic',quality:'Classic',width:390,height:844,pixelRatio:1});
+let r=t.report();assert.equal(r.frameMs.p95,500);assert.equal(r.droppedWallMs,400);assert.equal(r.deliberateHitStopMs,4);assert.equal(r.simulationMs,112);assert.equal(r.otherUnadvancedMs,0);assert.equal(r.rendererChanges,1);assert.equal(r.actions[3].inputToAcceptanceMs.p50,25);assert.equal(r.actions[3].inputToStrikeReleaseMs.p50,150);assert.equal(r.perfectEvades,1);
+t.request(3,1000);t.accept(3,1010);t.request(1,1011);t.accept(1,1012);t.released(3,1100);assert.equal(t.report().actions[3].releaseMatched,1);
+t.request(2,2000);t.request(2,2010);t.accept(2,4000);assert.equal(t.report().actions[2].superseded,1);assert.equal(t.report().actions[2].expired,1);
+t.stop();const before=JSON.stringify(t.report());t.frame(100,100,0,0);assert.equal(JSON.stringify(t.report()),before);t.discard();assert.equal(t.report(),null);
+t.start();for(let i=0;i<12000;i++)t.frame(5,5,0,0);assert.equal(t.report().status,'complete');assert.equal(t.report().frameMs.samples,8192);assert.equal(t.report().frameCount,12000);
+t.start();t.fault();assert.equal(t.report().status,'runtime-fault');assert.equal(t.report().runtimeFault,true);
+console.log('Local opt-in capture unit assertions passed: frame accounting, action match/cancel, bounded samples, disabled/manual/fault/discard states');

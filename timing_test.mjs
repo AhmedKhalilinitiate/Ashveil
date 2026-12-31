@@ -11,6 +11,8 @@ const run=(times,initialLast=0)=>new Function('times','last',`
  function draw(){draws++}
  function requestAnimationFrame(){}
  const document={hidden:false}
+ // The legacy frame-only fixture deliberately has no UI. Opt-in diagnostics are disabled.
+ const Diagnostics={active:()=>false,fault:()=>{}}
  ${source}
  for(const t of times)frame(t)
  return {sim,steps,largest,draws,frameDropped}
