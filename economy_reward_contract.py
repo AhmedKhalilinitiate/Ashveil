@@ -28,10 +28,10 @@ with sync_playwright() as pw:
  assert len(old['cases'])==len(new['cases'])==144
  for a,z in zip(old['cases'],new['cases']):
   assert all(a[k]==z[k] for k in ['k','lv','mode','kind','kills']), (a,z)
-  eligible=a['kind'] in ['surface','surface-elite'] and a['lv']>5
+  eligible=a['kind'] in ['surface','surface-elite'] and a['lv']>(9 if a['mode'] else 5)
   if not eligible:assert a==z,(a,z)
   else:
-   gap=max(0,a['lv']-5);factor=max(.24,1/(1+.45*gap));goldfactor=max(.5,1/(1+.13*gap))
+   gap=max(0,a['lv']-(9 if a['mode'] else 5));factor=max(.24,1/(1+.45*gap));goldfactor=max(.5,1/(1+.13*gap))
    # JavaScript nonnegative Math.round semantics.
    assert z['xp']==max(1,int(a['xp']*factor+.5)) and z['gold']==max(1,int(a['gold']*goldfactor+.5)),(a,z)
  print('REWARD_CONTRACT',len(new['cases']),'actual reward cases; early/elite/boss/dungeon/legacy/on-level unchanged where protected; exact prior encoded heroes preserved both classes',flush=True)
