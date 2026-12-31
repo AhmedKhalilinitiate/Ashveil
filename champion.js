@@ -8,8 +8,9 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
   b.idx=bones.length;bones.push(b);return b
  }
  const pelvis=bone(null,0,47),chest=bone(pelvis,0,5),neck=bone(chest,0,24),cape=bone(chest,0,19,-8),tail=bone(cape,0,-23,-3),limbs=[]
+ const divine=weapon===6,divineEdge=mage?0xd9faff:0xffdfa0;
  const gold=[mage?0x98c9cf:0xc9a065,0xb1c9d0,0x8befef,0xcf9ffa,0xfcb949,0xff593b,0xfff1b0][armor],
- gem=[mage?0x58f6ff:0xff7d1a,0xe8f4ff,0x71dfee,0xe597ff,0xffaf35,0xff5235,0xfff1b0][weapon],
+ gem=[mage?0x58f6ff:0xff7d1a,0xe8f4ff,0x71dfee,0xe597ff,0xffaf35,0xff5235,mage?0xb9efff:0xfff1b0][weapon],
  dark=0x14171e,iron=mage?0x24384c:0x333e4c,steel=mage?0x547a93:0x8193a5,silk=mage?0x14475c:0x781221,leather=0x342321
  function vertex(b,x,y,z,col,second=b,mix=0){
   const v=new T.Vector3(x,y,z);b.localToWorld(v);vertices.push(...v.toArray());const metal=col===gold||col===steel||col===iron||col===0xabb8c1,crystal=col===gem;const patina=.94+.045*cos(x*.9+y*.63+z*.37)+.015*sin(z*1.9);colors.push(...new T.Color(col).multiplyScalar(crystal?1:patina).toArray());surface.push(crystal?.24:metal?.48:.9,metal?.63:crystal?.12:.04)
@@ -138,6 +139,7 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
   plate(grip,iron,[[-5,4,4,0,-6],[12,5,5,0,-6],[32,3.5,3.5,0,-6],[34,4,4,0,-6]])
   for(let y of [2,12,26,32])plate(grip,gold,[[y,5,5,0,-6],[y+2,5,5,0,-6]])
   plate(grip,dark,[[34,3,3,0,-6],[34.5,3,3,0,-6]])
+  if(divine){for(let side of [-1,1]){rod(grip,divineEdge,[side*4,16,-8],[side*4,31,-8],.8,.4);rod(grip,gem,[side*4,30,-8],[side*6,34,-8],1.4,.1)}plate(grip,divineEdge,[[28,4.8,4.8,0,-6],[30,4.8,4.8,0,-6]],8)}
   for(let s of [-1,1]){
    oval(grip,steel,s*4,7,-6,3,5,5);oval(grip,gem,s*6.5,7,-6,1.3,2.8,2.8)
    rod(grip,gold,[s*3,11,-9],[s*2,32,-9],1,.5)
@@ -152,14 +154,16 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
    for(let s of [-1,1]){rod(h,steel,[0,tip-13,0],[s*8,tip-2,0],2.8,1.5);rod(h,gold,[s*8,tip-2,0],[s*4,tip+11,0],1.5,.18)}
    plate(h,gem,[[tip-10,.2],[tip,4.2],[tip+(lance?24:9),.1]],6)
    if(lance)for(let s of [-1,1])rod(h,0xd1faff,[s*4,tip,0],[0,tip+24,0],1,.15)
+   if(divine){for(let s of [-1,1]){rod(h,divineEdge,[s*3,tip-9,0],[s*10,tip+3,0],1.4,.4);rod(h,gem,[s*10,tip+3,0],[s*4,tip+11,0],1,.1)}plate(h,divineEdge,[[tip-15,3],[tip-13,3.4]],8)}
   }else{
    let tip=dual?46:guard?56:67
-   plate(h,0xdce6ef,[[9,4.7,1.65],[16,3.7,1.5],[tip-11,2.8,1.2],[tip,.12,.1,dual?5:0]],4)
+   plate(h,divine?divineEdge:0xdce6ef,[[9,divine?5.8:4.7,1.65],[16,divine?4.3:3.7,1.5],[tip-11,2.8,1.2],[tip,.12,.1,dual?5:0]],4)
    for(let s of [-1,1]){
     rod(h,gem,[0,10,s*1.65],[0,tip-11,s*1.25],.8,.2)
     rod(h,gold,[0,8,0],[s*11,12,0],2.6,.48)
    }
    oval(h,iron,0,9,0,3.6,4,2.2);oval(h,gem,0,9,2,1.5,2,.8)
+   if(divine){for(let s of [-1,1]){rod(h,divineEdge,[s*8,11,0],[s*14,18,0],1.8,0);rod(h,gem,[s*3,18,0],[0,tip-9,0],.5,.1)}plate(h,divineEdge,[[6,3.4,2.3],[8,4,2.3]],8)}
   }
  }
  if(relic){

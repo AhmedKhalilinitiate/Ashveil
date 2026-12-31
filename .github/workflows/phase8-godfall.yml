@@ -1,7 +1,7 @@
 name: Phase 8 Godfall Vault verification
 on:
   push:
-    branches: [engineering/phase8-godfall-vault, engineering/phase8-integrated-atlas, engineering/phase8-unified-rehearsal]
+    branches: [engineering/phase8-godfall-vault, engineering/phase8-integrated-atlas, engineering/phase8-unified-rehearsal, engineering/phase8-earned-cache]
   pull_request:
     branches: [main]
 permissions:
@@ -33,6 +33,10 @@ jobs:
           python phase8_resonance_renderer_test.py
           python phase8_vault_balance.py
           python lane_a_test.py
+          git show 9ee9b10a921b68598f257a6d09b1578aeafa9087:index.html >/tmp/relic-before.html
+          git show 9ee9b10a921b68598f257a6d09b1578aeafa9087:knight.html >/tmp/relic-classic-before.html
+          python phase8_relic_art_test.py /tmp/relic-before.html /tmp/relic-classic-before.html
+          python phase8_relic_profile.py /tmp/relic-before.html
           python resonance_test.py
       - name: Historical and active combat balance gates
         run: |
@@ -110,6 +114,7 @@ jobs:
         with:
           name: godfall-and-regression-screenshots
           path: |
+            relic-art-proof/
             godfall-onlevel.json
             atlas-proof/
             godfall-screenshots/

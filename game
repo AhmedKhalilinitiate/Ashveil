@@ -1212,7 +1212,7 @@ function hero(m=null){
  if(m?.hit>0)metal=[245,220,180]
  if(!m&&p.worn[2]){let phase=time*1.5;let x=cos(phase)*30,y=sin(phase)*30;limb([x,y,52],[x,y,58],.1,4,light);limb([x,y,58],[x,y,66],4,.1,light)}
  if(!m&&p.worn[1])trim=[[190,178,150],[130,213,234],[216,151,252],[255,194,73],[255,95,45],[255,241,176]][p.worn[1][1]]
- if(!m&&p.worn[0])light=[[189,189,183],[94,228,255],[211,126,255],[255,149,36],[255,70,21],[255,241,176]][p.worn[0][1]]
+ if(!m&&p.worn[0])light=[[189,189,183],[94,228,255],[211,126,255],[255,149,36],[255,70,21],mage?[185,239,255]:[255,241,176]][p.worn[0][1]]
  function project([x,y,z]){
  let a=x*sin(f)+y*cos(f),b=y*sin(f)-x*cos(f)
  return [a,.61*b-.792*z,.792*b+.61*z]}
@@ -1304,20 +1304,22 @@ function adventurer(){
  let arc=.84+1.51*sweep-.84*drive,pitch=mage?1.38-.64*drive:.58+.13*walk+.37*sweep-.4*drive,
  at=(d,w=0,v=0)=>[hand[0]+d*cos(pitch)*sin(arc)+w*cos(arc),hand[1]+d*cos(pitch)*cos(arc)-w*sin(arc),hand[2]+d*sin(pitch)+v],
  L=twins()?42:59+min(9,bonus(0))
- if(relicBound())limb([hand[0],hand[1]+1,hand[2]+3],[hand[0],hand[1]+1,hand[2]+10],3.6,0,[238,205,104]);if(gun()){limb(hand,[hand[0],hand[1]+32,hand[2]+7],5,4,metal);limb([hand[0],hand[1]+30,hand[2]+7],[hand[0],hand[1]+35,hand[2]+8],5,5,trim);continue}
+ if(relicBound())limb([hand[0],hand[1]+1,hand[2]+3],[hand[0],hand[1]+1,hand[2]+10],3.6,0,[238,205,104]);if(gun()){limb(hand,[hand[0],hand[1]+32,hand[2]+7],5,4,metal);limb([hand[0],hand[1]+30,hand[2]+7],[hand[0],hand[1]+35,hand[2]+8],5,5,trim);if(godEquipped())for(let n of [-1,1])limb([hand[0]+n*5,hand[1]+15,hand[2]+7],[hand[0]+n*5,hand[1]+34,hand[2]+8],1.3,.2,light);continue}
  if(s<0)arc=-arc
  limb(at(mage?-41:-11),at(10),1.65,1.65,leather);limb(at(-9),at(-13),2.6,1.4,trim)
  if(mage){
  limb(at(8),at(46),1.8,1.2,trim)
  for(let n of [-1,1]){limb(at(39),at(51,n*8),2.6,1.5,rim);limb(at(51,n*8),at(64,n*4),1.6,.1,trim)}
  limb(at(44),at(53),.4,4,light);limb(at(53),at(62),4,.1,light)
+ if(godEquipped())for(let n of [-1,1]){poly([at(45,n*3),at(54,n*11),at(65,n*4)],light,1.1);limb(at(54,n*11),at(65,n*4),1.2,.1,[213,249,255])}
  }else{
  for(let n of [-1,1]){
  limb(at(9),at(12,n*10),2.5,.55,trim)
- poly([at(10,n*4),at(L-10,n*2.2),at(L),at(10,0,2)],n<0?[181,197,208]:[238,241,232])
+ poly([at(10,n*(godEquipped()?5:4)),at(L-10,n*2.2),at(L),at(10,0,2)],godEquipped()?(n<0?[218,184,115]:[255,231,167]):n<0?[181,197,208]:[238,241,232])
  poly([at(10,n*4),at(L-10,n*2.2),at(L),at(10,0,-2)],steel)
  }
  limb(at(10),at(L-6),1.15,.35,light);limb(at(6),at(11),3.6,2.6,rim)
+ if(godEquipped())for(let n of [-1,1])limb(at(12,n*8),at(19,n*14),1.7,.1,light)
  }
  }
  limb(pt(0,0,24),pt(0,0,29),9,7,cloth)

@@ -855,6 +855,7 @@ const AbyssRules = /* @__PURE__ */ (() => {
   return { ENTRY, BOSSES, freshAbyss, godItem, isGod, readAbyss, attack };
 })();
 const inAbyss = () => !!p && p.room >= 9 && p.room <= 11 && !duel;
+const abyssExitNear = () => inAbyss() && dist({ x: 0, y: -214 }) < 106;
 const abyssNear = () => !!p && p.vale && !crypt() && !duel && dist(AbyssRules.ENTRY) < 92;
 function abyssFind() {
   if (!p.abyss && p.vale && !crypt() && !duel && dist(AbyssRules.ENTRY) < 145) {
@@ -914,7 +915,7 @@ function abyssMenu() {
   else {
     body = "<p>Three guardians hold the last spark of the first gods. Each defeated guardian remains cleared even if you retreat.</p>" + AbyssRules.BOSSES.map((v, i) => '<div class="item"><b>' + (q.cleared > i ? "\u2713 " : i === stage ? "\u25C6 " : "\u25C7 ") + v.name + "</b><p>" + v.hall + " \xB7 Recommended level " + v.level + " \xB7 " + v.hint + "</p></div>").join("");
     if (inside) {
-      body += clearRoom() ? stage === 2 ? '<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>' : '<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>' : "<p>Watch the marked attacks. Each guardian\u2019s ward breaks after its signature attacks resolve. A failed guardian resets; earlier victories are retained.</p>";
+      body += clearRoom() ? !abyssExitNear() ? "<p>The seal is broken. Walk north to the illuminated " + (stage === 2 ? "divine cache" : "lower stair") + "; open the guide again when nearby.</p>" : stage === 2 ? '<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>' : '<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>' : "<p>Watch the marked attacks. Each guardian\u2019s ward breaks after its signature attacks resolve. A failed guardian resets; earlier victories are retained.</p>";
       body += '<button onclick="exitAbyss()">Return to entrance</button>';
     } else if (abyssNear()) body += "<button " + (p.l < 5 ? "disabled" : "") + ' onclick="enterAbyss()">' + (p.l < 5 ? "Requires level 5" : q.cleared ? "Resume descent" : "Enter hidden vault") + "</button>";
     else body += "<p>Return to the hidden entrance marked on the atlas.</p>";
@@ -931,7 +932,7 @@ function enterAbyss() {
   relocate(AbyssRules.BOSSES[p.room - 9].hall);
 }
 function deeperAbyss() {
-  if (!inAbyss() || p.room >= 11 || !clearRoom() || !save()) return;
+  if (!inAbyss() || p.room >= 11 || !clearRoom() || !abyssExitNear() || !save()) return;
   p.room++;
   p.fallen = 0;
   p.x = 0;
@@ -951,7 +952,7 @@ function exitAbyss() {
   relocate("Godfall entrance \u25C6 Progress retained");
 }
 function claimAbyss() {
-  if (!inAbyss() || p.room !== 11 || !clearRoom() || p.abyss.claimed || p.abyss.cleared !== 3 || !save()) return false;
+  if (!inAbyss() || p.room !== 11 || !clearRoom() || !abyssExitNear() || p.abyss.claimed || p.abyss.cleared !== 3 || !save()) return false;
   if (p.pack.length >= 24) {
     show('<h2>Divine cache held</h2><p>Free one pack slot. Your reward remains secure.</p><button onclick="inventory()">Pack</button><button onclick="abyssMenu()">Back</button>');
     return false;
@@ -1059,6 +1060,42 @@ function abyssArt() {
   if (inAbyss()) {
     let [u, v] = place(0, -237, 12);
     outline(0, -214, 45, clearRoom() ? "#8bffd1" : "#b17d52", null);
+    if (clearRoom()) {
+      outline(0, -214, 78, "#e5bf7b", null);
+      const face2 = (pts, fill, stroke = "#34231a") => {
+        g.beginPath();
+        pts.forEach(([x, y, h], i) => {
+          let v2 = place(x, y, h);
+          if (i) g.lineTo(...v2);
+          else g.moveTo(...v2);
+        });
+        g.closePath();
+        g.fillStyle = fill;
+        g.fill();
+        g.strokeStyle = stroke;
+        g.lineWidth = 2;
+        g.stroke();
+      };
+      g.save();
+      if (p.room === 11) {
+        face2([[-27, -228, 0], [27, -228, 0], [27, -228, 24], [-27, -228, 24]], "#645136");
+        face2([[-27, -200, 0], [27, -200, 0], [27, -200, 24], [-27, -200, 24]], "#80623d");
+        face2([[27, -228, 0], [27, -200, 0], [27, -200, 24], [27, -228, 24]], "#42352a");
+        face2([[-27, -228, 24], [27, -228, 24], [27, -200, 24], [-27, -200, 24]], "#d1aa57");
+        for (let x of [-18, 18]) face2([[x - 3, -228, 25], [x + 3, -228, 25], [x + 3, -200, 25], [x - 3, -200, 25]], "#f3d58c");
+        let [a, b] = place(0, -200, 14);
+        g.fillStyle = "#fff4a9";
+        g.beginPath();
+        g.arc(a, b, 4, 0, M.PI * 2);
+        g.fill();
+      } else {
+        for (let j = 0; j < 4; j++) {
+          let y = -202 - j * 8;
+          face2([[-28, y, 2], [28, y, 2], [28, y - 8, 5], [-28, y - 8, 5]], j % 2 ? "#867357" : "#b39a69");
+        }
+      }
+      g.restore();
+    }
     g.save();
     g.textAlign = "center";
     g.fillStyle = "#f5d9a4";
@@ -3205,7 +3242,7 @@ function hero(m = null) {
     limb([x, y, 58], [x, y, 66], 4, 0.1, light);
   }
   if (!m && p.worn[1]) trim = [[190, 178, 150], [130, 213, 234], [216, 151, 252], [255, 194, 73], [255, 95, 45], [255, 241, 176]][p.worn[1][1]];
-  if (!m && p.worn[0]) light = [[189, 189, 183], [94, 228, 255], [211, 126, 255], [255, 149, 36], [255, 70, 21], [255, 241, 176]][p.worn[0][1]];
+  if (!m && p.worn[0]) light = [[189, 189, 183], [94, 228, 255], [211, 126, 255], [255, 149, 36], [255, 70, 21], mage ? [185, 239, 255] : [255, 241, 176]][p.worn[0][1]];
   function project([x, y, z]) {
     let a = x * sin(f) + y * cos(f), b = y * sin(f) - x * cos(f);
     return [a, 0.61 * b - 0.792 * z, 0.792 * b + 0.61 * z];
@@ -3318,6 +3355,7 @@ function hero(m = null) {
       if (gun()) {
         limb(hand, [hand[0], hand[1] + 32, hand[2] + 7], 5, 4, metal);
         limb([hand[0], hand[1] + 30, hand[2] + 7], [hand[0], hand[1] + 35, hand[2] + 8], 5, 5, trim);
+        if (godEquipped()) for (let n of [-1, 1]) limb([hand[0] + n * 5, hand[1] + 15, hand[2] + 7], [hand[0] + n * 5, hand[1] + 34, hand[2] + 8], 1.3, 0.2, light);
         continue;
       }
       if (s < 0) arc = -arc;
@@ -3331,14 +3369,19 @@ function hero(m = null) {
         }
         limb(at(44), at(53), 0.4, 4, light);
         limb(at(53), at(62), 4, 0.1, light);
+        if (godEquipped()) for (let n of [-1, 1]) {
+          poly([at(45, n * 3), at(54, n * 11), at(65, n * 4)], light, 1.1);
+          limb(at(54, n * 11), at(65, n * 4), 1.2, 0.1, [213, 249, 255]);
+        }
       } else {
         for (let n of [-1, 1]) {
           limb(at(9), at(12, n * 10), 2.5, 0.55, trim);
-          poly([at(10, n * 4), at(L - 10, n * 2.2), at(L), at(10, 0, 2)], n < 0 ? [181, 197, 208] : [238, 241, 232]);
+          poly([at(10, n * (godEquipped() ? 5 : 4)), at(L - 10, n * 2.2), at(L), at(10, 0, 2)], godEquipped() ? n < 0 ? [218, 184, 115] : [255, 231, 167] : n < 0 ? [181, 197, 208] : [238, 241, 232]);
           poly([at(10, n * 4), at(L - 10, n * 2.2), at(L), at(10, 0, -2)], steel);
         }
         limb(at(10), at(L - 6), 1.15, 0.35, light);
         limb(at(6), at(11), 3.6, 2.6, rim);
+        if (godEquipped()) for (let n of [-1, 1]) limb(at(12, n * 8), at(19, n * 14), 1.7, 0.1, light);
       }
     }
     limb(pt(0, 0, 24), pt(0, 0, 29), 9, 7, cloth);
