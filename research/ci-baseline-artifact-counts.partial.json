@@ -1,0 +1,146 @@
+[
+  {
+    "workflow": "Phase 12 visual equipment and inventory grid",
+    "run": 52913952336,
+    "artifacts": [
+      {
+        "id": 18309515549,
+        "name": "inventory-grid-proof",
+        "size": 6664872
+      }
+    ],
+    "count": 18
+  },
+  {
+    "workflow": "Local opt-in device diagnostics verification",
+    "run": 52913952256,
+    "artifacts": [
+      {
+        "id": 18308597461,
+        "name": "diagnostics-build",
+        "size": 2899672
+      }
+    ],
+    "count": 2
+  },
+  {
+    "workflow": "Phase 9 Moonwell ordered quest proof",
+    "run": 52913952419,
+    "artifacts": [
+      {
+        "id": 18309180770,
+        "name": "moonwell-proof",
+        "size": 17421240
+      }
+    ],
+    "count": 45
+  },
+  {
+    "workflow": "Phase 11 ordinary surface reward pacing",
+    "run": 52913952384,
+    "artifacts": [
+      {
+        "id": 18308981306,
+        "name": "economy-release-proof",
+        "size": 2923703
+      }
+    ],
+    "count": 6
+  },
+  {
+    "workflow": "Phase 7 premium menu verification",
+    "run": 52913952291,
+    "artifacts": [
+      {
+        "id": 18309615030,
+        "name": "menu-and-monster-state-screenshots",
+        "size": 53547092
+      }
+    ],
+    "count": 108
+  },
+  {
+    "workflow": "Phase 7 first hunt verification",
+    "run": 52913952259,
+    "artifacts": [
+      {
+        "id": 18309390706,
+        "name": "first-hunt-and-regression-screenshots",
+        "size": 60873517
+      }
+    ],
+    "count": 120
+  },
+  {
+    "workflow": "Phase 7 monster art verification",
+    "run": 52913952370,
+    "artifacts": [
+      {
+        "id": 18307774232,
+        "name": "monster-state-screenshots",
+        "size": 32226627
+      }
+    ],
+    "count": 56
+  },
+  {
+    "workflow": "Phase 7 original hero form verification",
+    "run": 52913952413,
+    "artifacts": [
+      {
+        "id": 18308741993,
+        "name": "hero-form-and-regression-screenshots",
+        "size": 175972489
+      }
+    ],
+    "count": 340
+  },
+  {
+    "workflow": "Phase 7 static render verification",
+    "run": 52913952287,
+    "artifacts": [
+      {
+        "id": 18309257302,
+        "name": "boss-and-monster-state-screenshots",
+        "size": 46302975
+      }
+    ],
+    "count": 80
+  },
+  {
+    "workflow": "Phase 7 authored Sunfall verification",
+    "run": 52913952380,
+    "artifacts": [
+      {
+        "id": 18308961872,
+        "name": "sunfall-art-and-regression-screenshots",
+        "size": 69856890
+      }
+    ],
+    "count": 132
+  },
+  {
+    "workflow": "Phase 7 Briar anatomy verification",
+    "run": 52913952394,
+    "artifacts": [
+      {
+        "id": 18309351028,
+        "name": "briar-art-and-regression-screenshots",
+        "size": 87434365
+      }
+    ],
+    "count": 168
+  },
+  {
+    "workflow": "Phase 7 endgame and boss verification",
+    "run": 52913952468,
+    "artifacts": [
+      {
+        "id": 18309157088,
+        "name": "boss-and-monster-state-screenshots",
+        "size": 46302975
+      }
+    ],
+    "count": 80
+  }
+]
