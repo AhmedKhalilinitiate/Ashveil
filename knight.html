@@ -240,17 +240,18 @@ function soundFx(freq, end, decay, volume, pan = 0) {
   src.start(now);
   src.stop(now + decay + 0.01);
 }
-function impact(m, critical) {
-  let angle = atan2(m.y - p.y, m.x - p.x);
+function impact(m, critical, kind2 = CombatArt.profileKey(p.k, p.style)) {
+  let angle = atan2(m.y - p.y, m.x - p.x), look = CombatArt.profile(kind2);
   for (let j = 0; j < (reduced ? 2 : critical ? 15 : 8) && embers.length < 110; j++) {
     let a = angle + sin(j * 132 + time) * 1.73, u = (74 + 95 * random()) * (critical && !reduced ? 1.28 : 1);
-    embers.push({ x: m.x, y: m.y, z: m.type === 5 ? 22 : 51, vx: u * cos(a), vy: u * sin(a), vz: 80 + 150 * random(), t: 0.23 + 0.23 * random(), ice: p.k });
+    embers.push({ x: m.x, y: m.y, z: m.type === 5 ? 22 : 51, vx: u * cos(a), vy: u * sin(a), vz: 80 + 150 * random(), t: 0.23 + 0.23 * random(), color: look.color, core: look.core, length: look.length, width: look.width, shape: look.shape });
   }
   if (lastImpact !== time) {
     lastImpact = time;
-    soundFx(p.k ? 5100 : 1700, p.k ? 870 : 118, 0.22, 0.38);
+    const pan = clamp((m.x - p.x) / 230, -0.85, 0.85);
+    for (const layer of look.sound) soundFx(...layer, pan);
     if (!reduced && (m.hp <= 0 || critical)) stutter = 0.034;
-    if (!reduced && critical) effect(m, 32, p.k ? "#c9f8ff" : "#ffe296", 0.19);
+    if (!reduced && critical) effect(m, 32, look.core, 0.19);
   }
   if (m.hp <= 0 && !m.trial) {
     fallenBodies.push({ ...m, pace: 0, cast: null, hit: 0, died: time });
@@ -333,13 +334,28 @@ function battlePaint() {
     g.globalAlpha = 1;
   }
   for (let s of embers) {
-    g.strokeStyle = s.ice ? "#8efbff" : "#ffba60";
-    g.lineWidth = 1.8;
+    g.strokeStyle = s.color || "#ffba60";
+    g.lineWidth = s.width || 1.8;
     g.globalAlpha = min(1, s.t * 5);
+    const a = place(s.x, s.y, s.z), l = s.length || 0.038, b = place(s.x - s.vx * l, s.y - s.vy * l, s.z - s.vz * l);
     g.beginPath();
-    g.moveTo(...place(s.x, s.y, s.z));
-    g.lineTo(...place(s.x - s.vx * 0.038, s.y - s.vy * 0.038, s.z - s.vz * 0.038));
+    g.moveTo(...a);
+    g.lineTo(...b);
     g.stroke();
+    if (!reduced && s.shape === "shard") {
+      g.fillStyle = s.core;
+      g.beginPath();
+      g.moveTo(...a);
+      g.lineTo(b[0] - 2, b[1] + 2);
+      g.lineTo(b[0] + 2, b[1] - 2);
+      g.closePath();
+      g.fill();
+    }
+    if (!reduced && s.shape === "ring") {
+      g.beginPath();
+      g.arc(a[0], a[1], max(1, 5 - s.t * 8), 0, 2 * M.PI);
+      g.stroke();
+    }
   }
   g.restore();
 }
@@ -477,6 +493,31 @@ const BriarArt = /* @__PURE__ */ (() => {
     limb([wave, -55, hip - 9 + 8 * arc], [wave * 1.4, -68, hip - 16 + 11 * arc], 5.2, 0.5, saddle, 0.82);
   }
   return { drawBriarWolf };
+})();
+const CombatArt = /* @__PURE__ */ (() => {
+  const P = {
+    sword: { color: "#ffcb7d", core: "#fff0c5", length: 0.052, width: 2.2, shape: "spark", weight: 1.14, twist: 1.16, reach: 1.04, brace: 0.35, recoil: 0.1, lead: 6, wind: [3200, 260, 0.23, 0.18], sound: [[2050, 180, 0.16, 0.24], [310, 95, 0.12, 0.11]] },
+    twins: { color: "#ffc28d", core: "#fff6df", length: 0.036, width: 1.5, shape: "spark", weight: 0.64, twist: 1.28, reach: 0.93, brace: 0.12, recoil: 0.06, lead: 3, wind: [4200, 610, 0.14, 0.16], sound: [[3900, 760, 0.1, 0.2], [720, 230, 0.08, 0.1]] },
+    shield: { color: "#ffe1a1", core: "#ffffd2", length: 0.028, width: 2.9, shape: "ring", weight: 1.42, twist: 0.64, reach: 0.93, brace: 1, recoil: 0.18, lead: 8, wind: [1040, 180, 0.17, 0.16], sound: [[750, 95, 0.18, 0.27], [2350, 520, 0.11, 0.1]] },
+    pistol: { color: "#ffa14d", core: "#fff7c7", length: 0.067, width: 1.8, shape: "spark", weight: 0.75, twist: 0.28, reach: 1.06, brace: 0.43, recoil: 1, lead: 1, wind: [4500, 1200, 0.1, 0.12], sound: [[4800, 610, 0.095, 0.23], [430, 78, 0.13, 0.12]] },
+    staff: { color: "#91eaff", core: "#e6f8ff", length: 0.039, width: 1.8, shape: "shard", weight: 0.78, twist: 0.72, reach: 0.98, brace: 0.17, recoil: 0.12, lead: 3, wind: [760, 4900, 0.23, 0.17], sound: [[5200, 1050, 0.24, 0.23], [320, 960, 0.16, 0.1]] },
+    wands: { color: "#b6c5ff", core: "#eff6ff", length: 0.027, width: 1.3, shape: "shard", weight: 0.48, twist: 1.05, reach: 0.9, brace: 0.1, recoil: 0.09, lead: 2, wind: [1400, 6200, 0.13, 0.16], sound: [[6700, 1900, 0.12, 0.2], [1400, 680, 0.08, 0.1]] },
+    lance: { color: "#69d8ed", core: "#edffff", length: 0.075, width: 2.3, shape: "shard", weight: 1.34, twist: 0.38, reach: 1.25, brace: 0.8, recoil: 0.22, lead: 10, wind: [2300, 480, 0.26, 0.18], sound: [[3200, 520, 0.2, 0.24], [280, 95, 0.18, 0.11]] },
+    fire: { color: "#ff9e52", core: "#ffecac", length: 0.045, width: 2.3, shape: "ring", weight: 1.1, twist: 0.45, reach: 1.1, brace: 0.8, recoil: 0.1, lead: 1, wind: [1500, 200, 0.18, 0.15], sound: [[970, 100, 0.23, 0.24], [4650, 780, 0.19, 0.1]] },
+    ice: { color: "#72e3ff", core: "#ecffff", length: 0.045, width: 2.1, shape: "ring", weight: 0.86, twist: 0.45, reach: 1.1, brace: 0.65, recoil: 0.12, lead: 1, wind: [1300, 5800, 0.18, 0.15], sound: [[4100, 920, 0.23, 0.24], [680, 220, 0.19, 0.1]] }
+  };
+  function profileKey(k, style, area = false) {
+    return area ? k ? "ice" : "fire" : (k ? ["staff", "wands", "lance"] : ["sword", "twins", "shield", "pistol"])[style] || "sword";
+  }
+  function profile(key2) {
+    return P[key2] || P.sword;
+  }
+  function motion(beat, k, style, area = false) {
+    const p2 = profile(profileKey(k, style, area)), { phase, force, slash } = beat;
+    const recoil = p2.recoil * Math.max(0, 1 - Math.abs(phase - 0.44) / 0.23) * force;
+    return { weight: force * p2.weight, twist: slash * p2.twist, reach: force * p2.reach, brace: force * p2.brace, recoil, lead: force * p2.lead };
+  }
+  return { profileKey, profile, motion };
 })();
 const atAsh = () => (p == null ? void 0 : p.room) === 7;
 const testimony = [
@@ -2370,6 +2411,7 @@ function launch(angle, surge, split = false) {
     split,
     bullet,
     lance,
+    contactKind: CombatArt.profileKey(p.k, p.style),
     scale: stance()[4] * (p.k && p.style === 0 && relicBound() ? 1.08 : 1),
     mana: p.k && twins() && combo % 3 === 0 && !split ? relicBound() ? 12 : 8 : 0,
     pierce: split ? 1 : lance ? 3 : bullet && combo % 3 === 0 ? 2 : 1,
@@ -2389,7 +2431,7 @@ function projectiles(dt) {
     let m = mobs.find((e) => e.hp > 0 && !(e.arrival > 0) && !s.touched.includes(e) && dist(e, s) < 30);
     if (!m) continue;
     s.touched.push(m);
-    hit(m, power() * (learned(0) ? 1.2 : 1) * (s.split ? 0.55 : 1) * (s.surge ? 2 : 1) * s.scale, s.surge);
+    hit(m, power() * (learned(0) ? 1.2 : 1) * (s.split ? 0.55 : 1) * (s.surge ? 2 : 1) * s.scale, s.surge, s.contactKind);
     if (s.mana) p.mp = min(100, p.mp + s.mana);
     effect(m, s.bullet ? 20 : 32, s.bullet ? "#ffbc67" : "#8defff");
     if (--s.pierce <= 0) s.t = 0;
@@ -2640,14 +2682,14 @@ function hero(m = null) {
   }
   function adventurer() {
     var _a2;
-    const run2 = speed, phase = stride, walk = cos(phase) * run2, breath = sin(time * 2.7), beat = weaponBeat(swing), progress = beat.phase, ease = (v) => (v = clamp(v, 0, 1), v * v * (3 - 2 * v)), side = combo % 2 ? 1 : -1, sweep = beat.slash * side, drive = beat.force, tuck = dash > 0 && !mage ? sin(M.PI * dash / 0.235) : 0, hip = 47 - 2 * run2 - 2 * cos(2 * phase) * run2 - 5 * drive - 12 * tuck, lean = 3 + run2 * 9 + 10 * drive + 10 * tuck, yaw = -walk * 0.21 - (mage ? 0.26 : 0.56) * sweep, steel = mage ? [62, 90, 110] : [93, 105, 117], rim = mage ? [188, 219, 224] : [222, 177, 99], leather = [55, 37, 33];
+    const run2 = speed, phase = stride, walk = cos(phase) * run2, breath = sin(time * 2.7), beat = weaponBeat(swing), motion = CombatArt.motion(beat, p.k, p.style, special > 0), progress = beat.phase, ease = (v) => (v = clamp(v, 0, 1), v * v * (3 - 2 * v)), side = combo % 2 ? 1 : -1, sweep = motion.twist * side, drive = motion.reach, tuck = dash > 0 && !mage ? sin(M.PI * dash / 0.235) : 0, hip = 47 - 2 * run2 - 2 * cos(2 * phase) * run2 - 5 * motion.weight - 12 * tuck, lean = 3 + run2 * 9 + 7 * motion.reach + motion.lead + 10 * tuck - 7 * motion.recoil, yaw = -walk * 0.21 - (mage ? 0.26 : 0.56) * sweep, steel = mage ? [62, 90, 110] : [93, 105, 117], rim = mage ? [188, 219, 224] : [222, 177, 99], leather = [55, 37, 33];
     metal = mage ? [27, 46, 65] : [37, 44, 58];
     cloth = mage ? [13, 53, 68] : [82, 12, 20];
     if (!p.worn[1]) trim = mage ? [118, 166, 180] : [168, 123, 67];
     const pt = (x, y, z) => [x * cos(yaw) - y * sin(yaw), y * cos(yaw) + x * sin(yaw) + lean * (z / 24), hip + z + 0.85 * breath];
     const mix = (a, b, v) => a.map((x, i) => x + (b[i] - x) * v);
     for (let s of [-1, 1]) {
-      let u = (phase / (2 * M.PI) + (s < 0 ? 0.5 : 0)) % 1, k = clamp((u - 0.42) / 0.58, 0, 1), lift = sin(k * M.PI) * run2, reach = (u < 0.42 ? 21 - 100 * u : -21 + 42 * ease(k)) * run2 + 5 * s * (1 - run2), ankle = [s * (6 + 2 * (1 - run2)), reach - 9 * tuck, 5 + lift * 15 + 10 * tuck], root = [s * 5.5, walk * s * 2, hip], dy = ankle[1] - root[1], dz = ankle[2] - root[2], len = hypot(dy, dz) || 1, bend = M.sqrt(max(4, 23 ** 2 - len * len / 4)), knee = [s * 6, root[1] + dy / 2 - dz * bend / len, hip + dz / 2 + dy * bend / len], toe = [ankle[0] + s, ankle[1] + 9, ankle[2] - 2 - lift * 4];
+      let u = (phase / (2 * M.PI) + (s < 0 ? 0.5 : 0)) % 1, k = clamp((u - 0.42) / 0.58, 0, 1), lift = sin(k * M.PI) * run2, reach = (u < 0.42 ? 21 - 100 * u : -21 + 42 * ease(k)) * run2 + 5 * s * (1 - run2) + s * motion.brace * 8 * (1 - run2), ankle = [s * (6 + 2 * (1 - run2)), reach - 9 * tuck, 5 + lift * 15 + 10 * tuck], root = [s * 5.5, walk * s * 2, hip], dy = ankle[1] - root[1], dz = ankle[2] - root[2], len = hypot(dy, dz) || 1, bend = M.sqrt(max(4, 23 ** 2 - len * len / 4)), knee = [s * 6, root[1] + dy / 2 - dz * bend / len, hip + dz / 2 + dy * bend / len], toe = [ankle[0] + s, ankle[1] + 9, ankle[2] - 2 - lift * 4];
       limb(root, knee, 5.6, 4.4, leather);
       limb(knee, ankle, 5.1, 3.3, metal);
       limb(mix(knee, ankle, 0.16), mix(knee, ankle, 0.26), 5.4, 5, trim);
@@ -2680,7 +2722,7 @@ function hero(m = null) {
     for (let s of [-1, 1]) {
       limb(pt(0, -10, 18), pt(s * 8, -12, 22), 1, 1, trim);
       limb(pt(s * 11, 6, 22), pt(0, 10, 15), 1.2, 0.9, trim);
-      let shoulder = pt(s * 13, 0, 21), reach = s === 1 ? drive : mage ? drive * 0.88 : 0, hand = [s * 16 + run2 * s + (s === 1 ? 11 * sweep - 9 * drive : 0), lean + 9 - s * walk * 11 + reach * 18, hip + 2 + run2 * 5 + reach * 17 + 6 * tuck + (s === 1 ? 6 * sweep : 0)];
+      let shoulder = pt(s * 13, 0, 21), reach = twins() ? s === side ? drive : drive * 0.15 : s === 1 ? drive : buckler() ? motion.brace * 0.67 : mage ? drive * 0.88 : 0, hand = [s * 16 + run2 * s + (s === 1 ? 11 * sweep - 9 * drive : 0), lean + 9 - s * walk * 11 + reach * 18, hip + 2 + run2 * 5 + reach * 17 + 6 * tuck + (s === 1 ? 6 * sweep + 8 * motion.recoil : 0)];
       let elbow = mix(shoulder, hand, 0.52);
       elbow[0] += s * 3;
       elbow[1] -= 8;
@@ -3306,7 +3348,7 @@ function strike() {
     }
     effect(p, radius, color, 0.5);
     for (let e of targets) {
-      hit(e, power() * 2.3 * (lit ? s.damage : 1) * (learned(2) ? 1.35 : 1));
+      hit(e, power() * 2.3 * (lit ? s.damage : 1) * (learned(2) ? 1.35 : 1), false, CombatArt.profileKey(p.k, p.style, true));
       if (p.k) e.slow = 3;
     }
     return;
@@ -3385,7 +3427,7 @@ function act(i) {
       focus = m;
     }
     cd[3] = max(twins() ? 0.26 : 0.29, stance()[3] * (!p.k && p.style === 1 && relicBound() ? 0.92 : 1) / (1 + p.t[2] * 0.12)) + (gun() && combo % 3 === 2 ? relicBound() ? 0.55 : 0.7 : 0);
-    if (!gun()) soundFx(p.k ? 850 : 3600, p.k ? 5400 : 285, 0.32, 0.21);
+    if (!gun()) soundFx(...CombatArt.profile(CombatArt.profileKey(p.k, p.style)).wind);
   }
   remember("moves", { skill: i });
   swing = ATTACK_DURATION;
@@ -3698,7 +3740,7 @@ function bar2(v, m, col, s) {
 function effect(a, r, color, t = 0.35, label = "") {
   fx.push({ x: a.x, y: a.y, r, color, t, max: t, label });
 }
-function hit(m, amount, counter = false) {
+function hit(m, amount, counter = false, kind2) {
   if (m.hp <= 0 || m.arrival > 0) return;
   if (counter && m.type === 2 && m.guard > time) {
     m.guard = 0;
@@ -3727,7 +3769,7 @@ function hit(m, amount, counter = false) {
     }
   }
   m.hp -= n;
-  impact(m, crit);
+  impact(m, crit, kind2);
   m.aggro = time + 5;
   focus = m;
   m.hit = 0.12;
