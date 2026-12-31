@@ -10,6 +10,7 @@ with sync_playwright() as pw:
   a.add_init_script("""let seedSim=1;Math.random=()=>((seedSim=Math.imul(seedSim,1664525)+1013904223>>>0)/4294967296);window.requestAnimationFrame=()=>{}""")
   a.on("dialog",lambda d:d.accept())
   a.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').resolve().as_uri())
+  if os.getenv('ASH_TEST_LEGACY')=='1': a.evaluate("()=>{if(typeof Resonance!=='undefined'){Resonance.reset();Resonance.mark=()=>{};Resonance.release=()=>[];Resonance.paint=()=>{}}}")
   results.extend(a.evaluate("""rank=>{
  let out=[];save=()=>true;sound=false
  function clearCamp(aware){
