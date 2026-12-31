@@ -1,0 +1,2407 @@
+{
+  "base": "84be7ad1ecd2363adb06724560d0bee5b2936073",
+  "scope": "production pull-request workflows",
+  "workflows": [
+    {
+      "path": ".github/workflows/lane-a-hunt.yml",
+      "name": "Lane A Sunfall encounter",
+      "trigger": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "sunfall",
+          "runner": "ubuntu-latest",
+          "timeout": "20",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "ref": "${{ github.event.pull_request.head.sha }}",
+                "fetch-depth": "0"
+              },
+              "sha256": "5293cebe65206ab4a0ca09f82f03eabb8d28a407159620c8275de4c8e6b028ed"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs",
+              "sha256": "c3abf2a7294ddf834d073996138c7634565b1297757239291df43bd5d9f674cd",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright && python -m playwright install --with-deps chromium",
+              "sha256": "21af8f0456ff1d7794bc9d202d9863712aab07cfde922f691847600006c6b461",
+              "baseline_refs": []
+            },
+            {
+              "run": "python lane_a_test.py",
+              "sha256": "9f6585722420b96f047609661dea47558876e86363ca9d26d9ce728e40e47f9f",
+              "baseline_refs": []
+            },
+            {
+              "run": "python resonance_test.py",
+              "sha256": "52bd1c21a6ebc10355fd6105b7978053ffd93fa11f9411aca5bd16cc8c331740",
+              "baseline_refs": []
+            },
+            {
+              "run": "python phase7_first_hunt_test.py",
+              "sha256": "ee31ac99174356d8a122a3331033ee2ebec1d37220060b4bba8b487ae0a0488a",
+              "baseline_refs": []
+            },
+            {
+              "run": "python focus_test.py && python mobile_test.py",
+              "sha256": "b0a6941d9793fea59710d48a6513fe66429ce9876e7806a12e3dc2b0ac1ad563",
+              "baseline_refs": []
+            },
+            {
+              "name": "Active combat parity against the PR base (56, 112 and 84 rows)",
+              "run": "git show \"$BASE:index.html\" > /tmp/lane-a-base.html\npython lane_a_parity.py /tmp/lane-a-base.html\n",
+              "env": {
+                "BASE": "${{ github.event.pull_request.base.sha }}",
+                "ASH_TEST_LEGACY": "0"
+              },
+              "sha256": "f6e491e0675be86212c30f4ce421ca94a2cf23678285e0022f4ef28c9096c9b0",
+              "baseline_refs": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase2-frame.yml",
+      "name": "Phase 2 frame timing",
+      "trigger": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        },
+        "push": {
+          "branches": [
+            "engineering/phase2-frame-recovery"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "sha256": "dd0465395fff2eaf34fe466af3f46904442331f18fbcb4d67ae136cd3ae05d18"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && git diff --exit-code -- index.html",
+              "sha256": "82d74cbc5ea693d747102a28118a040b8a2ca660aed2eb7ee6fc6ca74f19b1bc",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs",
+              "sha256": "c3abf2a7294ddf834d073996138c7634565b1297757239291df43bd5d9f674cd",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright && python -m playwright install --with-deps chromium",
+              "sha256": "21af8f0456ff1d7794bc9d202d9863712aab07cfde922f691847600006c6b461",
+              "baseline_refs": []
+            },
+            {
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py save_test.py ; do\n  echo \"::group::$test\"\n  python \"$test\"\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "06b82b35ec5e94f193ce052808f7fe692275c1a33e63f54d61f2d4bfa0725bd8",
+              "baseline_refs": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase3-archive.yml",
+      "name": "Phase 3 Drowned Archive integration",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase3-archive-rules"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "test",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && git diff --exit-code -- index.html",
+              "sha256": "82d74cbc5ea693d747102a28118a040b8a2ca660aed2eb7ee6fc6ca74f19b1bc",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs",
+              "sha256": "3c8a40005a2b01d5d2131c6b48344a13f84de800aa4d2a8e3db97b28c50dd689",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright && python -m playwright install --with-deps chromium",
+              "sha256": "21af8f0456ff1d7794bc9d202d9863712aab07cfde922f691847600006c6b461",
+              "baseline_refs": []
+            },
+            {
+              "run": "set -e\nfor test in frame_test.py archive_test.py archive_sim.py phase2_test.py counter_test.py dawn_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py save_test.py ; do\n  echo \"::group::$test\"\n  python \"$test\"\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "c3968c73374091265902e91b36c2c75f7101d3b697dcbfcd2be1f736180fb9df",
+              "baseline_refs": []
+            },
+            {
+              "name": "Record comparable software frame measurements",
+              "run": "git show 432095e485e6aa7cc6a2db1145f9e17f4c428dcc:index.html > /tmp/phase2-before.html\ngit show 31d49e36feaaddb177dfb696392f00b5151ff65e:index.html > /tmp/phase2-after.html\npython frame_profile.py /tmp/phase2-before.html /tmp/phase2-after.html index.html\n",
+              "sha256": "9305b13a1d641b0c79ede2e135657f56e9b2b86210b09077ed2eb83df5eacd8f",
+              "baseline_refs": [
+                [
+                  "432095e485e6aa7cc6a2db1145f9e17f4c428dcc",
+                  "index.html > /tmp/pha"
+                ],
+                [
+                  "31d49e36feaaddb177dfb696392f00b5151ff65e",
+                  "index.html > /tmp/pha"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase4-seal-forge.yml",
+      "name": "Phase 4 Seal Forge verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase4-seal-forge"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && git diff --exit-code -- index.html",
+              "sha256": "82d74cbc5ea693d747102a28118a040b8a2ca660aed2eb7ee6fc6ca74f19b1bc",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright && python -m playwright install --with-deps chromium",
+              "sha256": "21af8f0456ff1d7794bc9d202d9863712aab07cfde922f691847600006c6b461",
+              "baseline_refs": []
+            },
+            {
+              "name": "Phase 4 browser and balance tests",
+              "run": "git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html > /tmp/phase3-before.html\npython spellcraft_browser_test.py /tmp/phase3-before.html\npython spellcraft_sim.py\npython spellcraft_pressure.py\n",
+              "sha256": "a397aeb1813efb00da0733d5c5ff8895af2aa65c610bf815803722a69fb11c8b",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html > /tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Full previous feature regressions",
+              "run": "set -e\nfor test in frame_test.py archive_test.py archive_sim.py phase2_test.py counter_test.py dawn_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py save_test.py ; do\n  echo \"::group::$test\"\n  python \"$test\"\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "2d5ff68306107e26db04f22fbcd91780bbd3080d73fed8672293c13d04057be8",
+              "baseline_refs": []
+            },
+            {
+              "name": "Compare software-rendered actual frame loop",
+              "run": "git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html > /tmp/phase3-before.html\npython frame_profile.py /tmp/phase3-before.html index.html\npython frame_profile.py --equipped /tmp/phase3-before.html index.html\n",
+              "sha256": "f7b1091ebc1d196c0d5c6e53818a9198f5456b37bf155f77b775eb17ffeb1032",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html > /tmp/pha"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-authored-sunfall.yml",
+      "name": "Phase 7 authored Sunfall verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-authored-sunfall"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "Sunfall before and after screenshots, geometry and picking",
+              "run": "git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/sunfall-before.html\ngit show 91b69e3527c4a280bd23fc232756187664e2821e:knight.html >/tmp/sunfall-mobile-before.html\npython phase7_sunfall_art_test.py /tmp/sunfall-before.html /tmp/sunfall-mobile-before.html\n",
+              "sha256": "190166788fba69b23c2476508311b5c140661a55df6bce5a37d0dddb398c8ad0",
+              "baseline_refs": [
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "index.html >/tmp/"
+                ],
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "knight.html >/tmp/"
+                ]
+              ]
+            },
+            {
+              "name": "First hunt opening, weapon contact and save loop",
+              "run": "python phase7_first_hunt_test.py",
+              "sha256": "078fc6027d786f9e85a765f99f3370695ed52928aa48645041535989e46c3ffc",
+              "baseline_refs": []
+            },
+            {
+              "name": "New pause menu screenshot and navigation checks",
+              "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html\npython phase7_menu_test.py /tmp/menu-before.html\n",
+              "sha256": "91211464273386b96b29cfd0e44c79f970a3cb5261df8ed1ab25ac07340dc7f4",
+              "baseline_refs": [
+                [
+                  "ffd828f0a8048ec450057878de8e769cc91d81ac",
+                  "index.html >/tmp/menu-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "d9de7bf1e3a7edf7b641e90e32fd15732be6908288e4e8fa68afb58297fd99da",
+              "baseline_refs": [
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "sunfall-art-and-regression-screenshots",
+                "path": "sunfall-screenshots/\nfirst-hunt-screenshots/\nmenu-screenshots/\nboss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "c4cd6fb7338051ac0eb5b8921eb957e8c4409ca7e07fb5021a49f1f077e87bea"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-briar-art.yml",
+      "name": "Phase 7 Briar anatomy verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-briar-anatomy"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "Briar asset unit and actual before/after six-pose renders",
+              "run": "node briar-wolf-test.mjs\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:index.html >/tmp/briar-before.html\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:knight.html >/tmp/briar-mobile-before.html\npython phase7_briar_art_test.py /tmp/briar-before.html /tmp/briar-mobile-before.html\n",
+              "sha256": "4d35bfeb18ba84b2d1ae152a8f5482ed4b6c886f4756adfe29543e3aae14e46a",
+              "baseline_refs": [
+                [
+                  "22034aa915bb622d4058030a3508a93fb2a14b92",
+                  "index.html >/tmp/briar-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Sunfall before and after screenshots, geometry and picking",
+              "run": "git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/sunfall-before.html\ngit show 91b69e3527c4a280bd23fc232756187664e2821e:knight.html >/tmp/sunfall-mobile-before.html\npython phase7_sunfall_art_test.py /tmp/sunfall-before.html /tmp/sunfall-mobile-before.html\n",
+              "sha256": "190166788fba69b23c2476508311b5c140661a55df6bce5a37d0dddb398c8ad0",
+              "baseline_refs": [
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "index.html >/tmp/"
+                ],
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "knight.html >/tmp/"
+                ]
+              ]
+            },
+            {
+              "name": "First hunt opening, weapon contact and save loop",
+              "run": "python phase7_first_hunt_test.py",
+              "sha256": "078fc6027d786f9e85a765f99f3370695ed52928aa48645041535989e46c3ffc",
+              "baseline_refs": []
+            },
+            {
+              "name": "New pause menu screenshot and navigation checks",
+              "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html\npython phase7_menu_test.py /tmp/menu-before.html\n",
+              "sha256": "91211464273386b96b29cfd0e44c79f970a3cb5261df8ed1ab25ac07340dc7f4",
+              "baseline_refs": [
+                [
+                  "ffd828f0a8048ec450057878de8e769cc91d81ac",
+                  "index.html >/tmp/menu-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show 22034aa915bb622d4058030a3508a93fb2a14b92:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "a428ad2de04b8916f5650df3a44e1cabbdf19cba01b1920f33de8bc10863c55d",
+              "baseline_refs": [
+                [
+                  "22034aa915bb622d4058030a3508a93fb2a14b92",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "briar-art-and-regression-screenshots",
+                "path": "briar-screenshots/\nsunfall-screenshots/\nfirst-hunt-screenshots/\nmenu-screenshots/\nboss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "d358e7ebb75910d6b47cac1c886000db832366d0d63ea93aa3cb91361cc0a26c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-core.yml",
+      "name": "Phase 7 core polish verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-core-polish"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright && python -m playwright install --with-deps chromium",
+              "sha256": "21af8f0456ff1d7794bc9d202d9863712aab07cfde922f691847600006c6b461",
+              "baseline_refs": []
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "e79ea318289d397c6747c1bed03d45f07f794cd9f738f7924fa154d9310b9493",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Equal-resolution terrain draw cost and picking",
+              "run": "git show 245bddcf36e7928b28d1e9196eaf518470e70609:index.html >/tmp/phase7-before.html\npython phase7_geometry.py /tmp/phase7-before.html index.html\n",
+              "sha256": "d98961af05f6e146ea050ecd8f94ac1293ccf8fe51361b68b1eae04755704761",
+              "baseline_refs": [
+                [
+                  "245bddcf36e7928b28d1e9196eaf518470e70609",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Additional rank and rematch diagnostics",
+              "run": "python phase7_rank_sim.py\npython phase7_echo_sim.py\n",
+              "sha256": "8191b8dea312fb458972ad932bd6fd2df8c4b98404cc05336163fc9d9321c3f4",
+              "baseline_refs": []
+            },
+            {
+              "name": "Compare actual sustained software-rendered frame loop",
+              "run": "git show 245bddcf36e7928b28d1e9196eaf518470e70609:index.html >/tmp/phase7-before.html\npython phase7_profile.py --equipped /tmp/phase7-before.html index.html\n",
+              "sha256": "da5c7469d0d23441b7de54e68aebafeb909a77fbd943cc1710841b82314f45f6",
+              "baseline_refs": [
+                [
+                  "245bddcf36e7928b28d1e9196eaf518470e70609",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-endgame-bosses.yml",
+      "name": "Phase 7 endgame and boss verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-endgame-bosses"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Rank and rematch payout comparator",
+              "run": "git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/before-balance.html\npython phase7_rank_sim.py /tmp/before-balance.html | tee /tmp/ranks-before.txt\npython phase7_rank_sim.py index.html | tee /tmp/ranks-after.txt\npython phase7_echo_sim.py /tmp/before-balance.html | tee /tmp/echo-before.txt\npython phase7_echo_sim.py index.html | tee /tmp/echo-after.txt\npython phase7_endgame_compare.py /tmp/ranks-before.txt /tmp/ranks-after.txt /tmp/echo-before.txt /tmp/echo-after.txt\n",
+              "env": {
+                "ASH_TEST_LEGACY": "1"
+              },
+              "sha256": "5beb61521b173f0d677e1d13ef17c11d01e7636148360af6a14ac564ccc2e710",
+              "baseline_refs": [
+                [
+                  "78ef7d5cfbb0e61299780082c95484e8069e4cc2",
+                  "index.html >/tmp/before-balance.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "f74c2eccfc589c52bdef7c4ad0fd7602d5f4c7442f9408f658810abc53a29fcc",
+              "baseline_refs": [
+                [
+                  "78ef7d5cfbb0e61299780082c95484e8069e4cc2",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "boss-and-monster-state-screenshots",
+                "path": "boss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "55bdf59b4f6d5c98381a36eda5ae0add729c4b7fef43a9845b55c016e172f761"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-first-hunt.yml",
+      "name": "Phase 7 first hunt verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-first-hunt"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "First hunt opening, weapon contact and save loop",
+              "run": "python phase7_first_hunt_test.py",
+              "sha256": "078fc6027d786f9e85a765f99f3370695ed52928aa48645041535989e46c3ffc",
+              "baseline_refs": []
+            },
+            {
+              "name": "New pause menu screenshot and navigation checks",
+              "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html\npython phase7_menu_test.py /tmp/menu-before.html\n",
+              "sha256": "91211464273386b96b29cfd0e44c79f970a3cb5261df8ed1ab25ac07340dc7f4",
+              "baseline_refs": [
+                [
+                  "ffd828f0a8048ec450057878de8e769cc91d81ac",
+                  "index.html >/tmp/menu-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show ea98b0bdde5e7e39802711fb62b9c22fc5035fa1:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "4b2a3883c8e5c0e702c6043cafec28f35b3aa9ec1627a74235d33f9c5cbae18d",
+              "baseline_refs": [
+                [
+                  "ea98b0bdde5e7e39802711fb62b9c22fc5035fa1",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "first-hunt-and-regression-screenshots",
+                "path": "first-hunt-screenshots/\nmenu-screenshots/\nboss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "867835c4e933fe1226827535faa7cb8d14d173eec59e5286cff20bbaddd71a95"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-monster-art.yml",
+      "name": "Phase 7 monster art verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-monster-art"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "617f8677539dec423925cb611d1153152f8d754a1d840c8e55c2614bb0ef48e2",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show 6bd248e8f3642bd6f383c6e1337e317ca639f1de:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "6b7ba4fcdc21a8fc12f2b9fa123aba606de6242a3315fadaa0c965b9beabf5eb",
+              "baseline_refs": [
+                [
+                  "6bd248e8f3642bd6f383c6e1337e317ca639f1de",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "monster-state-screenshots",
+                "path": "monster-screenshots/",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "8d3533301eeb4a04bd22085f322413aa52cd80aa6f7e313c2ef5e2569ec2650d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-original-heroes.yml",
+      "name": "Phase 7 original hero form verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-original-heroes"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "Original hero model geometry and visible class identity",
+              "run": "node hero-form-test.mjs\ngit show 016189d996ce30d8cc552c3976ffe010a10c3c61:index.html >/tmp/hero-before.html\ngit show 016189d996ce30d8cc552c3976ffe010a10c3c61:knight.html >/tmp/hero-mobile-before.html\npython phase7_hero_form_test.py /tmp/hero-before.html /tmp/hero-mobile-before.html\n",
+              "sha256": "0d7dd335a0a259ca462197cf76cc16092f0b6e97d56a8de5630d00fcd13ac4ac",
+              "baseline_refs": [
+                [
+                  "016189d996ce30d8cc552c3976ffe010a10c3c61",
+                  "index.html >/tmp/hero-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Seven weapon styles actual contact and simulation equivalence",
+              "run": "node combat-presentation-test.mjs\ngit show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:index.html >/tmp/contact-before.html\ngit show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:knight.html >/tmp/contact-mobile-before.html\npython phase7_weapon_contact_test.py /tmp/contact-before.html /tmp/contact-mobile-before.html\n",
+              "sha256": "98a61903de0c03ce40f7b58338feedc19aa3064284a75bbaa7abce5731cf5d23",
+              "baseline_refs": [
+                [
+                  "7e0df4fb757da91319bfb56a9a511dd0758f6ec1",
+                  "index.html >/tmp/contact-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Briar asset unit and actual before/after six-pose renders",
+              "run": "node briar-wolf-test.mjs\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:index.html >/tmp/briar-before.html\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:knight.html >/tmp/briar-mobile-before.html\npython phase7_briar_art_test.py /tmp/briar-before.html /tmp/briar-mobile-before.html\n",
+              "sha256": "4d35bfeb18ba84b2d1ae152a8f5482ed4b6c886f4756adfe29543e3aae14e46a",
+              "baseline_refs": [
+                [
+                  "22034aa915bb622d4058030a3508a93fb2a14b92",
+                  "index.html >/tmp/briar-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Sunfall before and after screenshots, geometry and picking",
+              "run": "git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/sunfall-before.html\ngit show 91b69e3527c4a280bd23fc232756187664e2821e:knight.html >/tmp/sunfall-mobile-before.html\npython phase7_sunfall_art_test.py /tmp/sunfall-before.html /tmp/sunfall-mobile-before.html\n",
+              "sha256": "190166788fba69b23c2476508311b5c140661a55df6bce5a37d0dddb398c8ad0",
+              "baseline_refs": [
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "index.html >/tmp/"
+                ],
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "knight.html >/tmp/"
+                ]
+              ]
+            },
+            {
+              "name": "First hunt opening, weapon contact and save loop",
+              "run": "python phase7_first_hunt_test.py",
+              "sha256": "078fc6027d786f9e85a765f99f3370695ed52928aa48645041535989e46c3ffc",
+              "baseline_refs": []
+            },
+            {
+              "name": "New pause menu screenshot and navigation checks",
+              "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html\npython phase7_menu_test.py /tmp/menu-before.html\n",
+              "sha256": "91211464273386b96b29cfd0e44c79f970a3cb5261df8ed1ab25ac07340dc7f4",
+              "baseline_refs": [
+                [
+                  "ffd828f0a8048ec450057878de8e769cc91d81ac",
+                  "index.html >/tmp/menu-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show 016189d996ce30d8cc552c3976ffe010a10c3c61:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "d6a0a27a5c41aee190ca5ae8622b208022d408475c4c3d4c9d8e004220a2a834",
+              "baseline_refs": [
+                [
+                  "016189d996ce30d8cc552c3976ffe010a10c3c61",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "hero-form-and-regression-screenshots",
+                "path": "hero-design-screenshots/\ncombat-presentation-screenshots/\nbriar-screenshots/\nsunfall-screenshots/\nfirst-hunt-screenshots/\nmenu-screenshots/\nboss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "de2c0205e4e1a7af24382a26682ebd8401599aa95b53c5638c5a9e7f2745e80e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-polish.yml",
+      "name": "Phase 7 visual polish and balance verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-polish"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright && python -m playwright install --with-deps chromium",
+              "sha256": "21af8f0456ff1d7794bc9d202d9863712aab07cfde922f691847600006c6b461",
+              "baseline_refs": []
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "c534a7f5c4d6adc4c368916373c360b7fcbb67bf93d93daef1c9f8c6e31d6063",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Late-game balance sample (diagnostic only)",
+              "run": "git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html\npython phase7_balance.py /tmp/phase7-before.html | tee /tmp/before.txt\npython phase7_balance.py index.html | tee /tmp/after.txt\npython phase7_compare.py /tmp/before.txt /tmp/after.txt\n",
+              "env": {
+                "ASH_TEST_LEGACY": "1"
+              },
+              "sha256": "8d2e6f5ff6d10d35596568a0332468306ca5032d40484417b35a339144501597",
+              "baseline_refs": [
+                [
+                  "08a361e1535571dc2944ce4271e34512ae9ce79c",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Compare actual software-rendered frame loop",
+              "run": "git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html\npython phase7_profile.py --equipped /tmp/phase7-before.html index.html\n",
+              "sha256": "154f5c970c2aff85ad249d9bda2972a3cc3a23aab29087e92ce5d3d8b5dc545d",
+              "baseline_refs": [
+                [
+                  "08a361e1535571dc2944ce4271e34512ae9ce79c",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-premium-menu.yml",
+      "name": "Phase 7 premium menu verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-premium-menu"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "New pause menu screenshot and navigation checks",
+              "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html\npython phase7_menu_test.py /tmp/menu-before.html\n",
+              "sha256": "91211464273386b96b29cfd0e44c79f970a3cb5261df8ed1ab25ac07340dc7f4",
+              "baseline_refs": [
+                [
+                  "ffd828f0a8048ec450057878de8e769cc91d81ac",
+                  "index.html >/tmp/menu-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "631ab1eb34d58e6cf2ee25b4845197dfe6033277a8845ed87147cc38d18286c8",
+              "baseline_refs": [
+                [
+                  "ffd828f0a8048ec450057878de8e769cc91d81ac",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "menu-and-monster-state-screenshots",
+                "path": "menu-screenshots/\nboss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "f87383f0d581324b47a51329c91f1ae71c17bd9e03e368631f62fb8ab5d27b12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-recovery.yml",
+      "name": "Phase 7 recovery and quality verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-recovery"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright && python -m playwright install --with-deps chromium",
+              "sha256": "21af8f0456ff1d7794bc9d202d9863712aab07cfde922f691847600006c6b461",
+              "baseline_refs": []
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "6539648606fe9646f81a2cdfe4e305e64b83ff00c4603703ab36069603cf4cda",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Late-game balance sample (diagnostic only)",
+              "run": "python phase7_balance.py",
+              "sha256": "e04febf7961cc74a921e5f308ba6104e2822c64aa25d1e4f44c74d44b9763cd6",
+              "baseline_refs": []
+            },
+            {
+              "name": "Compare actual software-rendered frame loop",
+              "run": "git show 6347c6eb3cc64b001a7311b2dfcf4f0c761e8d07:index.html >/tmp/phase6-before.html\npython frame_profile.py --equipped /tmp/phase6-before.html index.html\n",
+              "sha256": "0735b1e8be338e0cb800bd863ce226f78876b4c8ea5d3b59b252cee521e27fae",
+              "baseline_refs": [
+                [
+                  "6347c6eb3cc64b001a7311b2dfcf4f0c761e8d07",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-static-render.yml",
+      "name": "Phase 7 static render verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-static-render"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Exact geometry/picking and actual minimap cache comparison",
+              "run": "git show 645c9b2970424f7fa8e92435f7488d116e1eafb1:index.html >/tmp/before-static.html\npython phase7_geometry.py /tmp/before-static.html index.html\npython phase7_minimap_test.py /tmp/before-static.html index.html\n",
+              "sha256": "95fe852e6cd91e0507926bb893faa3622d17d731135fe61891ca308458d06bee",
+              "baseline_refs": [
+                [
+                  "645c9b2970424f7fa8e92435f7488d116e1eafb1",
+                  "index.html >/tmp/before-"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show 645c9b2970424f7fa8e92435f7488d116e1eafb1:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "788babc78cb9395ae8c1ef8ffbe3db4f2182bb3a9d72da2f87507fa3deaae291",
+              "baseline_refs": [
+                [
+                  "645c9b2970424f7fa8e92435f7488d116e1eafb1",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "boss-and-monster-state-screenshots",
+                "path": "boss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "55bdf59b4f6d5c98381a36eda5ae0add729c4b7fef43a9845b55c016e172f761"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase7-weapon-contact.yml",
+      "name": "Phase 7 weapon contact verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase7-weapon-contact"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "Seven weapon styles actual contact and simulation equivalence",
+              "run": "node combat-presentation-test.mjs\ngit show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:index.html >/tmp/contact-before.html\ngit show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:knight.html >/tmp/contact-mobile-before.html\npython phase7_weapon_contact_test.py /tmp/contact-before.html /tmp/contact-mobile-before.html\n",
+              "sha256": "98a61903de0c03ce40f7b58338feedc19aa3064284a75bbaa7abce5731cf5d23",
+              "baseline_refs": [
+                [
+                  "7e0df4fb757da91319bfb56a9a511dd0758f6ec1",
+                  "index.html >/tmp/contact-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Briar asset unit and actual before/after six-pose renders",
+              "run": "node briar-wolf-test.mjs\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:index.html >/tmp/briar-before.html\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:knight.html >/tmp/briar-mobile-before.html\npython phase7_briar_art_test.py /tmp/briar-before.html /tmp/briar-mobile-before.html\n",
+              "sha256": "4d35bfeb18ba84b2d1ae152a8f5482ed4b6c886f4756adfe29543e3aae14e46a",
+              "baseline_refs": [
+                [
+                  "22034aa915bb622d4058030a3508a93fb2a14b92",
+                  "index.html >/tmp/briar-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Sunfall before and after screenshots, geometry and picking",
+              "run": "git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/sunfall-before.html\ngit show 91b69e3527c4a280bd23fc232756187664e2821e:knight.html >/tmp/sunfall-mobile-before.html\npython phase7_sunfall_art_test.py /tmp/sunfall-before.html /tmp/sunfall-mobile-before.html\n",
+              "sha256": "190166788fba69b23c2476508311b5c140661a55df6bce5a37d0dddb398c8ad0",
+              "baseline_refs": [
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "index.html >/tmp/"
+                ],
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "knight.html >/tmp/"
+                ]
+              ]
+            },
+            {
+              "name": "First hunt opening, weapon contact and save loop",
+              "run": "python phase7_first_hunt_test.py",
+              "sha256": "078fc6027d786f9e85a765f99f3370695ed52928aa48645041535989e46c3ffc",
+              "baseline_refs": []
+            },
+            {
+              "name": "New pause menu screenshot and navigation checks",
+              "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html\npython phase7_menu_test.py /tmp/menu-before.html\n",
+              "sha256": "91211464273386b96b29cfd0e44c79f970a3cb5261df8ed1ab25ac07340dc7f4",
+              "baseline_refs": [
+                [
+                  "ffd828f0a8048ec450057878de8e769cc91d81ac",
+                  "index.html >/tmp/menu-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "6e50ba7df2b2445fcc8557b14961777a101d3494397b1b298428ecb418a08698",
+              "baseline_refs": [
+                [
+                  "7e0df4fb757da91319bfb56a9a511dd0758f6ec1",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "weapon-contact-and-regression-screenshots",
+                "path": "combat-presentation-screenshots/\nbriar-screenshots/\nsunfall-screenshots/\nfirst-hunt-screenshots/\nmenu-screenshots/\nboss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "38ed524e17f8840f3234ac4e7463bfa274a462359013cc303e07ae356ac5e0a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase8-godfall.yml",
+      "name": "Phase 8 Godfall Vault verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase8-godfall-vault",
+            "engineering/phase8-integrated-atlas",
+            "engineering/phase8-unified-rehearsal",
+            "engineering/phase8-earned-cache"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "verify",
+          "runner": "ubuntu-latest",
+          "timeout": "40",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "88ae82a79305be1e7d5144a2f360ede26489fd302505697e2cc6e8cd4dc860c7",
+              "baseline_refs": []
+            },
+            {
+              "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+              "sha256": "cdb4763d7510426d1907a0a099e160003448abafdebb56a3b907db4d77f8bb2d",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow && python -m playwright install --with-deps chromium",
+              "sha256": "b76bbec163964ff3c527009a327df5a613dcd69014cb191b6485874ab856950d",
+              "baseline_refs": []
+            },
+            {
+              "name": "Godfall actual secret discovery, all guardian fights and soulbound reward",
+              "run": "node godfall-test.mjs\npython phase8_godfall_test.py\npython phase8_atlas_story_test.py\npython phase8_resonance_renderer_test.py\npython phase8_vault_balance.py\npython lane_a_test.py\ngit show 9ee9b10a921b68598f257a6d09b1578aeafa9087:index.html >/tmp/relic-before.html\ngit show 9ee9b10a921b68598f257a6d09b1578aeafa9087:knight.html >/tmp/relic-classic-before.html\npython phase8_relic_art_test.py /tmp/relic-before.html /tmp/relic-classic-before.html\npython phase8_relic_profile.py /tmp/relic-before.html\npython resonance_test.py\n",
+              "sha256": "30fbfc7c0bf39a5f897b50c4d6dbadd65688a3181fe452f8ab98db96928c37af",
+              "baseline_refs": [
+                [
+                  "9ee9b10a921b68598f257a6d09b1578aeafa9087",
+                  "index.html >/tmp/relic-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Historical and active combat balance gates",
+              "run": "git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html\ngit show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/endgame-before.html\ngit show 2c563c973d9dd447c0ebfae5ba4b0080344a8198:index.html >/tmp/main-resonance.html\npython phase8_combined_balance.py /tmp/phase7-before.html /tmp/endgame-before.html /tmp/main-resonance.html\npython lane_a_parity.py /tmp/main-resonance.html\n",
+              "sha256": "902089498a9dbc66c0084d5bcf20527b94e058bc0f5acba043a64f9195be3c8c",
+              "baseline_refs": [
+                [
+                  "08a361e1535571dc2944ce4271e34512ae9ce79c",
+                  "index.html >/tmp/pha"
+                ],
+                [
+                  "78ef7d5cfbb0e61299780082c95484e8069e4cc2",
+                  "index.html >/tmp/endgame-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "New cave profile and existing crypt comparison",
+              "run": "git show 87e83448667a8226e5dca9f355c4844868c6a92d:index.html >/tmp/godfall-before.html\npython phase8_godfall_profile.py /tmp/godfall-before.html\n",
+              "sha256": "904196ea690c50306e112dffafb28b7407ddc7a599d73913b55e97be67bf2f99",
+              "baseline_refs": [
+                [
+                  "87e83448667a8226e5dca9f355c4844868c6a92d",
+                  "index.html >/tmp/godfall-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "Original hero model geometry and visible class identity",
+              "run": "node hero-form-test.mjs\ngit show 016189d996ce30d8cc552c3976ffe010a10c3c61:index.html >/tmp/hero-before.html\ngit show 016189d996ce30d8cc552c3976ffe010a10c3c61:knight.html >/tmp/hero-mobile-before.html\npython phase7_hero_form_test.py /tmp/hero-before.html /tmp/hero-mobile-before.html\n",
+              "sha256": "0d7dd335a0a259ca462197cf76cc16092f0b6e97d56a8de5630d00fcd13ac4ac",
+              "baseline_refs": [
+                [
+                  "016189d996ce30d8cc552c3976ffe010a10c3c61",
+                  "index.html >/tmp/hero-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Seven weapon styles actual contact and simulation equivalence",
+              "run": "node combat-presentation-test.mjs\ngit show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:index.html >/tmp/contact-before.html\ngit show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:knight.html >/tmp/contact-mobile-before.html\npython phase7_weapon_contact_test.py /tmp/contact-before.html /tmp/contact-mobile-before.html\n",
+              "sha256": "98a61903de0c03ce40f7b58338feedc19aa3064284a75bbaa7abce5731cf5d23",
+              "baseline_refs": [
+                [
+                  "7e0df4fb757da91319bfb56a9a511dd0758f6ec1",
+                  "index.html >/tmp/contact-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Briar asset unit and actual before/after six-pose renders",
+              "run": "node briar-wolf-test.mjs\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:index.html >/tmp/briar-before.html\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:knight.html >/tmp/briar-mobile-before.html\npython phase7_briar_art_test.py /tmp/briar-before.html /tmp/briar-mobile-before.html\n",
+              "sha256": "4d35bfeb18ba84b2d1ae152a8f5482ed4b6c886f4756adfe29543e3aae14e46a",
+              "baseline_refs": [
+                [
+                  "22034aa915bb622d4058030a3508a93fb2a14b92",
+                  "index.html >/tmp/briar-before.html\ngit "
+                ]
+              ]
+            },
+            {
+              "name": "Sunfall before and after screenshots, geometry and picking",
+              "run": "git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/sunfall-before.html\ngit show 91b69e3527c4a280bd23fc232756187664e2821e:knight.html >/tmp/sunfall-mobile-before.html\npython phase7_sunfall_art_test.py /tmp/sunfall-before.html /tmp/sunfall-mobile-before.html\n",
+              "sha256": "190166788fba69b23c2476508311b5c140661a55df6bce5a37d0dddb398c8ad0",
+              "baseline_refs": [
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "index.html >/tmp/"
+                ],
+                [
+                  "91b69e3527c4a280bd23fc232756187664e2821e",
+                  "knight.html >/tmp/"
+                ]
+              ]
+            },
+            {
+              "name": "First hunt opening, weapon contact and save loop",
+              "run": "python phase7_first_hunt_test.py",
+              "sha256": "078fc6027d786f9e85a765f99f3370695ed52928aa48645041535989e46c3ffc",
+              "baseline_refs": []
+            },
+            {
+              "name": "New pause menu screenshot and navigation checks",
+              "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html\npython phase7_menu_test.py /tmp/menu-before.html\n",
+              "sha256": "91211464273386b96b29cfd0e44c79f970a3cb5261df8ed1ab25ac07340dc7f4",
+              "baseline_refs": [
+                [
+                  "ffd828f0a8048ec450057878de8e769cc91d81ac",
+                  "index.html >/tmp/menu-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "name": "New recovery and launch regressions",
+              "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+              "sha256": "40a38248b22f18178e76113e1d10aa50e664a87a1087b99fba46cc866cf0fa1f",
+              "baseline_refs": []
+            },
+            {
+              "name": "Core, story and economy regression",
+              "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+              "sha256": "01a2231978c6b465ae3fb8f7b317bbafc880259cbe38dc424aa5a1260b21dfcb",
+              "baseline_refs": [
+                [
+                  "58e9365f8a64c153eac27d5189fb7b31999207e4",
+                  "index.html >/tmp/pha"
+                ]
+              ]
+            },
+            {
+              "name": "Same-resolution baseline and regional frame profiles",
+              "run": "git show 87e83448667a8226e5dca9f355c4844868c6a92d:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+              "sha256": "0280a4de262a867d32eef1e2b18d824bce444140b7f7b7cff17a17528c5ae98d",
+              "baseline_refs": [
+                [
+                  "87e83448667a8226e5dca9f355c4844868c6a92d",
+                  "index.html >/tmp/before-mon"
+                ]
+              ]
+            },
+            {
+              "name": "Save rendered monster contact sheets",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "godfall-and-regression-screenshots",
+                "path": "relic-art-proof/\ngodfall-onlevel.json\natlas-proof/\ngodfall-screenshots/\nhero-design-screenshots/\ncombat-presentation-screenshots/\nbriar-screenshots/\nsunfall-screenshots/\nfirst-hunt-screenshots/\nmenu-screenshots/\nboss-screenshots/\nmonster-screenshots/\n",
+                "if-no-files-found": "warn"
+              },
+              "if": "always()",
+              "sha256": "751f800d7b2f86ef402f7019660a1c71be9e99226143fce021d2c906250df2b2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/phase9-moonwell.yml",
+      "name": "Phase 9 Moonwell ordered quest proof",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/phase9-moonwell"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "proof",
+          "runner": "ubuntu-latest",
+          "timeout": "20",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "a365c238ea3d5d2debb3978fb0ce612c12edb5e939f014a5587b0bfa90c4513e",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright pillow",
+              "sha256": "004b525d26ea565ed18e74fe10317da8c5c565ac3fb680571efa1b06c71a657d",
+              "baseline_refs": []
+            },
+            {
+              "name": "Reuse installed browser when present",
+              "run": "CHROME=$(command -v google-chrome || command -v chromium || true)\nif [ -n \"$CHROME\" ]; then echo \"CHROME_PATH=$CHROME\" >> \"$GITHUB_ENV\"; \"$CHROME\" --version; else python -m playwright install --with-deps chromium; fi\n",
+              "sha256": "5c5e1c173e73ae33024d43c029b26bba82d23e70f1f7e360203023ad30c470ef",
+              "baseline_refs": []
+            },
+            {
+              "run": "python phase9_moonwell_test.py && python phase9_moonwell_ambient.py && python phase8_godfall_test.py && python save_test.py",
+              "sha256": "9c8ed5c0bb1d66ecda70cbd9a3e690dbabfd9990378efa1f8cf4ddaf07d2dd6e",
+              "baseline_refs": []
+            },
+            {
+              "name": "Matched Moonwell overlay frame cost",
+              "run": "git show f982135015578d66bcc07327501664960c3149ee:index.html >/tmp/moon-before.html\npython phase9_moonwell_profile.py /tmp/moon-before.html\n",
+              "sha256": "cea9534c15ebaeeb2e04db9dfa883bf5acf526624f3e279a5176c0aeda251e18",
+              "baseline_refs": [
+                [
+                  "f982135015578d66bcc07327501664960c3149ee",
+                  "index.html >/tmp/moon-before.html\npython pha"
+                ]
+              ]
+            },
+            {
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "moonwell-proof",
+                "path": "moonwell-proof/\ngodfall-screenshots/\nindex.html\nknight.html\n"
+              },
+              "if": "always()",
+              "sha256": "6a574dd2eba2e57e5716a2d303abf6d5f8bb7304b14f5c4c79f5ae3a63a49995"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/playtest-capture.yml",
+      "name": "Local opt-in device diagnostics verification",
+      "trigger": {
+        "push": {
+          "branches": [
+            "engineering/local-device-diagnostics"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": [
+        {
+          "id": "proof",
+          "runner": "ubuntu-latest",
+          "timeout": "16",
+          "env": {},
+          "steps": [
+            {
+              "uses": "actions/checkout@v4",
+              "with": {
+                "fetch-depth": "0"
+              },
+              "sha256": "c0783997f07b40cfcb52ec4e9d2df902ea1447652acaf650a612895920476ccd"
+            },
+            {
+              "uses": "actions/setup-node@v4",
+              "with": {
+                "node-version": "22"
+              },
+              "sha256": "08ae82f189d7892a3c8f5ad8a4983f753c79ff7896b46df10d9d2ba733e6a193"
+            },
+            {
+              "uses": "actions/setup-python@v5",
+              "with": {
+                "python-version": "3.12"
+              },
+              "sha256": "d48c345387114ad615ac7612c66f08d83c88ee46d7d847713f1f51926b7475d2"
+            },
+            {
+              "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+              "sha256": "fcc5aba2b15a7b465685a65bab22e89e2fa2706a12adcb7d9f003497134a1ba9",
+              "baseline_refs": []
+            },
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y imagemagick",
+              "sha256": "863134b60423dcf5c84be88930590bb76ea3b4f90bb816dda826169b9f57b581",
+              "baseline_refs": []
+            },
+            {
+              "run": "node playtest-capture-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+              "sha256": "4886cab42a63a1a7ac79a94d14eceec503dfa61eef93058a2ff9e91207ab4ece",
+              "baseline_refs": []
+            },
+            {
+              "run": "pip install playwright",
+              "sha256": "7fed9052f56800830c0813d9e5b5f739ea7afed2f1160042fae3b480c91ce11c",
+              "baseline_refs": []
+            },
+            {
+              "name": "Reuse installed browser when present",
+              "run": "CHROME=$(command -v google-chrome || command -v chromium || true)\nif [ -n \"$CHROME\" ]; then echo \"CHROME_PATH=$CHROME\" >> \"$GITHUB_ENV\"; \"$CHROME\" --version; else python -m playwright install --with-deps chromium; fi\n",
+              "sha256": "5c5e1c173e73ae33024d43c029b26bba82d23e70f1f7e360203023ad30c470ef",
+              "baseline_refs": []
+            },
+            {
+              "run": "python playtest_capture_browser.py",
+              "sha256": "e8addaae56feb71fe82f3fd7ca5aeb236ef7486a7d8f8352a8b1ea087a32428a",
+              "baseline_refs": []
+            },
+            {
+              "name": "Matched scene local timing overhead",
+              "run": "git show 79e95bb067b9393ae8b0b6de4af0131c7d612725:index.html >/tmp/diagnostics-before.html\npython playtest_capture_profile.py /tmp/diagnostics-before.html\n",
+              "sha256": "3ce25f8d81e1989d567cb24bcd88de30cb08a1f44d0bce0c59ad78dd6852b0fa",
+              "baseline_refs": [
+                [
+                  "79e95bb067b9393ae8b0b6de4af0131c7d612725",
+                  "index.html >/tmp/diagno"
+                ]
+              ]
+            },
+            {
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "diagnostics-build",
+                "path": "index.html\nknight.html\n"
+              },
+              "if": "always()",
+              "sha256": "1610525526f649b2a308ba0ddc97533b0cf82d0ae0eb9d4154c0252b49c60a3b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
