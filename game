@@ -1006,10 +1006,10 @@ function say(t){notice.textContent=t;toast=2.2}
 function reset(){steering=null;assisted=null;buffer=null;keys={};held={};target=null;joy=[0,0];knob.style.transform=''}
 function resume(){let wasOpen=!modal.hidden;modal.hidden=true;live=!!p;last=null;reset();if(wasOpen&&menuOrigin?.isConnected&&!menuOrigin.closest('[hidden]'))menuOrigin.focus()}
 let menuOrigin=null
-function show(s){if(modal.hidden)menuOrigin=document.activeElement;live=false;reset();panel.innerHTML=s;panel.classList.toggle('pause-shell',s.startsWith('<section class="pause-root">'));panel.classList.toggle('inventory-shell',s.startsWith('<section class="inventory-screen">'));modal.hidden=false;panel.scrollTop=0;panel.setAttribute('aria-label',panel.querySelector('h2')?.textContent||'Ashveil menu');panel.focus()}
+function show(s){if(modal.hidden)menuOrigin=document.activeElement;live=false;reset();panel.innerHTML=s;panel.classList.toggle('pause-shell',s.startsWith('<section class="pause-root">'));panel.classList.toggle('inventory-shell',s.startsWith('<section class="inventory-screen"'));modal.hidden=false;panel.scrollTop=0;panel.setAttribute('aria-label',panel.querySelector('h2')?.textContent||'Ashveil menu');panel.focus()}
 panel.addEventListener('keydown',e=>{
  if(e.key!=='Tab')return
- const els=[...panel.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),summary')].filter(x=>!x.hidden)
+ const els=[...panel.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),summary')].filter(x=>!x.hidden&&x.getClientRects().length)
  if(!els.length){e.preventDefault();return}
  let i=els.indexOf(document.activeElement)
  if(i<0||!e.shiftKey&&i===els.length-1||e.shiftKey&&i===0){e.preventDefault();els[e.shiftKey?els.length-1:0].focus()}

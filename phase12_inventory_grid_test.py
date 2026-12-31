@@ -24,6 +24,7 @@ with sync_playwright() as pw:
   assert a.locator('#inv-grid button').count()==24 and a.get_by_role('button',name='Equip',exact=True).count()==1
   assert a.locator('[data-pack-index="0"]').get_attribute('aria-pressed')=='true'
   assert a.evaluate("""()=>{let p=document.getElementById('panel'),r=p.getBoundingClientRect();return p.scrollWidth<=p.clientWidth+2&&r.width<=innerWidth+1&&r.height<=innerHeight+1&&[...p.querySelectorAll('.inv-tile,.inv-nav button,.inv-detail-actions button')].every(b=>{let q=b.getBoundingClientRect();return q.width>=44&&q.height>=44})}"""),name
+  assert a.evaluate("()=>{let q=document.querySelector('#inv-grid button').getBoundingClientRect();return q.top>=0&&q.bottom<=innerHeight}"),name+' first pack tile below initial viewport'
   a.wait_for_timeout(250);a.screenshot(path=str(root/f'{name}-after.png'))
   def choose(i):
    btn=a.locator(f'[data-pack-index="{i}"]')
@@ -47,7 +48,11 @@ with sync_playwright() as pw:
   choose(0);gold=a.evaluate('p.gold');a.get_by_role('button',name='Sell · 12',exact=True).click();assert a.evaluate('[p.gold,p.pack.length]')==[gold+12,23]
   i=a.evaluate('p.pack.findIndex(x=>x[1]===3)');choose(i);before=a.evaluate('encode(p)');a.once('dialog',lambda d:d.dismiss());a.get_by_role('button',name=re.compile('^Sell')).click();assert a.evaluate('encode(p)')==before
   i=a.evaluate('p.pack.findIndex(x=>x[1]===5)');choose(i);assert a.get_by_role('button',name='Soulbound',exact=True).is_disabled()
+  compact=a.locator('.inv-tabs').is_visible()
+  if compact:
+   a.locator('[data-inv-tab="equipped"]').click();assert not a.locator('#inv-grid').is_visible() and a.locator('.inv-equipped').is_visible();a.screenshot(path=str(root/f'{name}-equipped.png'))
   gold=a.evaluate('p.gold');a.locator('.inv-slot').nth(1).get_by_role('button',name='Temper · 180 gold',exact=True).click();assert a.evaluate('[p.worn[1],p.gold]')==[[1,3,6,3],gold-180]
+  if compact:a.locator('[data-inv-tab="pack"]').click();assert a.locator('#inv-grid').is_visible()
   a.get_by_role('button',name='Lost loot · 1',exact=True).click();a.get_by_role('button',name='Collect',exact=True).first.click();assert a.evaluate('[p.pack.length,p.floorLoot.length]')==[24,0]
   a.get_by_role('button',name=re.compile('^Pack')).first.click();assert a.locator('#inv-grid button').count()==24
   latency=a.evaluate("""()=>{let before=encode(p),times=[];for(let i=0;i<72;i++){let t=performance.now();selectInventory(i%p.pack.length);times.push(performance.now()-t)}times.sort((a,b)=>a-b);return {p95:times[Math.ceil(times.length*.95)-1],unchanged:before===encode(p)}}""")

@@ -57,3 +57,26 @@
 .inv-empty{color:#bcb7ae;font-size:12px}
 @media(max-width:570px){.inventory-screen{padding:12px}.inv-header h2{font-size:24px}.inv-stats div{padding:6px 8px}.inventory-screen .inv-slot{padding:7px}.inv-icon{width:32px;height:32px}.inv-slot-top{gap:3px}.inv-slot-top small{font-size:10px}.inv-slot-top strong{font-size:11px}.inv-slot-name{font-size:12px}.inv-body{grid-template-columns:1fr;gap:9px}.inv-detail{grid-column:1;grid-row:1;padding:10px}.inv-pack{grid-column:1;grid-row:2}.inv-grid{grid-template-columns:repeat(auto-fill,minmax(65px,1fr))}.inventory-screen .inv-tile{min-height:70px}.inv-utility{margin:9px 0}.inv-utility details{flex-basis:100%;min-width:0}.inventory-screen summary{min-height:44px}}
 @media(max-height:470px) and (min-width:670px){.inventory-screen{padding:10px 14px}.inv-header{padding-bottom:6px}.inv-header h2{font-size:23px}.inv-stats{margin:6px 0}.inv-stats div{padding:5px 8px}.inventory-screen .inv-slot{padding:6px}.inv-slot-top .inv-icon{width:30px;height:30px}.inv-utility{margin:7px 0}.inventory-screen .inv-tile{min-height:64px}.inv-tile .inv-icon{width:30px;height:30px}.inv-detail{padding:9px}}
+
+/* Compact screens put the useful pack grid first, not a stacked equipment wall. */
+.inventory-screen small{letter-spacing:0;text-transform:none}
+.inv-header small{letter-spacing:.12em}
+.inv-tabs{display:none}
+.inv-tabs button[aria-pressed=true]{background:linear-gradient(#674f32,#352b23);border-color:#e2b875;color:#fff0c8}
+@media(max-width:570px),(max-height:470px){
+ .inv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}
+ .inv-tabs button{padding:7px 10px;background:#1c2029;border-color:#66533e}
+ .inventory-screen[data-inventory-tab=pack] .inv-equipped{display:none}
+ .inventory-screen[data-inventory-tab=equipped] .inv-body{display:none}
+ .inv-utility{margin:7px 0}
+ .inv-utility details{flex:1;min-width:66px;font-size:12px}
+ .inv-grid{max-height:260px;max-height:min(33dvh,260px);overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 3px;scrollbar-width:thin}
+ .inv-tile small{font-size:11px!important}
+}
+@media(max-width:570px){
+ .inv-header{padding-bottom:6px}.inv-stats{margin:6px 0}.inv-stats div{padding:5px 8px}.inv-stats b{font-size:17px}
+ .inv-equipped{grid-template-columns:1fr;gap:7px}.inventory-screen .inv-slot{padding:9px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:9px}.inv-slot-top{grid-column:1/-1}.inv-slot-name{grid-column:1/-1;font-size:14px}.inv-slot span,.inv-slot small,.inv-slot details{grid-column:1/-1}.inv-temper{grid-column:1/-1;width:auto;justify-self:start;padding:7px 13px!important}
+ .inv-pack{grid-column:1;grid-row:1}.inv-detail{grid-column:1;grid-row:2}.inv-detail-head h3{font-size:16px}.inv-compare small{font-size:11px}
+ .inv-utility details{flex-basis:auto}
+}
+@media(max-height:470px) and (min-width:670px){.inv-grid{max-height:165px;max-height:min(42dvh,165px)}.inv-detail{max-height:210px;overflow:auto}.inv-tabs{margin:5px 0}.inv-utility{margin:5px 0}}
