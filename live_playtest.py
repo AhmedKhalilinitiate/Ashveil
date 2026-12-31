@@ -1,0 +1,91 @@
+"""Play the public live deployment with real browser inputs in isolated profiles.
+No page-state mutation, no game-loop injection, no existing user saves.
+"""
+import os,re,time,json,hashlib,urllib.request,base64
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from PIL import Image,ImageDraw
+root=Path('live-playtest');root.mkdir(exist_ok=True)
+BASE='https://ahmedkhalilinitiate.github.io/Ashveil/'
+routes=[('desktop','index.html',844,540,'Cinder Knight','093e47147f26f3cee23d2a0d6d592c781dfae3b4'),('touch','knight.html',390,844,'Frostweaver','0bd3e6926050824232418fbe7ab1ddd4f876c529')]
+def fetch_hash(url):
+ with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
+ return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
+def state(a):
+ return a.evaluate("""()=>{if(!p)return {active:false};return {active:live,renderer:view3()?'WebGL':'Classic',x:Math.round(p.x),y:Math.round(p.y),level:p.l,hp:Math.ceil(p.hp),maxhp:life(),kills:p.kills,pack:p.pack.length,ground:p.floorLoot.length,gold:p.gold,xp:p.xp,here:here(),riposte:riposte>0,dodgeCue:!!document.querySelector('.evade-now'),fault:runtimeFault,simulationTime:+time.toFixed(2),hazard:!!mobs.find(m=>m.cast),visibleLoot:tagsOnFloor.map(v=>({x:v.X,y:v.Y})),goal:goal.innerText,frameDropped:+frameDropped.toFixed(3)}}""")
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
+ results=[]
+ for name,page,w,h,hero,expected in routes:
+  url=BASE+page+'?v=f982135';actual=fetch_hash(url)
+  if actual!=expected:raise RuntimeError(f'Live page changed from planned base: {page} {actual}')
+  a=b.new_page(viewport={'width':w,'height':h},has_touch=name=='touch',is_mobile=name=='touch')
+  errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
+  t0=time.monotonic();events=[]
+  def note(event):
+   v=state(a);events.append({'event':event,'wallSeconds':round(time.monotonic()-t0,2),'state':v});print('PLAYTEST_EVENT',name,event,v,flush=True)
+   return v
+  def shot(label):a.screenshot(path=str(root/f'{name}-{label}.png'))
+  def move(dx,ms):
+   if name=='desktop':
+    key='a' if dx<0 else 'd';a.keyboard.down(key);a.wait_for_timeout(ms);a.keyboard.up(key)
+   else:
+    rect=a.locator('#stick').bounding_box();x=rect['x']+rect['width']/2;y=rect['y']+rect['height']/2
+    c=a.context.new_cdp_session(a);c.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
+    c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+dx*47,'y':y,'id':1}]})
+    a.wait_for_timeout(ms);c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});c.detach()
+  a.goto(url,wait_until='load',timeout=60000)
+  a.get_by_role('button',name=re.compile(hero)).first.click()
+  a.locator('#starting').wait_for(state='hidden',timeout=30000)
+  a.wait_for_timeout(500);note('fresh hero loaded');shot('spawn')
+  move(-1,850);a.wait_for_timeout(300);note('west road');shot('road')
+  if name=='desktop':a.keyboard.down('j')
+  attack_start=time.monotonic();dodges=0;firstCue=False
+  while time.monotonic()-attack_start<40:
+   v=state(a)
+   if v['fault'] or v['kills']>=1 or not v['active']:break
+   if v['dodgeCue']:
+    if not firstCue:shot('danger');firstCue=True
+    if name=='desktop':a.keyboard.press('Space')
+    else:a.locator('#actions button').nth(1).tap()
+    dodges+=1
+   elif name=='touch':a.locator('#actions button').nth(3).tap()
+   a.wait_for_timeout(100)
+  if name=='desktop':a.keyboard.up('j')
+  v=note('first encounter ended');shot('combat')
+  if v['ground']:
+   for tries in range(6):
+    if name=='desktop':a.keyboard.press('e')
+    else:
+     v=state(a);visible=[q for q in v['visibleLoot'] if 0<q['x']<w and 0<q['y']<h]
+     if visible:a.touchscreen.tap(visible[0]['x'],visible[0]['y'])
+    a.wait_for_timeout(220)
+    if state(a)['pack']>0:break
+  v=note('loot pickup');shot('loot')
+  a.locator('#bag').click()
+  a.get_by_role('button',name=re.compile('^Pack')).first.click();shot('pack')
+  note('pack menu')
+  a.get_by_role('button',name='Hero',exact=True).first.click()
+  a.get_by_role('button',name='Journey',exact=True).click()
+  a.get_by_role('button',name='Atlas & field guide',exact=True).click();shot('atlas')
+  note('atlas menu')
+  a.get_by_role('button',name='Resume',exact=True).click()
+  for i in range(6):
+   v=state(a)
+   if v['here'] or not v['active']:break
+   move(1 if v['x']<0 else -1,300)
+  a.wait_for_timeout(500);v=note('sanctuary return');shot('return')
+  results.append({'mode':name,'url':url,'liveBlob':actual,'dodgesRequested':dodges,'events':events,'pageErrors':errors,'completedFirstHunt':v['kills']>0 and v['pack']>0 and not v['fault']})
+  a.close()
+ b.close()
+(root/'report.json').write_text(json.dumps(results,indent=2))
+canvas=Image.new('RGB',(1040,6*280),'#11171b');d=ImageDraw.Draw(canvas)
+for j,label in enumerate(['spawn','road','combat','loot','pack','atlas']):
+ for i,(name,*_) in enumerate(routes):
+  path=root/f'{name}-{label}.png'
+  if not path.exists():continue
+  im=Image.open(path).convert('RGB');im.thumbnail((510,255));canvas.paste(im,(i*520+(520-im.width)//2,j*280+25));d.text((i*520+8,j*280+5),f'{name} {label}',fill='#e5d8ac')
+out=root/'Ashveil-Live-Playtest.jpg';canvas.save(out,quality=72)
+enc=base64.b64encode(out.read_bytes()).decode()
+for i in range(0,len(enc),7000):print('LIVEPLAY_B64:'+enc[i:i+7000],flush=True)
+for r in results:print('LIVEPLAY_RESULT',r['mode'],r['completedFirstHunt'],r['dodgesRequested'],r['pageErrors'],flush=True)

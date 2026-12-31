@@ -1,0 +1,26 @@
+name: Actual live ARPG playtest assessment
+on:
+  push:
+    branches: [research/live-arpg-playtest]
+permissions:
+  contents: read
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Reuse installed browser when present
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; "$CHROME" --version; else python -m playwright install --with-deps chromium; fi
+      - run: python live_playtest.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-playtest
+          path: live-playtest/
