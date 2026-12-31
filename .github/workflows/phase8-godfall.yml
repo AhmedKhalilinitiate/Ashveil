@@ -1,28 +1,119 @@
-name: Generate isolated integrated atlas
+name: Phase 8 Godfall Vault verification
 on:
   push:
-    branches: [engineering/phase8-integrated-atlas]
+    branches: [engineering/phase8-godfall-vault, engineering/phase8-integrated-atlas]
+  pull_request:
+    branches: [main]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: engineering/phase8-integrated-atlas
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
-      - run: node build.mjs && node mobile.mjs && node godfall-test.mjs
-      - name: Commit only generated pages on own branch
+      - run: node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
+      - run: node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Godfall actual secret discovery, all guardian fights and soulbound reward
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html knight.html
-          git diff --cached --quiet || git commit -m "Regenerate integrated atlas entry points"
-          git push origin HEAD:engineering/phase8-integrated-atlas
+          node godfall-test.mjs
+          python phase8_godfall_test.py
+          python phase8_atlas_story_test.py
+          python phase8_resonance_renderer_test.py
+      - name: Historical and active combat balance gates
+        run: |
+          git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html
+          git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/endgame-before.html
+          git show 2c563c973d9dd447c0ebfae5ba4b0080344a8198:index.html >/tmp/main-resonance.html
+          python phase8_combined_balance.py /tmp/phase7-before.html /tmp/endgame-before.html /tmp/main-resonance.html
+      - name: New cave profile and existing crypt comparison
+        run: |
+          git show 87e83448667a8226e5dca9f355c4844868c6a92d:index.html >/tmp/godfall-before.html
+          python phase8_godfall_profile.py /tmp/godfall-before.html
+      - name: Original hero model geometry and visible class identity
+        run: |
+          node hero-form-test.mjs
+          git show 016189d996ce30d8cc552c3976ffe010a10c3c61:index.html >/tmp/hero-before.html
+          git show 016189d996ce30d8cc552c3976ffe010a10c3c61:knight.html >/tmp/hero-mobile-before.html
+          python phase7_hero_form_test.py /tmp/hero-before.html /tmp/hero-mobile-before.html
+      - name: Seven weapon styles actual contact and simulation equivalence
+        run: |
+          node combat-presentation-test.mjs
+          git show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:index.html >/tmp/contact-before.html
+          git show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:knight.html >/tmp/contact-mobile-before.html
+          python phase7_weapon_contact_test.py /tmp/contact-before.html /tmp/contact-mobile-before.html
+      - name: Briar asset unit and actual before/after six-pose renders
+        run: |
+          node briar-wolf-test.mjs
+          git show 22034aa915bb622d4058030a3508a93fb2a14b92:index.html >/tmp/briar-before.html
+          git show 22034aa915bb622d4058030a3508a93fb2a14b92:knight.html >/tmp/briar-mobile-before.html
+          python phase7_briar_art_test.py /tmp/briar-before.html /tmp/briar-mobile-before.html
+      - name: Sunfall before and after screenshots, geometry and picking
+        run: |
+          git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/sunfall-before.html
+          git show 91b69e3527c4a280bd23fc232756187664e2821e:knight.html >/tmp/sunfall-mobile-before.html
+          python phase7_sunfall_art_test.py /tmp/sunfall-before.html /tmp/sunfall-mobile-before.html
+      - name: First hunt opening, weapon contact and save loop
+        run: python phase7_first_hunt_test.py
+      - name: New pause menu screenshot and navigation checks
+        run: |
+          git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html
+          python phase7_menu_test.py /tmp/menu-before.html
+      - name: New recovery and launch regressions
+        run: |
+          python phase7_boss_art_test.py
+          python phase7_echo_reward_test.py
+          python phase7_monster_art_test.py
+          python phase7_ux_test.py
+          python phase7_visual_test.py
+          python phase7_recovery_test.py
+          python focus_test.py
+          python launch_test.py
+          python mobile_test.py
+      - name: Core, story and economy regression
+        run: |
+          set -e
+          for test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do
+            echo "::group::$test"
+            if [ "$test" = spellcraft_browser_test.py ]; then
+              git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html
+              python "$test" /tmp/phase3-before.html
+            else
+              python "$test"
+            fi
+            echo "::endgroup::"
+          done
+      - name: Same-resolution baseline and regional frame profiles
+        run: |
+          git show 87e83448667a8226e5dca9f355c4844868c6a92d:index.html >/tmp/before-monsters.html
+          python phase7_profile.py --equipped /tmp/before-monsters.html index.html
+          python phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html
+          python phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html
+      - name: Save rendered monster contact sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godfall-and-regression-screenshots
+          path: |
+            atlas-proof/
+            godfall-screenshots/
+            hero-design-screenshots/
+            combat-presentation-screenshots/
+            briar-screenshots/
+            sunfall-screenshots/
+            first-hunt-screenshots/
+            menu-screenshots/
+            boss-screenshots/
+            monster-screenshots/
+          if-no-files-found: warn
