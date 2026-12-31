@@ -1,0 +1,3450 @@
+{
+  "schema": "ashveil.ci.shadow.v1",
+  "sourceCommit": "614b17ea01aed654d1fb0361be7bb2a92cc6bb7e",
+  "baselinePrHead": "1036e43991abd7ddabca15842e02ce40f89cae13",
+  "baselinePullBase": "84be7ad1ecd2363adb06724560d0bee5b2936073",
+  "expectedFiles": {
+    "index.html": "f38e44a3bb18161ba808e8beed801527f82194ca",
+    "knight.html": "22b6aabb8ffdbde4f72d0a26c8c3a4997b9cd2c5"
+  },
+  "groups": [
+    {
+      "id": 0,
+      "runner": "ubuntu-latest",
+      "env": {},
+      "setup": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright pillow"
+        },
+        {
+          "run": "CHROME=$(command -v google-chrome || command -v chromium || true)\nif [ -n \"$CHROME\" ]; then echo \"CHROME_PATH=$CHROME\" >> \"$GITHUB_ENV\"; \"$CHROME\" --version; else python -m playwright install --with-deps chromium; fi\n"
+        }
+      ],
+      "ids": [
+        "t002",
+        "t003",
+        "t004",
+        "t056",
+        "t057"
+      ],
+      "workflows": [
+        ".github/workflows/economy-balance.yml",
+        ".github/workflows/phase9-moonwell.yml"
+      ]
+    },
+    {
+      "id": 1,
+      "runner": "ubuntu-latest",
+      "env": {},
+      "setup": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "ref": "${{ github.event.pull_request.head.sha }}",
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        }
+      ],
+      "ids": [
+        "t007",
+        "t008",
+        "t009",
+        "t010",
+        "t011"
+      ],
+      "workflows": [
+        ".github/workflows/lane-a-hunt.yml"
+      ]
+    },
+    {
+      "id": 2,
+      "runner": "ubuntu-latest",
+      "env": {},
+      "setup": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        }
+      ],
+      "ids": [
+        "t013"
+      ],
+      "workflows": [
+        ".github/workflows/phase2-frame.yml"
+      ]
+    },
+    {
+      "id": 3,
+      "runner": "ubuntu-latest",
+      "env": {},
+      "setup": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        }
+      ],
+      "ids": [
+        "t015",
+        "t016",
+        "t018",
+        "t019"
+      ],
+      "workflows": [
+        ".github/workflows/phase3-archive.yml",
+        ".github/workflows/phase4-seal-forge.yml"
+      ]
+    },
+    {
+      "id": 4,
+      "runner": "ubuntu-latest",
+      "env": {},
+      "setup": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright pillow && python -m playwright install --with-deps chromium"
+        }
+      ],
+      "ids": [
+        "t020",
+        "t021",
+        "t022",
+        "t023",
+        "t024",
+        "t025",
+        "t026",
+        "t027",
+        "t033",
+        "t034",
+        "t035",
+        "t036",
+        "t037",
+        "t038",
+        "t039",
+        "t040",
+        "t044",
+        "t048",
+        "t049",
+        "t050",
+        "t051",
+        "t052",
+        "t053",
+        "t054"
+      ],
+      "workflows": [
+        ".github/workflows/phase7-authored-sunfall.yml",
+        ".github/workflows/phase7-briar-art.yml",
+        ".github/workflows/phase7-endgame-bosses.yml",
+        ".github/workflows/phase7-first-hunt.yml",
+        ".github/workflows/phase7-monster-art.yml",
+        ".github/workflows/phase7-original-heroes.yml",
+        ".github/workflows/phase7-premium-menu.yml",
+        ".github/workflows/phase7-static-render.yml",
+        ".github/workflows/phase7-weapon-contact.yml",
+        ".github/workflows/phase8-godfall.yml"
+      ]
+    },
+    {
+      "id": 5,
+      "runner": "ubuntu-latest",
+      "env": {},
+      "setup": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        }
+      ],
+      "ids": [
+        "t028",
+        "t029",
+        "t030",
+        "t031",
+        "t032",
+        "t041",
+        "t042",
+        "t043",
+        "t045",
+        "t046",
+        "t047"
+      ],
+      "workflows": [
+        ".github/workflows/phase7-core.yml",
+        ".github/workflows/phase7-polish.yml",
+        ".github/workflows/phase7-recovery.yml"
+      ]
+    },
+    {
+      "id": 6,
+      "runner": "ubuntu-latest",
+      "env": {},
+      "setup": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright"
+        },
+        {
+          "run": "CHROME=$(command -v google-chrome || command -v chromium || true)\nif [ -n \"$CHROME\" ]; then echo \"CHROME_PATH=$CHROME\" >> \"$GITHUB_ENV\"; \"$CHROME\" --version; else python -m playwright install --with-deps chromium; fi\n"
+        }
+      ],
+      "ids": [
+        "t059",
+        "t060"
+      ],
+      "workflows": [
+        ".github/workflows/playtest-capture.yml"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t001",
+      "scope": "build",
+      "profile": 0,
+      "run": "node economy-rules-test.mjs && node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "node economy-rules-test.mjs && node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+      "origins": [
+        {
+          "workflow": ".github/workflows/economy-balance.yml",
+          "stepName": "node economy-rules-test.mjs && node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "index.html",
+        "knight.html",
+        "repeat-baseline.json",
+        "repeat-candidate.json",
+        "economy-baseline.json",
+        "economy-candidate.json"
+      ],
+      "durations": [
+        1
+      ]
+    },
+    {
+      "id": "t002",
+      "scope": "profile-0",
+      "profile": 0,
+      "run": "git show 84be7ad1ecd2363adb06724560d0bee5b2936073:index.html >/tmp/economy-before.html\npython economy_reward_contract.py /tmp/economy-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Actual reward domains and exact existing hero encoding",
+      "origins": [
+        {
+          "workflow": ".github/workflows/economy-balance.yml",
+          "stepName": "Actual reward domains and exact existing hero encoding",
+          "env": {},
+          "baselineRefs": [
+            [
+              "84be7ad1ecd2363adb06724560d0bee5b2936073",
+              "index.html >/tmp/economy-before.html\npython economy_reward_contract.py /tmp/economy-before.html\n"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "index.html",
+        "knight.html",
+        "repeat-baseline.json",
+        "repeat-candidate.json",
+        "economy-baseline.json",
+        "economy-candidate.json"
+      ],
+      "durations": [
+        1
+      ]
+    },
+    {
+      "id": "t003",
+      "scope": "profile-0",
+      "profile": 0,
+      "run": "ECONOMY_PAGE=/tmp/economy-before.html ECONOMY_SEEDS=13,13 ECONOMY_ASSERT_REPEAT=1 ECONOMY_LABEL=repeat-baseline ECONOMY_OUT=repeat-baseline.json python economy_pacing_audit.py\nECONOMY_SEEDS=13,13 ECONOMY_ASSERT_REPEAT=1 ECONOMY_LABEL=repeat-candidate ECONOMY_OUT=repeat-candidate.json python economy_pacing_audit.py\nECONOMY_PAGE=/tmp/economy-before.html ECONOMY_SEEDS=13,71,101,211,307 ECONOMY_LABEL=controlled-baseline ECONOMY_OUT=economy-baseline.json python economy_pacing_audit.py\nECONOMY_SEEDS=13,71,101,211,307 ECONOMY_LABEL=controlled-candidate ECONOMY_OUT=economy-candidate.json python economy_pacing_audit.py\npython economy_compare.py economy-baseline.json economy-candidate.json\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Deterministic repeat and controlled current baseline vs candidate",
+      "origins": [
+        {
+          "workflow": ".github/workflows/economy-balance.yml",
+          "stepName": "Deterministic repeat and controlled current baseline vs candidate",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "index.html",
+        "knight.html",
+        "repeat-baseline.json",
+        "repeat-candidate.json",
+        "economy-baseline.json",
+        "economy-candidate.json"
+      ],
+      "durations": [
+        111
+      ]
+    },
+    {
+      "id": "t004",
+      "scope": "profile-0",
+      "profile": 0,
+      "run": "python phase9_moonwell_ambient.py && python save_test.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "python phase9_moonwell_ambient.py && python save_test.py",
+      "origins": [
+        {
+          "workflow": ".github/workflows/economy-balance.yml",
+          "stepName": "python phase9_moonwell_ambient.py && python save_test.py",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "index.html",
+        "knight.html",
+        "repeat-baseline.json",
+        "repeat-candidate.json",
+        "economy-baseline.json",
+        "economy-candidate.json"
+      ],
+      "durations": [
+        7
+      ]
+    },
+    {
+      "id": "t005",
+      "scope": "build",
+      "profile": 1,
+      "run": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+      "origins": [
+        {
+          "workflow": ".github/workflows/lane-a-hunt.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-authored-sunfall.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-core.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-endgame-bosses.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-first-hunt.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-monster-art.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-polish.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-premium-menu.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-recovery.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-static-render.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "briar-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "t006",
+      "scope": "build",
+      "profile": 1,
+      "run": "node timing_test.mjs",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "node timing_test.mjs",
+      "origins": [
+        {
+          "workflow": ".github/workflows/lane-a-hunt.yml",
+          "stepName": "node timing_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase2-frame.yml",
+          "stepName": "node timing_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "t007",
+      "scope": "profile-1",
+      "profile": 1,
+      "run": "python lane_a_test.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "python lane_a_test.py",
+      "origins": [
+        {
+          "workflow": ".github/workflows/lane-a-hunt.yml",
+          "stepName": "python lane_a_test.py",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        2
+      ]
+    },
+    {
+      "id": "t008",
+      "scope": "profile-1",
+      "profile": 1,
+      "run": "python resonance_test.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "python resonance_test.py",
+      "origins": [
+        {
+          "workflow": ".github/workflows/lane-a-hunt.yml",
+          "stepName": "python resonance_test.py",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        7
+      ]
+    },
+    {
+      "id": "t009",
+      "scope": "profile-1",
+      "profile": 1,
+      "run": "python phase7_first_hunt_test.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "python phase7_first_hunt_test.py",
+      "origins": [
+        {
+          "workflow": ".github/workflows/lane-a-hunt.yml",
+          "stepName": "python phase7_first_hunt_test.py",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        9
+      ]
+    },
+    {
+      "id": "t010",
+      "scope": "profile-1",
+      "profile": 1,
+      "run": "python focus_test.py && python mobile_test.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "python focus_test.py && python mobile_test.py",
+      "origins": [
+        {
+          "workflow": ".github/workflows/lane-a-hunt.yml",
+          "stepName": "python focus_test.py && python mobile_test.py",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        6
+      ]
+    },
+    {
+      "id": "t011",
+      "scope": "profile-1",
+      "profile": 1,
+      "run": "git show \"$BASE:index.html\" > /tmp/lane-a-base.html\npython lane_a_parity.py /tmp/lane-a-base.html\n",
+      "env": {
+        "BASE": "84be7ad1ecd2363adb06724560d0bee5b2936073",
+        "ASH_TEST_LEGACY": "0"
+      },
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Active combat parity against the PR base (56, 112 and 84 rows)",
+      "origins": [
+        {
+          "workflow": ".github/workflows/lane-a-hunt.yml",
+          "stepName": "Active combat parity against the PR base (56, 112 and 84 rows)",
+          "env": {
+            "BASE": "${{ github.event.pull_request.base.sha }}",
+            "ASH_TEST_LEGACY": "0"
+          },
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        9
+      ]
+    },
+    {
+      "id": "t012",
+      "scope": "build",
+      "profile": 2,
+      "run": "node build.mjs && git diff --exit-code -- index.html",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "node build.mjs && git diff --exit-code -- index.html",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase2-frame.yml",
+          "stepName": "node build.mjs && git diff --exit-code -- index.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase3-archive.yml",
+          "stepName": "node build.mjs && git diff --exit-code -- index.html",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase4-seal-forge.yml",
+          "stepName": "node build.mjs && git diff --exit-code -- index.html",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "t013",
+      "scope": "profile-2",
+      "profile": 2,
+      "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py save_test.py ; do\n  echo \"::group::$test\"\n  python \"$test\"\n  echo \"::endgroup::\"\ndone\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "set -e",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase2-frame.yml",
+          "stepName": "set -e",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        37
+      ]
+    },
+    {
+      "id": "t014",
+      "scope": "build",
+      "profile": 3,
+      "run": "node timing_test.mjs && node drowned_archive_test.mjs",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "node timing_test.mjs && node drowned_archive_test.mjs",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase3-archive.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        0
+      ]
+    },
+    {
+      "id": "t015",
+      "scope": "profile-3",
+      "profile": 3,
+      "run": "set -e\nfor test in frame_test.py archive_test.py archive_sim.py phase2_test.py counter_test.py dawn_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py save_test.py ; do\n  echo \"::group::$test\"\n  python \"$test\"\n  echo \"::endgroup::\"\ndone\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "set -e",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase3-archive.yml",
+          "stepName": "set -e",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase4-seal-forge.yml",
+          "stepName": "Full previous feature regressions",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        43,
+        39
+      ]
+    },
+    {
+      "id": "t016",
+      "scope": "profile-3",
+      "profile": 3,
+      "run": "git show 432095e485e6aa7cc6a2db1145f9e17f4c428dcc:index.html > /tmp/phase2-before.html\ngit show 31d49e36feaaddb177dfb696392f00b5151ff65e:index.html > /tmp/phase2-after.html\npython frame_profile.py /tmp/phase2-before.html /tmp/phase2-after.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Record comparable software frame measurements",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase3-archive.yml",
+          "stepName": "Record comparable software frame measurements",
+          "env": {},
+          "baselineRefs": [
+            [
+              "432095e485e6aa7cc6a2db1145f9e17f4c428dcc",
+              "index.html > /tmp/pha"
+            ],
+            [
+              "31d49e36feaaddb177dfb696392f00b5151ff65e",
+              "index.html > /tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        34
+      ]
+    },
+    {
+      "id": "t017",
+      "scope": "build",
+      "profile": 3,
+      "run": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase4-seal-forge.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-authored-sunfall.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-core.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-endgame-bosses.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-first-hunt.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-monster-art.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-polish.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-premium-menu.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-recovery.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-static-render.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "briar-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "t018",
+      "scope": "profile-3",
+      "profile": 3,
+      "run": "git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html > /tmp/phase3-before.html\npython spellcraft_browser_test.py /tmp/phase3-before.html\npython spellcraft_sim.py\npython spellcraft_pressure.py\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Phase 4 browser and balance tests",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase4-seal-forge.yml",
+          "stepName": "Phase 4 browser and balance tests",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html > /tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        8
+      ]
+    },
+    {
+      "id": "t019",
+      "scope": "profile-3",
+      "profile": 3,
+      "run": "git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html > /tmp/phase3-before.html\npython frame_profile.py /tmp/phase3-before.html index.html\npython frame_profile.py --equipped /tmp/phase3-before.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Compare software-rendered actual frame loop",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase4-seal-forge.yml",
+          "stepName": "Compare software-rendered actual frame loop",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html > /tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        48
+      ]
+    },
+    {
+      "id": "t020",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/sunfall-before.html\ngit show 91b69e3527c4a280bd23fc232756187664e2821e:knight.html >/tmp/sunfall-mobile-before.html\npython phase7_sunfall_art_test.py /tmp/sunfall-before.html /tmp/sunfall-mobile-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Sunfall before and after screenshots, geometry and picking",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-authored-sunfall.yml",
+          "stepName": "Sunfall before and after screenshots, geometry and picking",
+          "env": {},
+          "baselineRefs": [
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "index.html >/tmp/"
+            ],
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "knight.html >/tmp/"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "Sunfall before and after screenshots, geometry and picking",
+          "env": {},
+          "baselineRefs": [
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "index.html >/tmp/"
+            ],
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "knight.html >/tmp/"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "Sunfall before and after screenshots, geometry and picking",
+          "env": {},
+          "baselineRefs": [
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "index.html >/tmp/"
+            ],
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "knight.html >/tmp/"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "Sunfall before and after screenshots, geometry and picking",
+          "env": {},
+          "baselineRefs": [
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "index.html >/tmp/"
+            ],
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "knight.html >/tmp/"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "Sunfall before and after screenshots, geometry and picking",
+          "env": {},
+          "baselineRefs": [
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "index.html >/tmp/"
+            ],
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "knight.html >/tmp/"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "briar-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        17,
+        15,
+        12,
+        14,
+        15
+      ]
+    },
+    {
+      "id": "t021",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "python phase7_first_hunt_test.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "First hunt opening, weapon contact and save loop",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-authored-sunfall.yml",
+          "stepName": "First hunt opening, weapon contact and save loop",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "First hunt opening, weapon contact and save loop",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-first-hunt.yml",
+          "stepName": "First hunt opening, weapon contact and save loop",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "First hunt opening, weapon contact and save loop",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "First hunt opening, weapon contact and save loop",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "First hunt opening, weapon contact and save loop",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "briar-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        13,
+        13,
+        10,
+        11,
+        13,
+        12
+      ]
+    },
+    {
+      "id": "t022",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/menu-before.html\npython phase7_menu_test.py /tmp/menu-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "New pause menu screenshot and navigation checks",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-authored-sunfall.yml",
+          "stepName": "New pause menu screenshot and navigation checks",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ffd828f0a8048ec450057878de8e769cc91d81ac",
+              "index.html >/tmp/menu-before.html\npython pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "New pause menu screenshot and navigation checks",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ffd828f0a8048ec450057878de8e769cc91d81ac",
+              "index.html >/tmp/menu-before.html\npython pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-first-hunt.yml",
+          "stepName": "New pause menu screenshot and navigation checks",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ffd828f0a8048ec450057878de8e769cc91d81ac",
+              "index.html >/tmp/menu-before.html\npython pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "New pause menu screenshot and navigation checks",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ffd828f0a8048ec450057878de8e769cc91d81ac",
+              "index.html >/tmp/menu-before.html\npython pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-premium-menu.yml",
+          "stepName": "New pause menu screenshot and navigation checks",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ffd828f0a8048ec450057878de8e769cc91d81ac",
+              "index.html >/tmp/menu-before.html\npython pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "New pause menu screenshot and navigation checks",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ffd828f0a8048ec450057878de8e769cc91d81ac",
+              "index.html >/tmp/menu-before.html\npython pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "New pause menu screenshot and navigation checks",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ffd828f0a8048ec450057878de8e769cc91d81ac",
+              "index.html >/tmp/menu-before.html\npython pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "briar-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        11,
+        10,
+        10,
+        9,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "t023",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "python phase7_boss_art_test.py\npython phase7_echo_reward_test.py\npython phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "New recovery and launch regressions",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-authored-sunfall.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-endgame-bosses.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-first-hunt.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-premium-menu.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-static-render.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "briar-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        62,
+        60,
+        46,
+        50,
+        51,
+        47,
+        61,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "t024",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Core, story and economy regression",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-authored-sunfall.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-endgame-bosses.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-first-hunt.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-monster-art.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-premium-menu.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-static-render.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "briar-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        74,
+        72,
+        52,
+        58,
+        72,
+        60,
+        54,
+        71,
+        73,
+        73
+      ]
+    },
+    {
+      "id": "t025",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 91b69e3527c4a280bd23fc232756187664e2821e:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-authored-sunfall.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "91b69e3527c4a280bd23fc232756187664e2821e",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        159
+      ]
+    },
+    {
+      "id": "t026",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "node briar-wolf-test.mjs\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:index.html >/tmp/briar-before.html\ngit show 22034aa915bb622d4058030a3508a93fb2a14b92:knight.html >/tmp/briar-mobile-before.html\npython phase7_briar_art_test.py /tmp/briar-before.html /tmp/briar-mobile-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Briar asset unit and actual before/after six-pose renders",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "Briar asset unit and actual before/after six-pose renders",
+          "env": {},
+          "baselineRefs": [
+            [
+              "22034aa915bb622d4058030a3508a93fb2a14b92",
+              "index.html >/tmp/briar-before.html\ngit "
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "Briar asset unit and actual before/after six-pose renders",
+          "env": {},
+          "baselineRefs": [
+            [
+              "22034aa915bb622d4058030a3508a93fb2a14b92",
+              "index.html >/tmp/briar-before.html\ngit "
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "Briar asset unit and actual before/after six-pose renders",
+          "env": {},
+          "baselineRefs": [
+            [
+              "22034aa915bb622d4058030a3508a93fb2a14b92",
+              "index.html >/tmp/briar-before.html\ngit "
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "Briar asset unit and actual before/after six-pose renders",
+          "env": {},
+          "baselineRefs": [
+            [
+              "22034aa915bb622d4058030a3508a93fb2a14b92",
+              "index.html >/tmp/briar-before.html\ngit "
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        19,
+        15,
+        19,
+        18
+      ]
+    },
+    {
+      "id": "t027",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 22034aa915bb622d4058030a3508a93fb2a14b92:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-briar-art.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "22034aa915bb622d4058030a3508a93fb2a14b92",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        157
+      ]
+    },
+    {
+      "id": "t028",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "python phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "New recovery and launch regressions",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-core.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        22
+      ]
+    },
+    {
+      "id": "t029",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "set -e\nfor test in frame_test.py phase2_test.py counter_test.py dawn_test.py archive_test.py spellcraft_browser_test.py phase5_test.py phase6_test.py save_test.py terrain_test.py armory_test.py floor_test.py crypt_test.py nightfall_test.py; do\n  echo \"::group::$test\"\n  if [ \"$test\" = spellcraft_browser_test.py ]; then\n    git show 58e9365f8a64c153eac27d5189fb7b31999207e4:index.html >/tmp/phase3-before.html\n    python \"$test\" /tmp/phase3-before.html\n  else\n    python \"$test\"\n  fi\n  echo \"::endgroup::\"\ndone\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Core, story and economy regression",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-core.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-polish.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-recovery.yml",
+          "stepName": "Core, story and economy regression",
+          "env": {},
+          "baselineRefs": [
+            [
+              "58e9365f8a64c153eac27d5189fb7b31999207e4",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        55,
+        55,
+        54
+      ]
+    },
+    {
+      "id": "t030",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "git show 245bddcf36e7928b28d1e9196eaf518470e70609:index.html >/tmp/phase7-before.html\npython phase7_geometry.py /tmp/phase7-before.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Equal-resolution terrain draw cost and picking",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-core.yml",
+          "stepName": "Equal-resolution terrain draw cost and picking",
+          "env": {},
+          "baselineRefs": [
+            [
+              "245bddcf36e7928b28d1e9196eaf518470e70609",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        2
+      ]
+    },
+    {
+      "id": "t031",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "python phase7_rank_sim.py\npython phase7_echo_sim.py\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Additional rank and rematch diagnostics",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-core.yml",
+          "stepName": "Additional rank and rematch diagnostics",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        3
+      ]
+    },
+    {
+      "id": "t032",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "git show 245bddcf36e7928b28d1e9196eaf518470e70609:index.html >/tmp/phase7-before.html\npython phase7_profile.py --equipped /tmp/phase7-before.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Compare actual sustained software-rendered frame loop",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-core.yml",
+          "stepName": "Compare actual sustained software-rendered frame loop",
+          "env": {},
+          "baselineRefs": [
+            [
+              "245bddcf36e7928b28d1e9196eaf518470e70609",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        39
+      ]
+    },
+    {
+      "id": "t033",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/before-balance.html\npython phase7_rank_sim.py /tmp/before-balance.html | tee /tmp/ranks-before.txt\npython phase7_rank_sim.py index.html | tee /tmp/ranks-after.txt\npython phase7_echo_sim.py /tmp/before-balance.html | tee /tmp/echo-before.txt\npython phase7_echo_sim.py index.html | tee /tmp/echo-after.txt\npython phase7_endgame_compare.py /tmp/ranks-before.txt /tmp/ranks-after.txt /tmp/echo-before.txt /tmp/echo-after.txt\n",
+      "env": {
+        "ASH_TEST_LEGACY": "1"
+      },
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Rank and rematch payout comparator",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-endgame-bosses.yml",
+          "stepName": "Rank and rematch payout comparator",
+          "env": {
+            "ASH_TEST_LEGACY": "1"
+          },
+          "baselineRefs": [
+            [
+              "78ef7d5cfbb0e61299780082c95484e8069e4cc2",
+              "index.html >/tmp/before-balance.html\npython pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        7
+      ]
+    },
+    {
+      "id": "t034",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-endgame-bosses.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "78ef7d5cfbb0e61299780082c95484e8069e4cc2",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        98
+      ]
+    },
+    {
+      "id": "t035",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show ea98b0bdde5e7e39802711fb62b9c22fc5035fa1:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-first-hunt.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ea98b0bdde5e7e39802711fb62b9c22fc5035fa1",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        120
+      ]
+    },
+    {
+      "id": "t036",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "python phase7_monster_art_test.py\npython phase7_ux_test.py\npython phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "New recovery and launch regressions",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-monster-art.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "monster-screenshots/"
+      ],
+      "durations": [
+        49
+      ]
+    },
+    {
+      "id": "t037",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 6bd248e8f3642bd6f383c6e1337e317ca639f1de:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-monster-art.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "6bd248e8f3642bd6f383c6e1337e317ca639f1de",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "monster-screenshots/"
+      ],
+      "durations": [
+        149
+      ]
+    },
+    {
+      "id": "t038",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "node hero-form-test.mjs\ngit show 016189d996ce30d8cc552c3976ffe010a10c3c61:index.html >/tmp/hero-before.html\ngit show 016189d996ce30d8cc552c3976ffe010a10c3c61:knight.html >/tmp/hero-mobile-before.html\npython phase7_hero_form_test.py /tmp/hero-before.html /tmp/hero-mobile-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Original hero model geometry and visible class identity",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "Original hero model geometry and visible class identity",
+          "env": {},
+          "baselineRefs": [
+            [
+              "016189d996ce30d8cc552c3976ffe010a10c3c61",
+              "index.html >/tmp/hero-before.html\ngit "
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "Original hero model geometry and visible class identity",
+          "env": {},
+          "baselineRefs": [
+            [
+              "016189d996ce30d8cc552c3976ffe010a10c3c61",
+              "index.html >/tmp/hero-before.html\ngit "
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        36,
+        42
+      ]
+    },
+    {
+      "id": "t039",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "node combat-presentation-test.mjs\ngit show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:index.html >/tmp/contact-before.html\ngit show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:knight.html >/tmp/contact-mobile-before.html\npython phase7_weapon_contact_test.py /tmp/contact-before.html /tmp/contact-mobile-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Seven weapon styles actual contact and simulation equivalence",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "Seven weapon styles actual contact and simulation equivalence",
+          "env": {},
+          "baselineRefs": [
+            [
+              "7e0df4fb757da91319bfb56a9a511dd0758f6ec1",
+              "index.html >/tmp/contact-before.html\ngit "
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "Seven weapon styles actual contact and simulation equivalence",
+          "env": {},
+          "baselineRefs": [
+            [
+              "7e0df4fb757da91319bfb56a9a511dd0758f6ec1",
+              "index.html >/tmp/contact-before.html\ngit "
+            ]
+          ]
+        },
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "Seven weapon styles actual contact and simulation equivalence",
+          "env": {},
+          "baselineRefs": [
+            [
+              "7e0df4fb757da91319bfb56a9a511dd0758f6ec1",
+              "index.html >/tmp/contact-before.html\ngit "
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/",
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/"
+      ],
+      "durations": [
+        58,
+        70,
+        70
+      ]
+    },
+    {
+      "id": "t040",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 016189d996ce30d8cc552c3976ffe010a10c3c61:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-original-heroes.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "016189d996ce30d8cc552c3976ffe010a10c3c61",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        123
+      ]
+    },
+    {
+      "id": "t041",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "python phase7_visual_test.py\npython phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "New recovery and launch regressions",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-polish.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        20
+      ]
+    },
+    {
+      "id": "t042",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html\npython phase7_balance.py /tmp/phase7-before.html | tee /tmp/before.txt\npython phase7_balance.py index.html | tee /tmp/after.txt\npython phase7_compare.py /tmp/before.txt /tmp/after.txt\n",
+      "env": {
+        "ASH_TEST_LEGACY": "1"
+      },
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Late-game balance sample (diagnostic only)",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-polish.yml",
+          "stepName": "Late-game balance sample (diagnostic only)",
+          "env": {
+            "ASH_TEST_LEGACY": "1"
+          },
+          "baselineRefs": [
+            [
+              "08a361e1535571dc2944ce4271e34512ae9ce79c",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        3
+      ]
+    },
+    {
+      "id": "t043",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html\npython phase7_profile.py --equipped /tmp/phase7-before.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Compare actual software-rendered frame loop",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-polish.yml",
+          "stepName": "Compare actual software-rendered frame loop",
+          "env": {},
+          "baselineRefs": [
+            [
+              "08a361e1535571dc2944ce4271e34512ae9ce79c",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        41
+      ]
+    },
+    {
+      "id": "t044",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show ffd828f0a8048ec450057878de8e769cc91d81ac:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-premium-menu.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "ffd828f0a8048ec450057878de8e769cc91d81ac",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        113
+      ]
+    },
+    {
+      "id": "t045",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "python phase7_recovery_test.py\npython focus_test.py\npython launch_test.py\npython mobile_test.py\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "New recovery and launch regressions",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-recovery.yml",
+          "stepName": "New recovery and launch regressions",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        14
+      ]
+    },
+    {
+      "id": "t046",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "python phase7_balance.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Late-game balance sample (diagnostic only)",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-recovery.yml",
+          "stepName": "Late-game balance sample (diagnostic only)",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        2
+      ]
+    },
+    {
+      "id": "t047",
+      "scope": "profile-5",
+      "profile": 5,
+      "run": "git show 6347c6eb3cc64b001a7311b2dfcf4f0c761e8d07:index.html >/tmp/phase6-before.html\npython frame_profile.py --equipped /tmp/phase6-before.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Compare actual software-rendered frame loop",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-recovery.yml",
+          "stepName": "Compare actual software-rendered frame loop",
+          "env": {},
+          "baselineRefs": [
+            [
+              "6347c6eb3cc64b001a7311b2dfcf4f0c761e8d07",
+              "index.html >/tmp/pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [],
+      "durations": [
+        24
+      ]
+    },
+    {
+      "id": "t048",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 645c9b2970424f7fa8e92435f7488d116e1eafb1:index.html >/tmp/before-static.html\npython phase7_geometry.py /tmp/before-static.html index.html\npython phase7_minimap_test.py /tmp/before-static.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Exact geometry/picking and actual minimap cache comparison",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-static-render.yml",
+          "stepName": "Exact geometry/picking and actual minimap cache comparison",
+          "env": {},
+          "baselineRefs": [
+            [
+              "645c9b2970424f7fa8e92435f7488d116e1eafb1",
+              "index.html >/tmp/before-"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        5
+      ]
+    },
+    {
+      "id": "t049",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 645c9b2970424f7fa8e92435f7488d116e1eafb1:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-static-render.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "645c9b2970424f7fa8e92435f7488d116e1eafb1",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        169
+      ]
+    },
+    {
+      "id": "t050",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 7e0df4fb757da91319bfb56a9a511dd0758f6ec1:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase7-weapon-contact.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "7e0df4fb757da91319bfb56a9a511dd0758f6ec1",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "combat-presentation-screenshots/",
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        157
+      ]
+    },
+    {
+      "id": "t051",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "node godfall-test.mjs\npython phase8_godfall_test.py\npython phase8_atlas_story_test.py\npython phase8_resonance_renderer_test.py\npython phase8_vault_balance.py\npython lane_a_test.py\ngit show 9ee9b10a921b68598f257a6d09b1578aeafa9087:index.html >/tmp/relic-before.html\ngit show 9ee9b10a921b68598f257a6d09b1578aeafa9087:knight.html >/tmp/relic-classic-before.html\npython phase8_relic_art_test.py /tmp/relic-before.html /tmp/relic-classic-before.html\npython phase8_relic_profile.py /tmp/relic-before.html\npython resonance_test.py\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Godfall actual secret discovery, all guardian fights and soulbound reward",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "Godfall actual secret discovery, all guardian fights and soulbound reward",
+          "env": {},
+          "baselineRefs": [
+            [
+              "9ee9b10a921b68598f257a6d09b1578aeafa9087",
+              "index.html >/tmp/relic-before.html\ngit "
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        126
+      ]
+    },
+    {
+      "id": "t052",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html\ngit show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/endgame-before.html\ngit show 2c563c973d9dd447c0ebfae5ba4b0080344a8198:index.html >/tmp/main-resonance.html\npython phase8_combined_balance.py /tmp/phase7-before.html /tmp/endgame-before.html /tmp/main-resonance.html\npython lane_a_parity.py /tmp/main-resonance.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Historical and active combat balance gates",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "Historical and active combat balance gates",
+          "env": {},
+          "baselineRefs": [
+            [
+              "08a361e1535571dc2944ce4271e34512ae9ce79c",
+              "index.html >/tmp/pha"
+            ],
+            [
+              "78ef7d5cfbb0e61299780082c95484e8069e4cc2",
+              "index.html >/tmp/endgame-before.html\ngit "
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        35
+      ]
+    },
+    {
+      "id": "t053",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 87e83448667a8226e5dca9f355c4844868c6a92d:index.html >/tmp/godfall-before.html\npython phase8_godfall_profile.py /tmp/godfall-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "New cave profile and existing crypt comparison",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "New cave profile and existing crypt comparison",
+          "env": {},
+          "baselineRefs": [
+            [
+              "87e83448667a8226e5dca9f355c4844868c6a92d",
+              "index.html >/tmp/godfall-before.html\npython pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        46
+      ]
+    },
+    {
+      "id": "t054",
+      "scope": "profile-4",
+      "profile": 4,
+      "run": "git show 87e83448667a8226e5dca9f355c4844868c6a92d:index.html >/tmp/before-monsters.html\npython phase7_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_regional_profile.py --equipped /tmp/before-monsters.html index.html\npython phase7_portrait_profile.py --equipped /tmp/before-monsters.html index.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Same-resolution baseline and regional frame profiles",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase8-godfall.yml",
+          "stepName": "Same-resolution baseline and regional frame profiles",
+          "env": {},
+          "baselineRefs": [
+            [
+              "87e83448667a8226e5dca9f355c4844868c6a92d",
+              "index.html >/tmp/before-mon"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "relic-art-proof/",
+        "godfall-onlevel.json",
+        "atlas-proof/",
+        "godfall-screenshots/",
+        "hero-design-screenshots/",
+        "combat-presentation-screenshots/",
+        "briar-screenshots/",
+        "sunfall-screenshots/",
+        "first-hunt-screenshots/",
+        "menu-screenshots/",
+        "boss-screenshots/",
+        "monster-screenshots/"
+      ],
+      "durations": [
+        156
+      ]
+    },
+    {
+      "id": "t055",
+      "scope": "build",
+      "profile": 0,
+      "run": "node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase9-moonwell.yml",
+          "stepName": "node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "moonwell-proof/",
+        "godfall-screenshots/",
+        "index.html",
+        "knight.html"
+      ],
+      "durations": [
+        0
+      ]
+    },
+    {
+      "id": "t056",
+      "scope": "profile-0",
+      "profile": 0,
+      "run": "python phase9_moonwell_test.py && python phase9_moonwell_ambient.py && python phase8_godfall_test.py && python save_test.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "python phase9_moonwell_test.py && python phase9_moonwell_ambient.py && python phase8_godfall_test.py && python save_test.py",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase9-moonwell.yml",
+          "stepName": "python phase9_moonwell_test.py && python phase9_moonwell_ambient.py && python phase8_godfall_test.py && python save_test.py",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "moonwell-proof/",
+        "godfall-screenshots/",
+        "index.html",
+        "knight.html"
+      ],
+      "durations": [
+        55
+      ]
+    },
+    {
+      "id": "t057",
+      "scope": "profile-0",
+      "profile": 0,
+      "run": "git show f982135015578d66bcc07327501664960c3149ee:index.html >/tmp/moon-before.html\npython phase9_moonwell_profile.py /tmp/moon-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Matched Moonwell overlay frame cost",
+      "origins": [
+        {
+          "workflow": ".github/workflows/phase9-moonwell.yml",
+          "stepName": "Matched Moonwell overlay frame cost",
+          "env": {},
+          "baselineRefs": [
+            [
+              "f982135015578d66bcc07327501664960c3149ee",
+              "index.html >/tmp/moon-before.html\npython pha"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "moonwell-proof/",
+        "godfall-screenshots/",
+        "index.html",
+        "knight.html"
+      ],
+      "durations": [
+        9
+      ]
+    },
+    {
+      "id": "t058",
+      "scope": "build",
+      "profile": 6,
+      "run": "node playtest-capture-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "node playtest-capture-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+      "origins": [
+        {
+          "workflow": ".github/workflows/playtest-capture.yml",
+          "stepName": "node playtest-capture-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "index.html",
+        "knight.html"
+      ],
+      "durations": [
+        1
+      ]
+    },
+    {
+      "id": "t059",
+      "scope": "profile-6",
+      "profile": 6,
+      "run": "python playtest_capture_browser.py",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "python playtest_capture_browser.py",
+      "origins": [
+        {
+          "workflow": ".github/workflows/playtest-capture.yml",
+          "stepName": "python playtest_capture_browser.py",
+          "env": {},
+          "baselineRefs": []
+        }
+      ],
+      "patterns": [
+        "index.html",
+        "knight.html"
+      ],
+      "durations": [
+        15
+      ]
+    },
+    {
+      "id": "t060",
+      "scope": "profile-6",
+      "profile": 6,
+      "run": "git show 79e95bb067b9393ae8b0b6de4af0131c7d612725:index.html >/tmp/diagnostics-before.html\npython playtest_capture_profile.py /tmp/diagnostics-before.html\n",
+      "env": {},
+      "shell": "bash",
+      "workingDirectory": ".",
+      "name": "Matched scene local timing overhead",
+      "origins": [
+        {
+          "workflow": ".github/workflows/playtest-capture.yml",
+          "stepName": "Matched scene local timing overhead",
+          "env": {},
+          "baselineRefs": [
+            [
+              "79e95bb067b9393ae8b0b6de4af0131c7d612725",
+              "index.html >/tmp/diagno"
+            ]
+          ]
+        }
+      ],
+      "patterns": [
+        "index.html",
+        "knight.html"
+      ],
+      "durations": [
+        20
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "build",
+      "profile": null,
+      "ids": [
+        "t001",
+        "t005",
+        "t006",
+        "t012",
+        "t014",
+        "t017",
+        "t055",
+        "t058"
+      ],
+      "mode": "build"
+    },
+    {
+      "id": "p0",
+      "profile": 0,
+      "ids": [
+        "t002",
+        "t003",
+        "t004",
+        "t056",
+        "t057"
+      ],
+      "mode": "worktree"
+    },
+    {
+      "id": "p1",
+      "profile": 1,
+      "ids": [
+        "t007",
+        "t008",
+        "t009",
+        "t010",
+        "t011"
+      ],
+      "mode": "worktree"
+    },
+    {
+      "id": "p2",
+      "profile": 2,
+      "ids": [
+        "t013"
+      ],
+      "mode": "worktree"
+    },
+    {
+      "id": "p3",
+      "profile": 3,
+      "ids": [
+        "t015",
+        "t016",
+        "t018",
+        "t019"
+      ],
+      "mode": "worktree"
+    },
+    {
+      "id": "p4_3",
+      "profile": 4,
+      "ids": [
+        "t027",
+        "t038",
+        "t039",
+        "t040",
+        "t048"
+      ],
+      "mode": "worktree",
+      "weight": 390
+    },
+    {
+      "id": "p4_5",
+      "profile": 4,
+      "ids": [
+        "t020",
+        "t026",
+        "t036",
+        "t037",
+        "t054"
+      ],
+      "mode": "worktree",
+      "weight": 386.35
+    },
+    {
+      "id": "p4_2",
+      "profile": 4,
+      "ids": [
+        "t021",
+        "t025",
+        "t034",
+        "t035"
+      ],
+      "mode": "worktree",
+      "weight": 389
+    },
+    {
+      "id": "p4_4",
+      "profile": 4,
+      "ids": [
+        "t023",
+        "t033",
+        "t050",
+        "t051",
+        "t053"
+      ],
+      "mode": "worktree",
+      "weight": 391.22222222222223
+    },
+    {
+      "id": "p4_1",
+      "profile": 4,
+      "ids": [
+        "t022",
+        "t024",
+        "t044",
+        "t049",
+        "t052"
+      ],
+      "mode": "worktree",
+      "weight": 392.9
+    },
+    {
+      "id": "p5",
+      "profile": 5,
+      "ids": [
+        "t028",
+        "t029",
+        "t030",
+        "t031",
+        "t032",
+        "t041",
+        "t042",
+        "t043",
+        "t045",
+        "t046",
+        "t047"
+      ],
+      "mode": "worktree"
+    },
+    {
+      "id": "p6",
+      "profile": 6,
+      "ids": [
+        "t059",
+        "t060"
+      ],
+      "mode": "worktree"
+    }
+  ],
+  "originalWorkflows": [
+    {
+      "path": ".github/workflows/economy-balance.yml",
+      "name": "Phase 11 ordinary surface reward pacing",
+      "profile": 0,
+      "commandIds": [
+        "t001",
+        "t002",
+        "t003",
+        "t004"
+      ],
+      "artifacts": [
+        {
+          "name": "economy-release-proof",
+          "paths": [
+            "index.html",
+            "knight.html",
+            "repeat-baseline.json",
+            "repeat-candidate.json",
+            "economy-baseline.json",
+            "economy-candidate.json"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 6,
+      "baselineArtifactRun": 52908264799
+    },
+    {
+      "path": ".github/workflows/lane-a-hunt.yml",
+      "name": "Lane A Sunfall encounter",
+      "profile": 1,
+      "commandIds": [
+        "t005",
+        "t006",
+        "t007",
+        "t008",
+        "t009",
+        "t010",
+        "t011"
+      ],
+      "artifacts": [],
+      "baselineArtifactCount": null,
+      "baselineArtifactRun": null
+    },
+    {
+      "path": ".github/workflows/phase2-frame.yml",
+      "name": "Phase 2 frame timing",
+      "profile": 2,
+      "commandIds": [
+        "t012",
+        "t006",
+        "t013"
+      ],
+      "artifacts": [],
+      "baselineArtifactCount": null,
+      "baselineArtifactRun": null
+    },
+    {
+      "path": ".github/workflows/phase3-archive.yml",
+      "name": "Phase 3 Drowned Archive integration",
+      "profile": 3,
+      "commandIds": [
+        "t012",
+        "t014",
+        "t015",
+        "t016"
+      ],
+      "artifacts": [],
+      "baselineArtifactCount": null,
+      "baselineArtifactRun": null
+    },
+    {
+      "path": ".github/workflows/phase4-seal-forge.yml",
+      "name": "Phase 4 Seal Forge verification",
+      "profile": 3,
+      "commandIds": [
+        "t012",
+        "t017",
+        "t018",
+        "t015",
+        "t019"
+      ],
+      "artifacts": [],
+      "baselineArtifactCount": null,
+      "baselineArtifactRun": null
+    },
+    {
+      "path": ".github/workflows/phase7-authored-sunfall.yml",
+      "name": "Phase 7 authored Sunfall verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t020",
+        "t021",
+        "t022",
+        "t023",
+        "t024",
+        "t025"
+      ],
+      "artifacts": [
+        {
+          "name": "sunfall-art-and-regression-screenshots",
+          "paths": [
+            "sunfall-screenshots/",
+            "first-hunt-screenshots/",
+            "menu-screenshots/",
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 132,
+      "baselineArtifactRun": 52908265071
+    },
+    {
+      "path": ".github/workflows/phase7-briar-art.yml",
+      "name": "Phase 7 Briar anatomy verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t026",
+        "t020",
+        "t021",
+        "t022",
+        "t023",
+        "t024",
+        "t027"
+      ],
+      "artifacts": [
+        {
+          "name": "briar-art-and-regression-screenshots",
+          "paths": [
+            "briar-screenshots/",
+            "sunfall-screenshots/",
+            "first-hunt-screenshots/",
+            "menu-screenshots/",
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 168,
+      "baselineArtifactRun": 52908265022
+    },
+    {
+      "path": ".github/workflows/phase7-core.yml",
+      "name": "Phase 7 core polish verification",
+      "profile": 5,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t028",
+        "t029",
+        "t030",
+        "t031",
+        "t032"
+      ],
+      "artifacts": [],
+      "baselineArtifactCount": null,
+      "baselineArtifactRun": null
+    },
+    {
+      "path": ".github/workflows/phase7-endgame-bosses.yml",
+      "name": "Phase 7 endgame and boss verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t023",
+        "t024",
+        "t033",
+        "t034"
+      ],
+      "artifacts": [
+        {
+          "name": "boss-and-monster-state-screenshots",
+          "paths": [
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 80,
+      "baselineArtifactRun": 52908265047
+    },
+    {
+      "path": ".github/workflows/phase7-first-hunt.yml",
+      "name": "Phase 7 first hunt verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t021",
+        "t022",
+        "t023",
+        "t024",
+        "t035"
+      ],
+      "artifacts": [
+        {
+          "name": "first-hunt-and-regression-screenshots",
+          "paths": [
+            "first-hunt-screenshots/",
+            "menu-screenshots/",
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 120,
+      "baselineArtifactRun": 52908264800
+    },
+    {
+      "path": ".github/workflows/phase7-monster-art.yml",
+      "name": "Phase 7 monster art verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t036",
+        "t024",
+        "t037"
+      ],
+      "artifacts": [
+        {
+          "name": "monster-state-screenshots",
+          "paths": [
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 56,
+      "baselineArtifactRun": 52908264862
+    },
+    {
+      "path": ".github/workflows/phase7-original-heroes.yml",
+      "name": "Phase 7 original hero form verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t038",
+        "t039",
+        "t026",
+        "t020",
+        "t021",
+        "t022",
+        "t023",
+        "t024",
+        "t040"
+      ],
+      "artifacts": [
+        {
+          "name": "hero-form-and-regression-screenshots",
+          "paths": [
+            "hero-design-screenshots/",
+            "combat-presentation-screenshots/",
+            "briar-screenshots/",
+            "sunfall-screenshots/",
+            "first-hunt-screenshots/",
+            "menu-screenshots/",
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 340,
+      "baselineArtifactRun": 52908265017
+    },
+    {
+      "path": ".github/workflows/phase7-polish.yml",
+      "name": "Phase 7 visual polish and balance verification",
+      "profile": 5,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t041",
+        "t029",
+        "t042",
+        "t043"
+      ],
+      "artifacts": [],
+      "baselineArtifactCount": null,
+      "baselineArtifactRun": null
+    },
+    {
+      "path": ".github/workflows/phase7-premium-menu.yml",
+      "name": "Phase 7 premium menu verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t022",
+        "t023",
+        "t024",
+        "t044"
+      ],
+      "artifacts": [
+        {
+          "name": "menu-and-monster-state-screenshots",
+          "paths": [
+            "menu-screenshots/",
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 108,
+      "baselineArtifactRun": 52908264829
+    },
+    {
+      "path": ".github/workflows/phase7-recovery.yml",
+      "name": "Phase 7 recovery and quality verification",
+      "profile": 5,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t045",
+        "t029",
+        "t046",
+        "t047"
+      ],
+      "artifacts": [],
+      "baselineArtifactCount": null,
+      "baselineArtifactRun": null
+    },
+    {
+      "path": ".github/workflows/phase7-static-render.yml",
+      "name": "Phase 7 static render verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t023",
+        "t024",
+        "t048",
+        "t049"
+      ],
+      "artifacts": [
+        {
+          "name": "boss-and-monster-state-screenshots",
+          "paths": [
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 80,
+      "baselineArtifactRun": 52908265097
+    },
+    {
+      "path": ".github/workflows/phase7-weapon-contact.yml",
+      "name": "Phase 7 weapon contact verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t039",
+        "t026",
+        "t020",
+        "t021",
+        "t022",
+        "t023",
+        "t024",
+        "t050"
+      ],
+      "artifacts": [
+        {
+          "name": "weapon-contact-and-regression-screenshots",
+          "paths": [
+            "combat-presentation-screenshots/",
+            "briar-screenshots/",
+            "sunfall-screenshots/",
+            "first-hunt-screenshots/",
+            "menu-screenshots/",
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 280,
+      "baselineArtifactRun": 52908265061
+    },
+    {
+      "path": ".github/workflows/phase8-godfall.yml",
+      "name": "Phase 8 Godfall Vault verification",
+      "profile": 4,
+      "commandIds": [
+        "t005",
+        "t017",
+        "t051",
+        "t052",
+        "t053",
+        "t038",
+        "t039",
+        "t026",
+        "t020",
+        "t021",
+        "t022",
+        "t023",
+        "t024",
+        "t054"
+      ],
+      "artifacts": [
+        {
+          "name": "godfall-and-regression-screenshots",
+          "paths": [
+            "relic-art-proof/",
+            "godfall-onlevel.json",
+            "atlas-proof/",
+            "godfall-screenshots/",
+            "hero-design-screenshots/",
+            "combat-presentation-screenshots/",
+            "briar-screenshots/",
+            "sunfall-screenshots/",
+            "first-hunt-screenshots/",
+            "menu-screenshots/",
+            "boss-screenshots/",
+            "monster-screenshots/"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 395,
+      "baselineArtifactRun": 52908264946
+    },
+    {
+      "path": ".github/workflows/phase9-moonwell.yml",
+      "name": "Phase 9 Moonwell ordered quest proof",
+      "profile": 0,
+      "commandIds": [
+        "t055",
+        "t056",
+        "t057"
+      ],
+      "artifacts": [
+        {
+          "name": "moonwell-proof",
+          "paths": [
+            "moonwell-proof/",
+            "godfall-screenshots/",
+            "index.html",
+            "knight.html"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 45,
+      "baselineArtifactRun": 52908264838
+    },
+    {
+      "path": ".github/workflows/playtest-capture.yml",
+      "name": "Local opt-in device diagnostics verification",
+      "profile": 6,
+      "commandIds": [
+        "t058",
+        "t059",
+        "t060"
+      ],
+      "artifacts": [
+        {
+          "name": "diagnostics-build",
+          "paths": [
+            "index.html",
+            "knight.html"
+          ],
+          "if": "always()",
+          "noFiles": "warn"
+        }
+      ],
+      "baselineArtifactCount": 2,
+      "baselineArtifactRun": 52908265072
+    }
+  ],
+  "baselineMetrics": {
+    "pullRequestWorkflows": 20,
+    "runnerMinutes": 83.9,
+    "criticalMinutes": 11.8
+  },
+  "normalizations": [
+    "Shadow source tree is the merged production code plus research-only files; PR checkout head/base expressions resolve to this source and actual PR23 base.",
+    "Shared Node/build-only command bodies executed once with pinned Node22/Python3.12/npm/apt superset; browser commands deduplicated only within matching original setup profiles.",
+    "Worktree isolation preserves raw command body, env, baseline refs and artifact-relative paths; only original GitHub job setup/checkout expression normalized."
+  ]
+}

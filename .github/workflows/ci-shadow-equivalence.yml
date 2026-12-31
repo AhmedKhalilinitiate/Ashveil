@@ -1,0 +1,816 @@
+{
+  "name": "Shadow CI equivalence (research only)",
+  "on": {
+    "push": {
+      "branches": [
+        "research/ci-shadow-equivalence"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "jobs": {
+    "build": {
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 12,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": 0
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "name": "Run unique shared build and pure unit commands",
+          "run": "python research/ci_shadow_runner.py --job build"
+        },
+        {
+          "name": "Certify shared generated artifact",
+          "run": "git diff --exit-code -- index.html knight.html\nsha256sum index.html knight.html > shadow-build.sha256\ncat shadow-build.sha256"
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": "index.html\nknight.html\nshadow-build.sha256",
+            "if-no-files-found": "error"
+          }
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-build",
+            "path": "shadow-proof/build/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p0": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright pillow"
+        },
+        {
+          "run": "CHROME=$(command -v google-chrome || command -v chromium || true)\nif [ -n \"$CHROME\" ]; then echo \"CHROME_PATH=$CHROME\" >> \"$GITHUB_ENV\"; \"$CHROME\" --version; else python -m playwright install --with-deps chromium; fi\n"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p0"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p0",
+            "path": "shadow-proof/p0/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p1": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "ref": "${{ github.sha }}",
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p1"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p1",
+            "path": "shadow-proof/p1/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p2": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p2"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p2",
+            "path": "shadow-proof/p2/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p3": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p3"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p3",
+            "path": "shadow-proof/p3/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p4_3": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright pillow && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p4_3"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p4_3",
+            "path": "shadow-proof/p4_3/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p4_5": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright pillow && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p4_5"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p4_5",
+            "path": "shadow-proof/p4_5/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p4_2": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright pillow && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p4_2"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p4_2",
+            "path": "shadow-proof/p4_2/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p4_4": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright pillow && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p4_4"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p4_4",
+            "path": "shadow-proof/p4_4/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p4_1": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright pillow && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p4_1"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p4_1",
+            "path": "shadow-proof/p4_1/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p5": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p5"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p5",
+            "path": "shadow-proof/p5/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "p6": {
+      "needs": "build",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "0"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install playwright"
+        },
+        {
+          "run": "CHROME=$(command -v google-chrome || command -v chromium || true)\nif [ -n \"$CHROME\" ]; then echo \"CHROME_PATH=$CHROME\" >> \"$GITHUB_ENV\"; \"$CHROME\" --version; else python -m playwright install --with-deps chromium; fi\n"
+        },
+        {
+          "name": "Record matching setup environment",
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "name": "Verify exact shared and checked-in pages",
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --job p6"
+        },
+        {
+          "name": "Preserve shadow command receipts and unique artifacts",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-p6",
+            "path": "shadow-proof/p6/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "coverage": {
+      "needs": [
+        "build",
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4_3",
+        "p4_5",
+        "p4_2",
+        "p4_4",
+        "p4_1",
+        "p5",
+        "p6"
+      ],
+      "if": "always()",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 12,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": 0
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "pattern": "shadow-proof-*",
+            "path": "shadow-results",
+            "merge-multiple": false
+          }
+        },
+        {
+          "name": "Prove complete command coverage and reconstruct artifact counts",
+          "run": "python research/ci_shadow_compare.py"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-equivalence-report",
+            "path": "shadow-equivalence-report.json",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    }
+  }
+}
