@@ -269,6 +269,10 @@ function dodgeTest(m, zones) {
   cd[3] = 0;
   p.mp = min(100, p.mp + 15);
   effect(p, 70, "#99ffdf", 0.32);
+  if (godEquipped()) {
+    p.hp = min(life(), p.hp + life() * 0.08);
+    p.mp = min(100, p.mp + 10);
+  }
   if ((_a = p.ash) == null ? void 0 : _a.won) {
     if (p.ash.oath === 1) p.hp = min(life(), p.hp + life() * 0.05);
     else p.mp = min(100, p.mp + 12);
@@ -587,6 +591,212 @@ const HeroForm = /* @__PURE__ */ (() => {
   }
   return { facePanels, chestPanels, shoulderPanels, mantleShape };
 })();
+const AbyssRules = /* @__PURE__ */ (() => {
+  const ENTRY = { x: -650, y: 820 };
+  const BOSSES = [
+    { name: "Vhal, the Stonebound", hall: "Barrow of the First Seal", hp: 310, damage: 25, level: 5, wait: 1.15, gold: 65, xp: 105, hint: "Leave the marked circle." },
+    { name: "Ilyr, the Hollow Warden", hall: "The Hollow Stair", hp: 490, damage: 34, level: 8, wait: 0.92, gold: 95, xp: 155, hint: "Stand inside the safe center when the ring forms." },
+    { name: "Aethrion, the Unmaking", hall: "Throne Beneath the Ash", hp: 760, damage: 43, level: 11, wait: 0.76, gold: 145, xp: 240, hint: "Read each attack: circle, inner sanctuary, cross." }
+  ];
+  function freshAbyss() {
+    return { v: 1, cleared: 0, claimed: false };
+  }
+  function godItem(k) {
+    return [0, 5, 24, k ? 1 : 0];
+  }
+  function isGod(a, k) {
+    return Array.isArray(a) && a.length === 4 && a.every((v, i) => v === godItem(k)[i]);
+  }
+  function readAbyss(a, n) {
+    let q = a.abyss, inside = a.room >= 9 && a.room <= 11;
+    if (q === void 0) {
+      if (inside) throw Error("Missing secret checkpoint");
+      return;
+    }
+    if (!q || q.v !== 1 || !n(q.cleared, 3) || typeof q.claimed !== "boolean" || q.claimed && q.cleared !== 3) throw Error("Invalid secret checkpoint");
+    if (inside && (q.claimed || ![a.room - 9, a.room - 8].includes(q.cleared) || a.fallen !== Number(q.cleared === a.room - 8))) throw Error("Invalid secret chamber");
+    const owned = [...a.pack, ...a.worn.filter(Boolean)].filter((x) => x[1] === 5);
+    if (owned.length !== Number(q.claimed) || owned.some((x) => !isGod(x, a.k))) throw Error("Invalid God-tier ownership");
+    a.abyss = { v: 1, cleared: q.cleared, claimed: q.claimed };
+  }
+  function attack(stage, seq, x, y, bx, by, night) {
+    const t = (night ? 0.88 : 1) * [1.12, 1.03, 0.93][stage], mode = stage === 0 ? 0 : stage === 1 ? seq % 2 : seq % 3;
+    if (mode === 0) return { x, y, r: 74 + stage * 8, t, duration: t, label: "Crushing seal \xB7 Leave circle", spots: [{ x, y, r: 74 + stage * 8 }] };
+    if (mode === 1) return { x: bx, y: by, r: 177 + stage * 8, inner: 64, t, duration: t, label: "Hollow ring \xB7 Move inside or outside", spots: [{ x: bx, y: by, r: 177 + stage * 8, inner: 64 }] };
+    let spots = [];
+    for (let i = -2; i <= 2; i++) {
+      spots.push({ x: i * 115, y: 0, r: 49 });
+      if (i) spots.push({ x: 0, y: i * 115, r: 49 });
+    }
+    return { x: 0, y: 0, r: 49, t, duration: t, label: "Broken cross \xB7 Move diagonally", spots };
+  }
+  return { ENTRY, BOSSES, freshAbyss, godItem, isGod, readAbyss, attack };
+})();
+const inAbyss = () => !!p && p.room >= 9 && p.room <= 11 && !duel;
+const abyssNear = () => !!p && p.vale && !crypt() && !duel && dist(AbyssRules.ENTRY) < 92;
+function abyssFind() {
+  if (!p.abyss && p.vale && !crypt() && !duel && dist(AbyssRules.ENTRY) < 145) {
+    p.abyss = AbyssRules.freshAbyss();
+    if (save()) say("A concealed stair \u25C6 The Godfall Vault");
+  }
+}
+function atlasMenu() {
+  const m = p.vale && !crypt() ? '<circle cx="' + (p.x + 1500) + '" cy="' + (p.y + 1060) + '" r="50" fill="#fff4d1" stroke="#eb9a48" stroke-width="18"/>' : "";
+  const secret = p.abyss ? '<path d="M850 1880l45 55-45 55-45-55z" fill="#f5e0a3"/><text x="850" y="2040" text-anchor="middle" fill="#f5e0a3">Godfall Vault</text>' : "";
+  show('<small>Field atlas \xB7 Sunfall Vale</small><h2>Atlas & field guide</h2><svg role="img" aria-label="World atlas, north at top, current position marked" viewBox="0 0 3000 2120" width="100%" style="background:#141c25;border:1px solid #7e6950"><g opacity=".8"><path d="M0 0H3000V480H0Z" fill="#354855"/><path d="M0 480H690V2120H0Z" fill="#243d31"/><path d="M2310 480H3000V2120H2310Z" fill="#603d30"/><path d="M690 1545H2310V2120H690Z" fill="#5a4c37"/><path d="M690 480H2310V1545H690Z" fill="#384b42"/></g><g stroke="#bba37b" stroke-width="17" fill="none" opacity=".65"><path d="M1500 120V2000M90 1060H2910"/><path d="M1500 1060L850 1880" stroke-dasharray="35 35" opacity="' + (p.abyss ? 0.8 : 0.14) + '"/></g><g font-size="95" text-anchor="middle" fill="#fff0d0"><text x="1500" y="225">Frost Abbey</text><text x="420" y="1020">Witchwood</text><text x="2580" y="1020">Cinder Ridge</text><text x="1500" y="980">Sunfall</text><text x="1500" y="1710">The Barrows</text>' + secret + '</g><circle cx="1500" cy="1060" r="45" fill="#efbd68"/><rect x="1460" y="80" width="80" height="80" fill="#a6d5e8"/>' + m + '</svg><p>Gold circle \xB7 sanctuary. Pale square \xB7 Hollow Crypt. White marker \xB7 your current position. Walk to travel; no teleporting.</p><div class="item"><b>Whisper beneath the Barrows</b><p>' + (p.abyss ? "Secret discovered \xB7 " + p.abyss.cleared + "/3 guardians defeated" + (p.abyss.claimed ? " \xB7 God-tier relic secured" : "") : "A buried stair lies where the southwest Barrows stones break their pattern. Explore the area to reveal it.") + `</p><button onclick="abyssMenu()">Godfall Vault \xB7 guide</button></div><button onclick="localMenu()">Local activities</button><button onclick="menu('journey')">Back</button><button onclick="resume()">Resume</button>`);
+}
+function abyssMenu() {
+  let q = p.abyss, inside = inAbyss(), stage = inside ? p.room - 9 : q ? min(2, q.cleared) : 0, b = AbyssRules.BOSSES[stage], body = "";
+  if (!q) body = "<p>The field guide hints at a buried stair in the southwest Barrows. Explore on foot.</p>";
+  else if (q.claimed) body = "<p>The Godfall Vault is sealed. Your God-tier relic is permanently owned.</p>";
+  else {
+    body = "<p>Three guardians hold the last spark of the first gods. Each defeated guardian remains cleared even if you retreat.</p>" + AbyssRules.BOSSES.map((v, i) => '<div class="item"><b>' + (q.cleared > i ? "\u2713 " : i === stage ? "\u25C6 " : "\u25C7 ") + v.name + "</b><p>" + v.hall + " \xB7 Recommended level " + v.level + " \xB7 " + v.hint + "</p></div>").join("");
+    if (inside) {
+      body += clearRoom() ? stage === 2 ? '<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>' : '<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>' : "<p>Watch the marked attacks. A failed guardian resets; earlier victories are retained.</p>";
+      body += '<button onclick="exitAbyss()">Return to entrance</button>';
+    } else if (abyssNear()) body += "<button " + (p.l < 5 ? "disabled" : "") + ' onclick="enterAbyss()">' + (p.l < 5 ? "Requires level 5" : q.cleared ? "Resume descent" : "Enter hidden vault") + "</button>";
+    else body += "<p>Return to the hidden entrance marked on the atlas.</p>";
+  }
+  show("<small>Secret dungeon \xB7 Godfall Vault</small><h2>" + (inside ? b.hall : "The Godfall Vault") + "</h2>" + body + '<button onclick="atlasMenu()">Atlas</button><button onclick="resume()">Resume</button>');
+}
+function enterAbyss() {
+  if (!abyssNear() || !p.abyss || p.abyss.claimed || p.l < 5 || !save()) return;
+  p.origin = [p.x, p.y, true];
+  p.room = 9 + min(2, p.abyss.cleared);
+  p.fallen = Number(p.abyss.cleared === 3);
+  p.x = 0;
+  p.y = 209;
+  relocate(AbyssRules.BOSSES[p.room - 9].hall);
+}
+function deeperAbyss() {
+  if (!inAbyss() || p.room >= 11 || !clearRoom() || !save()) return;
+  p.room++;
+  p.fallen = 0;
+  p.x = 0;
+  p.y = 209;
+  p.hp = life();
+  p.flask = 3;
+  cd[0] = 0;
+  relocate(AbyssRules.BOSSES[p.room - 9].hall);
+}
+function exitAbyss() {
+  if (!inAbyss() || !save()) return;
+  if (!clearRoom() && !confirm("Retreat? This guardian resets; previous victories and loot remain.")) return;
+  ;
+  [p.x, p.y, p.vale] = p.origin;
+  p.room = p.fallen = 0;
+  p.origin = null;
+  relocate("Godfall entrance \u25C6 Progress retained");
+}
+function claimAbyss() {
+  if (!inAbyss() || p.room !== 11 || !clearRoom() || p.abyss.claimed || p.abyss.cleared !== 3 || !save()) return false;
+  if (p.pack.length >= 24) {
+    show('<h2>Divine cache held</h2><p>Free one pack slot. Your reward remains secure.</p><button onclick="inventory()">Pack</button><button onclick="abyssMenu()">Back</button>');
+    return false;
+  }
+  let before = copyHeroData(p);
+  p.pack.unshift(AbyssRules.godItem(p.k));
+  p.abyss.claimed = true;
+  [p.x, p.y, p.vale] = p.origin;
+  p.room = p.fallen = 0;
+  p.origin = null;
+  if (!save()) {
+    p = before;
+    slots[p.k] = copyHeroData(before);
+    say("Claim paused \xB7 save failed");
+    return false;
+  }
+  relocate("God-tier \u25C6 " + godName(p.k));
+  return true;
+}
+const godName = (k) => k ? "Aetherheart of the First Sky" : "Dawnrender of the First Sky";
+const godEquipped = () => {
+  var _a;
+  return ((_a = p.worn[0]) == null ? void 0 : _a[1]) === 5;
+};
+function abyssWorld() {
+  mobs = mobs.filter((m2) => m2.hp > 0);
+  if (clearRoom() || mobs.length) return;
+  let i = p.room - 9, b = AbyssRules.BOSSES[i];
+  spawn(0, -115, 4, 0);
+  let m = mobs[mobs.length - 1];
+  m.abyss = i + 1;
+  m.name = b.name;
+  m.level = b.level;
+  m.hp = m.max = b.hp * (p.night ? 1.32 : 1);
+  m.wait = 1.1;
+  m.seq = 0;
+  m.home = { x: 0, y: -115 };
+  m.aggro = Infinity;
+}
+function abyssFight(m, dt) {
+  let i = m.abyss - 1, b = AbyssRules.BOSSES[i];
+  m.hit -= dt;
+  m.slow -= dt;
+  m.wait -= dt;
+  if (m.cast) {
+    let a = m.cast;
+    a.t -= dt;
+    steer(m, 0, 0, 0, dt);
+    if (a.t <= 0) {
+      dodgeTest(m, a.spots);
+      if (!obstruction(m, p) && a.spots.some((z) => dist(z) < z.r && dist(z) >= (z.inner || 0))) damage(b.damage * (p.night ? 1.26 : 1), m);
+      for (let z of a.spots) effect(z, z.r, "#e7a656", 0.25);
+      m.cast = null;
+      m.wait = b.wait * (m.hp < m.max * 0.4 ? 0.78 : 1);
+      soundFx(490, 95, 0.24, 0.32);
+    }
+    return;
+  }
+  let d = dist(m);
+  if (m.wait <= 0 && d < 375) {
+    m.cast = AbyssRules.attack(i, m.seq++, p.x, p.y, m.x, m.y, p.night);
+    soundFx(180, 1100, 0.3, 0.2);
+    return;
+  }
+  let speed2 = d > 105 ? (72 + i * 18) * (m.slow > 0 ? 0.55 : 1) : 0;
+  steer(m, p.x - m.x, p.y - m.y, speed2, dt);
+}
+function abyssVictory(m) {
+  if (!inAbyss() || clearRoom() || p.abyss.cleared !== p.room - 9) return;
+  let i = p.room - 9, b = AbyssRules.BOSSES[i];
+  p.fallen = 1;
+  p.abyss.cleared = i + 1;
+  p.kills++;
+  p.skill += 4;
+  p.gold += b.gold;
+  gain(b.xp);
+  if (i < 2) scatter(m, true, 1, 3);
+  effect(m, 87, "#fff1ab", 0.8, "Seal broken");
+  say(i === 2 ? "The last seal is broken \u25C6 Claim the divine cache" : "Guardian defeated \u25C6 Lower stair open");
+  save();
+}
+function abyssArt() {
+  if (!p.vale || duel) return;
+  if (!crypt() && dist(AbyssRules.ENTRY) < 330) {
+    let { x, y } = AbyssRules.ENTRY, [u, v] = place(x, y, 4);
+    outline(x, y, 41, "#a68e68", "#14141aae");
+    outline(x, y, 29, "#e6b56f");
+    if (p.abyss || dist(AbyssRules.ENTRY) < 130) {
+      g.save();
+      g.textAlign = "center";
+      g.fillStyle = "#ffe3ab";
+      g.font = "bold 14px Georgia";
+      g.fillText("\u25C6 Hidden stair", u, v - 22);
+      g.restore();
+    }
+  }
+  if (inAbyss()) {
+    let [u, v] = place(0, -237, 12);
+    outline(0, -214, 45, clearRoom() ? "#8bffd1" : "#b17d52", null);
+    g.save();
+    g.textAlign = "center";
+    g.fillStyle = "#f5d9a4";
+    g.font = "bold 14px Georgia";
+    g.fillText(clearRoom() ? p.room === 11 ? "\u25C6 Divine cache" : "\u25C6 Lower stair" : "Sealed passage", u, v - 8);
+    g.restore();
+  }
+}
 const atAsh = () => (p == null ? void 0 : p.room) === 7;
 const testimony = [
   { x: -207, y: -42, title: "Oruun", color: "#ffcb79", text: "I stole the dawn because the stars were falling. The Keeper drowned the valley to hide what she had done." },
@@ -1396,8 +1606,8 @@ function eclipseArt() {
     g.restore();
   }
 }
-const halls = ["", "The Ossuary", "Lantern Vault", "Choir of Ash", "Court of First Light", "Flooded Causeway", "Drowned Archive", "Observatory of Ash", "Shifting Wilds"];
-const waves = [[], [2, 5, 5, 2], [7, 3, 8], [4, 2, 7], [3, 3, 4], [3], [4], [4], [2, 3, 5, 2, 3, 5, 4]];
+const halls = ["", "The Ossuary", "Lantern Vault", "Choir of Ash", "Court of First Light", "Flooded Causeway", "Drowned Archive", "Observatory of Ash", "Shifting Wilds", "Barrow of the First Seal", "The Hollow Stair", "Throne Beneath the Ash"];
+const waves = [[], [2, 5, 5, 2], [7, 3, 8], [4, 2, 7], [3, 3, 4], [3], [4], [4], [2, 3, 5, 2, 3, 5, 4], [4], [4], [4]];
 const crypt = () => !!(p == null ? void 0 : p.room) && !duel;
 const columns = [[-188, -100], [188, -100], [-188, 110], [188, 110]];
 const outside = [[-161, 148], [161, 148], [-161, -148], [161, -148], [-353, 260], [353, 260], [-353, -260], [353, -260]];
@@ -1407,7 +1617,7 @@ for (let y of [-389, -1080]) for (let s of [-1, 1]) {
 }
 function barriers() {
   if (!p.vale || duel) return [];
-  return atAsh() || onTrail() ? [] : dawn() ? monoliths : crypt() ? columns : outside;
+  return atAsh() || onTrail() || inAbyss() ? [] : dawn() ? monoliths : crypt() ? columns : outside;
 }
 function collide(a, r = 36) {
   if (!p.vale || duel) return;
@@ -1565,6 +1775,7 @@ function stormArt() {
   g.restore();
 }
 function roomWorld() {
+  if (inAbyss()) return abyssWorld();
   if (onTrail()) return trailWorld();
   if (atAsh()) return ashWorld();
   if (archiveRoom()) return archiveWorld();
@@ -1585,6 +1796,7 @@ function roomWorld() {
   });
 }
 function descent() {
+  if (inAbyss() || abyssNear()) return abyssMenu();
   if (onTrail()) return trailMenu();
   if (atAsh()) return ashMenu();
   if (archiveRoom()) return archiveMenu();
@@ -1612,7 +1824,7 @@ function relocate(msg) {
   say(msg);
 }
 function advanceRoom() {
-  if (dawn() || archiveRoom() || atAsh() || onTrail()) return;
+  if (dawn() || archiveRoom() || atAsh() || onTrail() || inAbyss()) return;
   if (duel || p.room && !clearRoom() || !save()) return;
   if (p.room && p.pack.length >= 24) {
     show('<h2>Cache held</h2><p>Your pack is full. Equip or sell an item, then claim the cache. The seal will stay open.</p><button onclick="inventory()">Open pack</button><button onclick="resume()">Back</button>');
@@ -1654,7 +1866,7 @@ const unique = (i) => {
 };
 const legend = (i) => [p.k ? "Winterglass" : "Emberwake", "Gravekeeper\u2019s Mail", "Hourglass of Ash"][i];
 const gift = (i) => [p.k ? "Every shard fires a fan of three" : gun() ? "Every round triggers a fire ring" : "Every cleave hits a full circle", "Recover 12% life per kill", "Evade recharges twice as fast"][i];
-const domain = () => onTrail() ? 9 : atAsh() ? 8 : archiveRoom() ? p.room + 1 : dawn() ? 5 : p.room || (p.vale ? 0 : 4);
+const domain = () => inAbyss() ? p.room + 1 : onTrail() ? 9 : atAsh() ? 8 : archiveRoom() ? p.room + 1 : dawn() ? 5 : p.room || (p.vale ? 0 : 4);
 let tagsOnFloor = [];
 function scatter(m, boss = false, chance = random(), minimum = 0) {
   const tier = chance < (boss ? 0.12 : 0.01) ? 4 : boss ? random() < 0.25 ? 3 : 2 : m.elite ? random() < 0.12 ? 3 : 2 : 0;
@@ -1823,8 +2035,8 @@ function craftMenu() {
   let s = CraftRules.readCraft(p.craft, p.k), can = craftAtSanctuary();
   let chosen = CraftRules.SPELLCRAFT[p.light][s.branches[p.light]];
   show("<small>First Age \xB7 Seal Forge</small><h2>Spellcraft and equipment</h2><p>Bind a branch for each First Light path. Only the active path and current weapon relic apply. Configuration and forging are available at the Sunfall healing mosaic.</p><p><b>" + chosen.name + "</b><br>" + craftDescription(chosen) + "</p>" + CraftRules.SPELLCRAFT.map((row, i) => '<button class="' + (p.light === i ? "chosen" : "") + '" ' + (can ? "" : "disabled") + ' onclick="craftBase(' + i + ')">' + (p.light === i ? "\u25C6 " : "") + row[0].name + "</button>").join("") + '<div class="rack">' + CraftRules.SPELLCRAFT[p.light].map((v, i) => "<button " + (can ? "" : "disabled") + ' class="' + (s.branches[p.light] === i ? "chosen" : "") + '" onclick="craftBranch(' + i + ')"><span><strong>' + v.name + "</strong><i>" + craftDescription(v) + "</i></span><b>" + (s.branches[p.light] === i ? "\u25C6" : "\u203A") + "</b></button>").join("") + "</div><hr><h3>Style relics \xB7 " + s.shards + " shards \xB7 " + p.gold + " gold</h3><p>One permanent craft per style. Costs " + CraftRules.RELIC_SHARDS + " shards and " + CraftRules.RELIC_GOLD + ' gold. No refunds. Relics do not stack across styles.</p><div class="rack">' + CraftRules.RELICS[p.k].map(([name, description], i) => "<button " + (!can || s.forged & 1 << i || s.shards < CraftRules.RELIC_SHARDS || p.gold < CraftRules.RELIC_GOLD ? "disabled" : "") + ' onclick="carveStyleRelic(' + i + ')">' + crest(p.k, i) + "<span><strong>" + name + "</strong><small>" + arsenals[p.k][i][0] + "</small><i>" + description + "</i></span><b>" + (s.forged & 1 << i ? p.style === i ? "Active" : "Bound" : "Forge") + "</b></button>").join("") + "</div><hr><h3>Salvage spare equipment</h3><p>Consume a spare item for 1\u20133 shards according to rarity. Equipped and Unique items are protected. Sale and salvage are mutually exclusive.</p>" + p.pack.map((a, i) => {
-    let amount = CraftRules.salvageYield(a);
-    return "<button " + (!can || !amount || s.shards + amount > CraftRules.SHARD_CAP ? "disabled" : "") + ' onclick="salvageAt(' + i + ')">' + itemName(a) + "<i>" + (amount ? "+" + amount + " shards" : "Protected Unique") + "</i></button>";
+    let amount = a[1] === 5 ? 0 : CraftRules.salvageYield(a);
+    return "<button " + (!can || !amount || s.shards + amount > CraftRules.SHARD_CAP ? "disabled" : "") + ' onclick="salvageAt(' + i + ')">' + itemName(a) + "<i>" + (amount ? "+" + amount + " shards" : "Protected relic") + "</i></button>";
   }).join("") + '<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>');
 }
 function craftCommit(change) {
@@ -1874,7 +2086,9 @@ function carveStyleRelic(i) {
 }
 function salvageAt(i) {
   if (!craftAtSanctuary() || !Number.isInteger(i) || i < 0 || i >= p.pack.length) return;
-  let a = p.pack[i], amount = CraftRules.salvageYield(a);
+  let a = p.pack[i];
+  if (a[1] === 5) return;
+  let amount = CraftRules.salvageYield(a);
   if (!amount || !CraftRules.salvageSpare(p.craft, p.k, a) || !confirm("Destroy " + itemName(a) + " for " + amount + " shards?")) return;
   craftCommit(() => {
     if (p.pack[i] !== a) return false;
@@ -1886,7 +2100,7 @@ function salvageAt(i) {
   });
   craftMenu();
 }
-const rarity = ["Worn", "Tempered", "Rare", "Legendary", "Unique"], dyes = ["#c9c3b5", "#80d3ed", "#d1a2ff", "#ffc061", "#ff8056"];
+const rarity = ["Worn", "Tempered", "Rare", "Legendary", "Unique", "God-tier"], dyes = ["#c9c3b5", "#80d3ed", "#d1a2ff", "#ffc061", "#ff8056", "#fff1b0"];
 const labels = ["Damage", "Life", "Mana/sec"];
 const kind = (i) => [p.k ? "Staff" : "Blade", "Plate", "Focus"][i];
 const affixes = ["Precision", "Siphon", "Fleet", "Ward"];
@@ -1897,7 +2111,7 @@ const bonus = (i) => {
   return ((_a = p.worn[i]) == null ? void 0 : _a[2]) || 0;
 };
 const worth = (a) => a[2] * 2 + 6 * a[1];
-const itemName = (a) => a[1] === 4 ? legend(a[0]) : rarity[a[1]] + " " + kind(a[0]) + " of " + affixes[a[3]];
+const itemName = (a) => a[1] === 5 ? godName(p.k) : a[1] === 4 ? legend(a[0]) : rarity[a[1]] + " " + kind(a[0]) + " of " + affixes[a[3]];
 function rollItem(quality = 0) {
   let roll = random(), q = quality || (roll < 0.04 ? 3 : roll < 0.28 ? 2 : 1), i = floor(random() * 3);
   let a = [i, q, 1 + q + floor(p.l / 3) + floor(random() * 3), floor(random() * 4)];
@@ -1931,6 +2145,7 @@ function temper(i) {
 }
 function sellAt(i) {
   let a = p.pack[i];
+  if (!a || a[1] === 5) return;
   if (a[1] >= 3 && !confirm("Sell " + itemName(a) + " for " + worth(a) + " gold?")) return;
   p.gold += worth(a);
   p.pack.splice(i, 1);
@@ -1938,8 +2153,8 @@ function sellAt(i) {
 }
 function inventory() {
   save();
-  let line = (a, i) => '<b style="color:' + dyes[a[1]] + '">' + itemName(a) + "</b><i>+" + a[2] * [3, 9, 1][a[0]] + " " + labels[a[0]] + " \xB7 " + perks[a[3]] + (a[1] === 4 ? " \xB7 Unique \u25C6 " + gift(a[0]) : "") + (i == null ? "" : " \xB7 " + ((a[2] - bonus(a[0])) * [3, 9, 1][a[0]] >= 0 ? "+" : "") + (a[2] - bonus(a[0])) * [3, 9, 1][a[0]] + " vs equipped") + "</i>";
-  show("<small>" + p.gold + " gold \xB7 " + power() + " damage \xB7 " + life() + " life</small><h2>Equipment</h2>" + (craftReady() ? '<button onclick="craftMenu()">Seal Forge \xB7 Salvage and bind</button>' : "") + '<button onclick="lost()">Lost loot \xB7 ' + p.floorLoot.length + "</button>" + p.worn.map((a, i) => '<div class="item">' + (a ? line(a) + (a[1] < 3 ? '<button onclick="temper(' + i + ')" ' + (p.gold < 70 * a[1] + 10 * a[2] ? "disabled" : "") + ">Temper \xB7 " + (70 * a[1] + 10 * a[2]) + " gold</button>" : "") : "\u25C7 " + kind(i) + " \xB7 Empty") + "</div>").join("") + '<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button><hr>Pack \xB7 ' + p.pack.length + "/24<p>Temper adds two ranks and raises rarity. Tap labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches.</p>" + p.pack.map((a, i) => '<div class="item">' + line(a, i) + '<button onclick="equipAt(' + i + ')">Equip</button><button onclick="sellAt(' + i + ')">Sell \xB7 ' + worth(a) + "</button></div>").join(""));
+  let line = (a, i) => '<b style="color:' + dyes[a[1]] + '">' + itemName(a) + "</b><i>+" + a[2] * [3, 9, 1][a[0]] + " " + labels[a[0]] + " \xB7 " + perks[a[3]] + (a[1] === 5 ? " \xB7 God-tier \u25C6 Perfect evade restores 8% life & 10 mana" : a[1] === 4 ? " \xB7 Unique \u25C6 " + gift(a[0]) : "") + (i == null ? "" : " \xB7 " + ((a[2] - bonus(a[0])) * [3, 9, 1][a[0]] >= 0 ? "+" : "") + (a[2] - bonus(a[0])) * [3, 9, 1][a[0]] + " vs equipped") + "</i>";
+  show("<small>" + p.gold + " gold \xB7 " + power() + " damage \xB7 " + life() + " life</small><h2>Equipment</h2>" + (craftReady() ? '<button onclick="craftMenu()">Seal Forge \xB7 Salvage and bind</button>' : "") + '<button onclick="lost()">Lost loot \xB7 ' + p.floorLoot.length + "</button>" + p.worn.map((a, i) => '<div class="item">' + (a ? line(a) + (a[1] < 3 ? '<button onclick="temper(' + i + ')" ' + (p.gold < 70 * a[1] + 10 * a[2] ? "disabled" : "") + ">Temper \xB7 " + (70 * a[1] + 10 * a[2]) + " gold</button>" : "") : "\u25C7 " + kind(i) + " \xB7 Empty") + "</div>").join("") + '<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button><hr>Pack \xB7 ' + p.pack.length + "/24<p>Temper adds two ranks and raises rarity. Tap labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches.</p>" + p.pack.map((a, i) => '<div class="item">' + line(a, i) + '<button onclick="equipAt(' + i + ')">Equip</button><button ' + (a[1] === 5 ? "disabled" : "") + ' onclick="sellAt(' + i + ')">' + (a[1] === 5 ? "Soulbound" : "Sell \xB7 " + worth(a)) + "</button></div>").join(""));
 }
 const disciplines = [
   [["Keen edge", "+20% basic attack damage"], ["Execution", "+50% against foes below 35% life"], ["Firebrand", "Inferno deals 35% more damage"], ["Wildfire", "Inferno also hits a wider area"], ["Iron stride", "Roll recharges 25% faster"], ["Second wind", "Roll restores 8 life"]],
@@ -1968,9 +2183,15 @@ function extras(a, n) {
   if (!n(a.style, arsenals[a.k].length - 1)) throw Error("Invalid weapon style");
   if (a.night !== void 0 && typeof a.night !== "boolean") throw Error("Invalid difficulty");
   a.night ?? (a.night = false);
-  let item = (b) => Array.isArray(b) && b.length === 4 && n(b[0], 2) && n(b[1], 4) && b[1] > 0 && n(b[2], 1e9) && b[2] > 0 && n(b[3], 3);
+  let item = (b) => {
+    var _a2;
+    return Array.isArray(b) && b.length === 4 && n(b[0], 2) && n(b[1], 5) && b[1] > 0 && (b[1] !== 5 || ((_a2 = a.abyss) == null ? void 0 : _a2.claimed) && AbyssRules.isGod(b, a.k)) && n(b[2], 1e9) && b[2] > 0 && n(b[3], 3);
+  };
   a.floorLoot ?? (a.floorLoot = []);
-  if (!Array.isArray(a.floorLoot) || a.floorLoot.length > 150 || !a.floorLoot.every((v) => v && item(v.a) && n(v.zone, 9) && [v.x, v.y].every((x) => Number.isFinite(x) && M.abs(x) < 1e12))) throw Error("Invalid ground loot");
+  if (!Array.isArray(a.floorLoot) || a.floorLoot.length > 150 || !a.floorLoot.every((v) => {
+    var _a2;
+    return v && item(v.a) && v.a[1] !== 5 && n(v.zone, 12) && (v.zone <= 9 || ((_a2 = a.abyss) == null ? void 0 : _a2.cleared) >= v.zone - 9) && [v.x, v.y].every((x) => Number.isFinite(x) && M.abs(x) < 1e12);
+  })) throw Error("Invalid ground loot");
   a.floorLoot = a.floorLoot.map(({ x, y, zone: zone2, a: a2 }) => ({ x, y, zone: zone2, a: a2 }));
   a.pack ?? (a.pack = []);
   a.worn ?? (a.worn = [null, null, null]);
@@ -1987,7 +2208,8 @@ function extras(a, n) {
   if (a.room === 5 && (!a.archive || !["sluice", "causeway", "keeper"].includes(a.archive.stage) || a.fallen !== (a.archive.stage === "keeper" ? 1 : 0)) || a.room === 6 && (!a.archive || !["keeper", "complete"].includes(a.archive.stage) || a.fallen !== (a.archive.stage === "complete" ? 1 : 0))) throw Error("Invalid archive room");
   readAsh(a);
   readTrail(a, n);
-  if (!n(a.room, 8) || a.room === 4 && (![0, 1, 2, 3, 7].includes(a.fallen) || a.fallen === 7 && !a.dawns) || !n(a.runs) || !n(a.fallen, (1 << waves[a.room].length) - 1) || a.room && (!a.vale || !Array.isArray(a.origin) || a.origin.length !== 3 || !a.origin.slice(0, 2).every((v) => Number.isFinite(v) && M.abs(v) < 1e12) || typeof a.origin[2] !== "boolean" || M.abs(a.x) > 360 || M.abs(a.y) > 270)) throw Error("Invalid dungeon progress");
+  AbyssRules.readAbyss(a, n);
+  if (!n(a.room, 11) || a.room === 4 && (![0, 1, 2, 3, 7].includes(a.fallen) || a.fallen === 7 && !a.dawns) || !n(a.runs) || !n(a.fallen, (1 << waves[a.room].length) - 1) || a.room && (!a.vale || !Array.isArray(a.origin) || a.origin.length !== 3 || !a.origin.slice(0, 2).every((v) => Number.isFinite(v) && M.abs(v) < 1e12) || typeof a.origin[2] !== "boolean" || M.abs(a.x) > 360 || M.abs(a.y) > 270)) throw Error("Invalid dungeon progress");
   if (!a.room) a.origin = null;
 }
 function decode(raw, k) {
@@ -2005,7 +2227,7 @@ function decode(raw, k) {
   if (!Array.isArray(a.jobs) || a.jobs.length !== 4 || !a.jobs.every((x) => n(x)) || !n(a.claimed, 15) || !n(a.charm, 4) || a.charm && !(a.claimed & 1 << a.charm - 1)) throw Error("Invalid relics");
   extras(a, n);
   let b = {};
-  for (let t of [...Object.keys(fresh(a.k)), "dawns", "light", "archive", "craft", "ash", "trail", "style", "night", "floorLoot", "pack", "worn", "room", "runs", "fallen", "tree", "origin", "skill", "rest", "vale", "intro", "jobs", "claimed", "charm", "trials"]) if (t in a) b[t] = a[t];
+  for (let t of [...Object.keys(fresh(a.k)), "dawns", "light", "archive", "craft", "ash", "trail", "abyss", "style", "night", "floorLoot", "pack", "worn", "room", "runs", "fallen", "tree", "origin", "skill", "rest", "vale", "intro", "jobs", "claimed", "charm", "trials"]) if (t in a) b[t] = a[t];
   if (b.v === 1 && !("vale" in b)) {
     b.vale = false;
     b.intro = true;
@@ -2367,7 +2589,7 @@ function menu(page = menuPage) {
       menuCard("Observatory of Ash \xB7 Chapter III", ((_b = p.ash) == null ? void 0 : _b.won) ? "First Age completed" : "Discover the lost gods", "ashMenu()"),
       menuCard("Shifting Wilds \xB7 Expeditions", ((_c = p.ash) == null ? void 0 : _c.won) ? "Repeatable trials and echoes" : "Finish Chapter III first", "trailMenu()"),
       menuCard(dawn() ? "Court" : "Hollow Crypt", "Dungeon and chamber rewards", "descent()"),
-      menuCard("Local activities", "Trials, Veyra and travel", "localMenu()")
+      menuCard("Atlas & field guide", "Explore hidden routes, trials and travel", "atlasMenu()")
     ];
   } else {
     title = "Game settings";
@@ -2712,8 +2934,8 @@ function hero(m = null) {
     limb([x, y, 52], [x, y, 58], 0.1, 4, light);
     limb([x, y, 58], [x, y, 66], 4, 0.1, light);
   }
-  if (!m && p.worn[1]) trim = [[190, 178, 150], [130, 213, 234], [216, 151, 252], [255, 194, 73], [255, 95, 45]][p.worn[1][1]];
-  if (!m && p.worn[0]) light = [[189, 189, 183], [94, 228, 255], [211, 126, 255], [255, 149, 36], [255, 70, 21]][p.worn[0][1]];
+  if (!m && p.worn[1]) trim = [[190, 178, 150], [130, 213, 234], [216, 151, 252], [255, 194, 73], [255, 95, 45], [255, 241, 176]][p.worn[1][1]];
+  if (!m && p.worn[0]) light = [[189, 189, 183], [94, 228, 255], [211, 126, 255], [255, 149, 36], [255, 70, 21], [255, 241, 176]][p.worn[0][1]];
   function project([x, y, z]) {
     let a = x * sin(f) + y * cos(f), b = y * sin(f) - x * cos(f);
     return [a, 0.61 * b - 0.792 * z, 0.792 * b + 0.61 * z];
@@ -2957,7 +3179,43 @@ function hero(m = null) {
       limb([0, 0, z], [0, 0, z - 6], 12 - 2 * j, 9 - 2 * j, j % 2 ? bronze : stone);
     }
   } else if (!m) adventurer();
-  else if (regionalFoe(m)) {
+  else if (m.abyss) {
+    const stage = m.abyss - 1, { coil, fall, hit: hit2 } = pose, stone = [[80, 72, 63], [42, 73, 80], [64, 43, 74]][stage], edge = [[205, 158, 89], [116, 210, 207], [215, 159, 224]][stage], core = [[255, 183, 66], [101, 255, 221], [255, 145, 240]][stage], dark2 = [30, 27, 35];
+    let h = 53 - 37 * fall + coil * 7, lean = hit2 * 7, wing = coil * 9;
+    for (let s of [-1, 1]) {
+      let knee = [s * 13, 9 + run * cos(t + s) * 8, h - 24], toe = [s * 15, 6 + run * cos(t + s) * 16, 4];
+      if (stage !== 1) {
+        limb([s * 7, 0, h - 6], knee, 9, 7, stone);
+        limb(knee, toe, 6, 5, dark2);
+      } else for (let j = 0; j < 3; j++) limb([s * (6 + j * 5), 0, h - 8 - j * 10], [s * (12 + j * 6), -4, 5 + j * 7], 3, 0, stone);
+      let elbow = [s * (24 + wing), lean, h + 11], hand = [s * (31 + wing), 13, h - 8 + coil * 26];
+      limb([s * 12, 0, h + 20], elbow, 10, 7, stone);
+      limb(elbow, hand, 7, 5, edge);
+      if (stage === 0) {
+        limb(hand, [hand[0], hand[1] + 8, hand[2]], 9, 8, stone);
+        limb([s * 22, 0, h + 20], [s * 28, -3, h + 27], 8, 1, edge);
+      }
+      if (stage === 1) {
+        limb(hand, [hand[0], hand[1], hand[2] + 17], 4, 0, core);
+      }
+      if (stage === 2) for (let j = 0; j < 4; j++) {
+        let a = [s * (11 + j), -7, h + 17 - j * 7], b = [s * (36 + j * 5 + wing), -13, h + 39 - j * 12];
+        poly([a, b, [b[0] - s * 6, b[1] + 9, b[2] - 13]], j % 2 ? edge : stone);
+        limb(a, b, 2, 0.3, edge);
+      }
+    }
+    limb([0, 0, h - 8], [0, lean, h + 24], stage === 1 ? 9 : 15, stage === 0 ? 20 : 15, stone, 0.85);
+    limb([0, lean + 8, h + 12], [0, lean + 8, h + 18], 5, 4, core);
+    limb([0, lean, h + 24], [0, lean, h + 42], 9, 7, dark2);
+    for (let s of [-1, 1]) {
+      limb([s * 7, lean, h + 39], [s * (stage === 2 ? 17 : 10), -3, h + 53 + (stage === 2 ? 9 : 0)], 4, 0, edge);
+      limb([s * 2, lean + 7, h + 35], [s * 6, lean + 7, h + 36], 1.4, 0.6, core);
+    }
+    if (stage === 1 && !reduced) for (let j = 0; j < 12; j++) {
+      let a = j * M.PI / 6, b = a + 0.52;
+      limb([22 * cos(a), 22 * sin(a), h + 8], [22 * cos(b), 22 * sin(b), h + 8], 1.2, 1.2, edge);
+    }
+  } else if (regionalFoe(m)) {
     const { coil, fall, hit: hit2 } = pose, dead = 1 - fall, elite = m.elite ? [252, 191, 83] : null;
     if (m.type === 6) {
       const hide = [75, 46, 42], basalt = [48, 42, 42], copper = elite || [187, 104, 54], lava = [255, 101, 36], ivory = [244, 218, 168];
@@ -3585,10 +3843,11 @@ function move(dt) {
     nextCamp();
     return;
   }
-  if (crypt() && !dawn() && !archiveRoom() && !atAsh() && !onTrail() && clearRoom() && absNorth()) {
+  if (crypt() && !dawn() && !archiveRoom() && !atAsh() && !onTrail() && !inAbyss() && clearRoom() && absNorth()) {
     advanceRoom();
     return;
   }
+  abyssFind();
   if (p.vale && !duel && biome() !== lastRegion) {
     let entered = !!lastRegion;
     lastRegion = biome();
@@ -3692,7 +3951,7 @@ function overlay() {
     g.textAlign = "center";
     g.fillStyle = "#ffeacc";
     g.font = focus.elite && W < 470 ? "12px Georgia" : "14px Georgia";
-    g.fillText(((_a = focus.cast) == null ? void 0 : _a.label) && !duel ? focus.cast.label : (duel ? masters[duel.style] : focus.divine ? focus.divine : focus.type === 4 && focus.hp < focus.max * 0.5 ? "Enraged" : (focus.elite ? "Stormbound " : "") + titles[focus.type]) + "  \xB7  Lv " + (focus.level + 1) + "  \xB7  " + M.ceil(focus.hp) + " HP", W / 2, y2 + 18);
+    g.fillText(((_a = focus.cast) == null ? void 0 : _a.label) && !duel ? focus.cast.label : (duel ? masters[duel.style] : focus.divine ? focus.divine : focus.abyss ? focus.name : focus.type === 4 && focus.hp < focus.max * 0.5 ? "Enraged" : (focus.elite ? "Stormbound " : "") + titles[focus.type]) + "  \xB7  Lv " + (focus.level + 1) + "  \xB7  " + M.ceil(focus.hp) + " HP", W / 2, y2 + 18);
     g.textAlign = "left";
   }
   let d = null, closest = Infinity;
@@ -3770,7 +4029,7 @@ function hudText() {
   trialBtn.hidden = !!duel || crypt() || p.l < threshold();
   trialBtn.textContent = "\u2694 Trial \xB7 Lv " + threshold();
   let entrance = !duel && p.vale && hypot(p.x, p.y + 940) < 150;
-  gateBtn.hidden = !crypt() && !entrance;
+  gateBtn.hidden = !crypt() && !entrance && !abyssNear();
   gateBtn.textContent = crypt() ? clearRoom() ? "Claim cache \u25C6" : "Crypt \xB7 " + p.room + "/3" : "Enter crypt";
   if (crypt()) goal.innerHTML = halls[p.room] + "<br>" + (clearRoom() ? "North gate open" : waves[p.room].length - p.fallen.toString(2).split("1").length + 1 + " remaining");
   if (atAsh()) {
@@ -3778,6 +4037,10 @@ function hudText() {
     gateBtn.textContent = q.won ? "Read ending" : q.oath ? "Star chart" : q.heard === 3 && atLens() ? "Take oath" : testimony.some((_, i) => byTablet(i) && !(q.heard & 1 << i)) ? "Listen" : "Star chart";
     goal.innerHTML = ashObjective();
   }
+  if (inAbyss()) {
+    gateBtn.textContent = clearRoom() ? p.room === 11 ? "Claim divine cache" : "Lower stair" : "Vault \xB7 Guide";
+    goal.innerHTML = halls[p.room] + "<br>" + (clearRoom() ? "Seal broken" : AbyssRules.BOSSES[p.room - 9].name);
+  } else if (abyssNear()) gateBtn.textContent = "Hidden stair";
   if (onTrail()) trailHud();
   if (archiveRoom()) {
     gateBtn.textContent = "Archive \xB7 Options";
@@ -3847,6 +4110,10 @@ function hit(m, amount, counter = false, kind2) {
   p.hp = min(life(), p.hp + (p.rune === 0 ? 3 : 0) + 2 * aff(1));
   effect(m, 0, crit ? "#ffce54" : "#fff", 0.55, n + (crit ? "!" : ""));
   if (m.hp > 0) return;
+  if (inAbyss() && m.abyss) {
+    abyssVictory(m);
+    return;
+  }
   if (onTrail()) {
     trailKill(m);
     return;
@@ -4300,7 +4567,8 @@ function step(dt) {
       m.pace = 0;
       continue;
     }
-    if (m.vael) ashFight(m, dt);
+    if (m.abyss) abyssFight(m, dt);
+    else if (m.vael) ashFight(m, dt);
     else if (m.archive) archiveFight(m, dt);
     else if (m.divine) dawnFight(m, dt);
     else if (m.type > 5) monster(m, dt);
@@ -4563,7 +4831,7 @@ function scene3() {
     g.fillRect(0, 0, W, H);
     outline(0, 0, 340, "#ffdc8e");
   }
-  for (let [a, h, b] of atAsh() || onTrail() ? [] : dawn() ? monoliths.map(([x, y]) => [x, 110, y]) : crypt() ? columns.map(([x, y]) => [x, 107, y]) : engine.lightSpots) {
+  for (let [a, h, b] of atAsh() || onTrail() || inAbyss() ? [] : dawn() ? monoliths.map(([x, y]) => [x, 110, y]) : crypt() ? columns.map(([x, y]) => [x, 107, y]) : engine.lightSpots) {
     let [x, y] = engine.point(a, b, h);
     if (x < -100 || x > W + 100 || y < -100 || y > H + 100) continue;
     glow(x, y, 78 * Z, "#ff721a91");
@@ -4810,7 +5078,7 @@ function draw() {
     if (crypt()) {
       g.fillStyle = "#151221e8";
       g.fillRect(X - A, Y - B, A * 2, B * 2);
-      g.fillStyle = onTrail() ? ["#233939", "#532d24", "#203c5a"][trailPlan().region] : atAsh() ? "#161929" : "#393440";
+      g.fillStyle = inAbyss() ? ["#332e27", "#263b3f", "#3f2a35"][p.room - 9] : onTrail() ? ["#233939", "#532d24", "#203c5a"][trailPlan().region] : atAsh() ? "#161929" : "#393440";
       g.fillRect(-360, -270, 720, 540);
       if (atAsh()) for (let r of [72, 94, 170, 225, 246]) {
         circle(0, 0, r, "#927349", false);
@@ -4819,7 +5087,7 @@ function draw() {
       ;
       g.strokeStyle = "#bf9951";
       g.strokeRect(-360, -270, 720, 540);
-      for (let [x, y] of atAsh() || onTrail() ? [] : dawn() ? monoliths : columns) {
+      for (let [x, y] of atAsh() || onTrail() || inAbyss() ? [] : dawn() ? monoliths : columns) {
         circle(x, y, 25, "#15151e");
         circle(x, y, 18, "#c99861");
       }
@@ -4937,6 +5205,7 @@ function draw() {
   lootView();
   overlay();
   firstHuntMarker();
+  abyssArt();
   if (time - lastUI > 0.085) {
     lastUI = time;
     hudText();
