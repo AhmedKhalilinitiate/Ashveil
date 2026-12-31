@@ -181,12 +181,12 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  let poseClock=0,poseStride=stride,blendRun=0
  function pose(){
   const delta=max(0,min(.12,max(time-poseClock,Math.abs(stride-poseStride)/12.88)));poseClock=time;poseStride=stride;blendRun+=(speed-blendRun)*(1-Math.exp(-delta*18))
-  const beat=weaponBeat(swing),a=beat.phase,
-    slash=beat.slash,force=beat.force,sign=combo%2?1:-1,
+  const beat=weaponBeat(swing),a=beat.phase,motion=CombatArt.motion(beat,p.k,p.style,special>0),
+    slash=motion.twist,force=motion.reach,sign=combo%2?1:-1,
     run=blendRun,t=stride,step=cos(t)*run,roll=dash>0&&!mage?1-dash/.235:0,tuck=sin(PI*roll),
-    pitch=.055+.24*run+.25*force+.46*tuck,twist=-step*.22+sign*slash*(mage?.24:.56),
-    h=48-run*(2+1.65*cos(2*t))-force*4-10*tuck
-  pelvis.position.set(1.25*step,h,2*force);pelvis.rotation.y=-step*.11
+    pitch=.055+.24*run+.25*motion.weight+.46*tuck-.19*motion.recoil,twist=-step*.22+sign*slash*(mage?.24:.56),
+    h=48-run*(2+1.65*cos(2*t))-motion.weight*4-10*tuck
+  pelvis.position.set(1.25*step,h,motion.lead*.73-motion.recoil*5);pelvis.rotation.y=-step*.11
   chest.rotation.set(pitch,twist,.035*step+.05*slash);chest.position.y=5+.43*sin(3*time)
   neck.rotation.set(-pitch*.65+.045*sin(2*time),-.72*twist,.04*step)
   cape.rotation.set(.12+.08*sin(time*4)+run*.24,-twist*.45,-.1*step)
@@ -196,13 +196,13 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
     travel=(u<.52?22-44*u/.52:-22+44*ease(k))*run,
     forward=run>.03?(cos(heading)*vx+sin(heading)*vy)/(hypot(vx,vy)||1):1,
     across=run>.03?(sin(heading)*vx-cos(heading)*vy)/(hypot(vx,vy)||1):0,
-    z=travel*forward+5*s*(1-run)-10*tuck,
+    z=travel*forward+(5+motion.brace*8)*s*(1-run)-10*tuck,
     len=h-4.8-14*lift-7*tuck,bend=acos(min(.998,hypot(z,len)/46)),angle=atan2(-z,len)
    thigh.rotation.set(angle-bend,0,s*.05+across*travel*.013);shin.rotation.x=2*bend;foot.rotation.set(-angle-bend+.62*lift+.17*sin(PI*min(1,u/.52))*run,s*.09,-across*travel*.013)
-   let reach=dual?(s===sign?force:.1*force):s>0?force:guard?.53:mage?force*.87:0
+   let reach=dual?(s===sign?force:.1*force):s>0?force:guard?.53+motion.brace*.35:mage?force*.87:0
    upper.rotation.set(.19+s*.58*step-.94*reach-.55*tuck,0,s*(.19+.23*force))
    arm.rotation.x=-.76-.21*run-.36*reach-.65*tuck
-   if(pistol&&s===1){upper.rotation.x=-.3-1.06*force;arm.rotation.x=-.95+.72*force+.18*sin(PI*ease((a-.37)/.21))}
+   if(pistol&&s===1){upper.rotation.x=-.3-1.06*force;arm.rotation.x=-.95+.72*force+.71*motion.recoil+.12*sin(PI*ease((a-.37)/.21))}
    if(lance&&s===1){upper.rotation.x-=.24*force;arm.rotation.x+=.28*force}
    hand.rotation.x=.1
   }
