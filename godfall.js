@@ -58,7 +58,7 @@ function abyssFight(m,dt){
    m.resolved++;m.cast=null;m.wait=b.wait*(m.hp<m.max*.4?.78:1);soundFx(490,95,.24,.32)}
   return
  }
- let d=dist(m);if(m.wait<=0&&d<375){let enraged=i===2&&m.hp<m.max*.4;if(enraged&&!m.enraged){m.enraged=true;say('Aethrion ◆ The cross turns diagonal')};m.cast=AbyssRules.attack(i,m.seq++,p.x,p.y,m.x,m.y,p.night,enraged);soundFx(180,1100,.30,.20);return}
+ let d=dist(m);if(m.wait<=0&&d<375){let enraged=i===2&&m.hp<m.max*.4;if(enraged&&!m.enraged){m.enraged=true;say('Aethrion ◆ The cross changes direction')};m.cast=AbyssRules.attack(i,m.seq++,p.x,p.y,m.x,m.y,p.night,enraged);soundFx(180,1100,.30,.20);return}
  let speed=d>105?(72+i*18)*(m.slow>0?.55:1):0;steer(m,p.x-m.x,p.y-m.y,speed,dt)
 }
 function abyssVictory(m){
