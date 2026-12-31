@@ -16,4 +16,5 @@ for(let i=0;i<3;i++)for(let seq=0;seq<6;seq++){
 }
 assert(R.attack(1,1,100,120,0,-80,false).spots[0].inner>0)
 assert.equal(R.attack(2,2,100,120,0,-80,false).spots.length,9)
+const cross=R.attack(2,2,100,120,0,-80,false,true);assert.equal(cross.spots.length,9);assert(cross.spots.filter(z=>z.x||z.y).every(z=>Math.abs(z.x)===Math.abs(z.y)));assert(cross.label.includes('Cardinal'));assert.equal(R.attack(2,2,100,120,0,-80,false).spots.filter(z=>z.x&&z.y).length,0)
 console.log('Godfall checkpoints, unique canonical reward, escalating boss pressure and telegraphs verified')
