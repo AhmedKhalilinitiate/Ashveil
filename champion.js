@@ -12,10 +12,10 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  gem=[mage?0x58f6ff:0xff7d1a,0xe8f4ff,0x71dfee,0xe597ff,0xffaf35,0xff5235][weapon],
  dark=0x14171e,iron=mage?0x24384c:0x333e4c,steel=mage?0x547a93:0x8193a5,silk=mage?0x14475c:0x781221,leather=0x342321
  function vertex(b,x,y,z,col,second=b,mix=0){
-  const v=new T.Vector3(x,y,z);b.localToWorld(v);vertices.push(...v.toArray());const metal=col===gold||col===steel||col===iron,crystal=col===gem;const patina=.94+.045*cos(x*.9+y*.63+z*.37)+.015*sin(z*1.9);colors.push(...new T.Color(col).multiplyScalar(crystal?1:patina).toArray());surface.push(crystal?.24:metal?.48:.9,metal?.63:crystal?.12:.04)
+  const v=new T.Vector3(x,y,z);b.localToWorld(v);vertices.push(...v.toArray());const metal=col===gold||col===steel||col===iron||col===0xabb8c1,crystal=col===gem;const patina=.94+.045*cos(x*.9+y*.63+z*.37)+.015*sin(z*1.9);colors.push(...new T.Color(col).multiplyScalar(crystal?1:patina).toArray());surface.push(crystal?.24:metal?.48:.9,metal?.63:crystal?.12:.04)
   skin.push(b.idx,second.idx,0,0);weight.push(1-mix,mix,0,0)
  }
- const tones={gold,gem,dark,iron,steel,silk,leather};
+ const tones={gold,gem,dark,iron,steel,silk,leather,porcelain:0xd5e4df,iceShadow:0x739fae,brightSteel:0xabb8c1};
  function panelSet(b,panels){
   for(const {tone,v} of panels){let base=vertices.length/3;for(const [x,y,z] of v)vertex(b,x,y,z,tones[tone]);for(let i=1;i<v.length-1;i++)indices.push(base,base+i,base+i+1)}
  }
@@ -46,7 +46,10 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  }
  plate(pelvis,leather,[[-7,10,7],[0,9,6],[9,9,6]])
  plate(chest,iron,[[-4,8,6],[6,9,6.5],[15,13,8],[20,13,7],[23,6,5]])
- for(let j=0;j<4;j++){
+ if(mage){
+  plate(chest,silk,[[-3,9.7,7],[5,10.2,7.5],[12,11.2,8.3],[16,12.5,8.6]])
+  for(let h of [1,9])plate(chest,iron,[[h,10.3+h*.11,7.9],[h+1.2,10.4+h*.11,8]])
+ }else for(let j=0;j<4;j++){
   let h=j*3
   plate(chest,j===3?steel:iron,[[h,10+j*.8,7+j*.5,0,0,-2],[h+3,9+j,7+j*.4]])
   plate(chest,gold,[[h,10.3+j*.8,7.1+j*.5,0,0,-2],[h+.52,10.4+j*.8,7.2+j*.5,0,0,-2]])
@@ -72,9 +75,12 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
    upper=bone(chest,13*s,18),arm=bone(upper,0,-15),hand=bone(arm,0,-14)
   limbs.push({thigh,shin,foot,upper,arm,hand,s})
   plate(thigh,leather,[[-23,4],[-12,5.3],[-1,5.8],[3,4]])
-  for(let i=0;i<3;i++){
+  if(mage){
+   plate(thigh,silk,[[-18,5.9,5.8,s*.6],[-10,6.1,6,s*.6],[-2,5.9,5.8,s*.5]]);
+   plate(thigh,iron,[[-16,6.1,6.1,s*.6],[-14,6.1,6.1,s*.6]])
+  }else for(let i=0;i<3;i++){
    let h=-6-3.5*i
-   plate(thigh,mage?silk:iron,[[h,6,6,s*.75,0,.9],[h+4,5.6,5.6,s*.5]])
+   plate(thigh,iron,[[h,6,6,s*.75,0,.9],[h+4,5.6,5.6,s*.5]])
    plate(thigh,gold,[[h,6.1,6.1,s*.75,0,.9],[h+.68,6.1,6.1,s*.75,0,.9]])
   }
   oval(shin,steel,0,0,1,4.6,5.4,5)
@@ -84,7 +90,10 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
   plate(foot,dark,[[-4.6,4,7.7,0,3],[-2,4.2,8,0,3],[2,3.8,5,0,1],[4,3.3,3.6]])
   oval(foot,steel,0,-1.5,6,3.9,2.2,5)
   plate(upper,leather,[[-16,3.6],[-7,4.4],[1,5]])
-  for(let j=0;j<3;j++){
+  if(mage){
+   plate(upper,silk,[[-9,5,5.5,s*.3],[-2,6.5,6.7,s*.5],[4,6.2,6],[7,3.1,4]]);
+   plate(upper,steel,[[1,6.6,6.8],[2.2,6.6,6.8]]);
+  }else for(let j=0;j<3;j++){
    let y=-5+j*3
    plate(upper,j===2?steel:iron,[[y,6.7,7,s],[y+3,6.1,6.3],[y+6,3.1,4]])
    plate(upper,gold,[[y,6.8,7.2,s],[y+.85,6.8,7.2,s]])
