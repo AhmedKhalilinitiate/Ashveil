@@ -46,8 +46,16 @@ with sync_playwright() as pw:
       a.evaluate('enterAbyss()')
       assert a.evaluate('p.room===10&&p.fallen===0')
      elif stage<2:
+      a.evaluate("resume();target={x:0,y:-214};for(let i=0;i<300&&!abyssExitNear();i++)step(.02);target=null;draw();hudText()")
+      assert a.evaluate('abyssExitNear()')
       a.evaluate('abyssMenu()')
       a.get_by_role('button',name='Descend to the next guardian').click()
+    # Walk away first; direct remote claim must not award anything.
+    a.evaluate("resume();target={x:0,y:209};for(let i=0;i<300&&dist({x:0,y:209})>30;i++)step(.02);target=null")
+    assert a.evaluate('!abyssExitNear()&&!claimAbyss()&&!p.abyss.claimed')
+    a.evaluate("resume();target={x:0,y:-214};for(let i=0;i<300&&!abyssExitNear();i++)step(.02);target=null;draw();hudText()")
+    assert a.evaluate('abyssExitNear()')
+    if style==0:a.screenshot(path=str(root/f'{mode}-{k}-physical-cache.png'))
     # full pack preserves the final reward; no duplicate even after reload
     a.evaluate('window.spacer=copyHeroData(p.pack);while(p.pack.length<24)p.pack.push([2,1,1,0]);save();abyssMenu()')
     a.get_by_role('button',name='Claim relic and return').click()
