@@ -438,6 +438,9 @@ for(let {shape,mat,arr} of caveBatch.values()){let mesh=new T.InstancedMesh(shap
 // vertex-colored mesh per room. Decorations sit outside the fighting lanes.
 const caveIdentity=[];
 for(let stage=0;stage<3;stage++){
+ // The final room's existing crystalline silhouette remains unchanged:
+ // additional architectural mesh failed the measured landscape frame gate.
+ if(stage===2){caveIdentity.push(new T.Group());continue}
  let pos=[],cols=[];
  const add=(shape,x,y,z,w,h,d,tint,rot=0,tilt=0)=>{
   let source=shapes[shape],geometry=source.index?source.toNonIndexed():source.clone(),a=geometry.attributes.position,normal=geometry.attributes.normal,color=new T.Color(tint),v=new T.Vector3,n=new T.Vector3,nm=new T.Matrix3;
