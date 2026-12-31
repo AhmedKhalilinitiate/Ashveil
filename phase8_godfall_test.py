@@ -21,6 +21,9 @@ with sync_playwright() as pw:
     a.get_by_role('button',name='Enter hidden vault').click()
     assert a.evaluate('inAbyss()&&p.room===9')
     for stage in range(3):
+     if style==0:
+      a.evaluate('world();for(let i=0;i<90;i++)step(.02);draw();hudText()')
+      a.screenshot(path=str(root/f'{mode}-{k}-guardian-{stage+1}.png'))
      result=a.evaluate("""stage=>{world();let initial=mobs.find(x=>x.abyss);let limits=0;while(!clearRoom()&&limits++<5500){
       if(!live)resume();let m=mobs.find(x=>x.hp>0);if(m&&m.arrival<=0){target=m;keys.j=1;if(p.hp<life()*.35&&p.flask)act(0);
       if(m.cast&&m.cast.t<.13&&cd[1]<=0&&m.cast.spots.some(z=>dist(z)<z.r&&dist(z)>=(z.inner||0))){face=atan2(p.y-m.y,p.x-m.x);act(1)}}
