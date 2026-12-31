@@ -40,7 +40,7 @@ with sync_playwright() as pw:
    a.get_by_role('button',name='Attune root stone').click()
    assert a.evaluate('p.moonwell.step===1&&save()')
    a.reload()
-   a.evaluate("sound=false;document.getElementById('starting')?.setAttribute('hidden','');mobs=[];world=()=>{};draw();hudText()")
+   a.evaluate(f"if(!p||p.k!=={k})start({k});sound=false;document.getElementById('starting')?.setAttribute('hidden','');mobs=[];world=()=>{{}};draw();hudText()")
    assert a.evaluate("p.moonwell.step===1&&!moonAttune('water')&&!moonClaim()")
    a.evaluate('atlasMenu()')
    assert a.locator('[data-moon-marker=water]').is_visible()
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
    a.get_by_role('button',name='Receive Moonwell gift').click()
    assert a.evaluate("p.moonwell.claimed&&p.gold===85&&p.xp===140&&p.pack.length===1&&p.pack[0].join()===moonSpec.reward.item.join()")
    assert a.evaluate('!moonClaim()')
-   a.reload();a.evaluate("sound=false;document.getElementById('starting')?.setAttribute('hidden','');mobs=[];world=()=>{}")
+   a.reload();a.evaluate(f"if(!p||p.k!=={k})start({k});sound=false;document.getElementById('starting')?.setAttribute('hidden','');mobs=[];world=()=>{{}}")
    assert a.evaluate('p.moonwell.claimed&&p.gold===85&&p.pack.length===1&&!moonClaim()')
    # Selling an existing-domain reward cannot reset the quest or receive it twice.
    a.evaluate('sellAt(0)')
