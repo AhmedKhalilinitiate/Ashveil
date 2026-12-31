@@ -186,16 +186,17 @@ function soundFx(freq,end,decay,volume,pan=0){
  else gain.connect(audio.destination)
  src.start(now);src.stop(now+decay+.01)
 }
-function impact(m,critical){
- let angle=atan2(m.y-p.y,m.x-p.x)
+function impact(m,critical,kind=CombatArt.profileKey(p.k,p.style)){
+ let angle=atan2(m.y-p.y,m.x-p.x),look=CombatArt.profile(kind)
  for(let j=0;j<(reduced?2:critical?15:8)&&embers.length<110;j++){
   let a=angle+sin(j*132+time)*1.73,u=(74+95*random())*(critical&&!reduced?1.28:1)
-  embers.push({x:m.x,y:m.y,z:m.type===5?22:51,vx:u*cos(a),vy:u*sin(a),vz:80+150*random(),t:.23+.23*random(),ice:p.k})
+  embers.push({x:m.x,y:m.y,z:m.type===5?22:51,vx:u*cos(a),vy:u*sin(a),vz:80+150*random(),t:.23+.23*random(),color:look.color,core:look.core,length:look.length,width:look.width,shape:look.shape})
  }
  if(lastImpact!==time){
-  lastImpact=time;soundFx(p.k?5100:1700,p.k?870:118,.22,.38)
+  lastImpact=time;const pan=clamp((m.x-p.x)/230,-.85,.85)
+  for(const layer of look.sound)soundFx(...layer,pan)
   if(!reduced&&(m.hp<=0||critical))stutter=.034
-  if(!reduced&&critical)effect(m,32,p.k?'#c9f8ff':'#ffe296',.19)
+  if(!reduced&&critical)effect(m,32,look.core,.19)
  }
  if(m.hp<=0&&!m.trial){fallenBodies.push({...m,pace:0,cast:null,hit:0,died:time});if(fallenBodies.length>6)fallenBodies.shift()}
 }
@@ -239,8 +240,11 @@ function battlePaint(){
  g.globalAlpha=1
  }
  for(let s of embers){
-  g.strokeStyle=s.ice?'#8efbff':'#ffba60';g.lineWidth=1.8;g.globalAlpha=min(1,s.t*5)
-  g.beginPath();g.moveTo(...place(s.x,s.y,s.z));g.lineTo(...place(s.x-s.vx*.038,s.y-s.vy*.038,s.z-s.vz*.038));g.stroke()
+  g.strokeStyle=s.color||'#ffba60';g.lineWidth=s.width||1.8;g.globalAlpha=min(1,s.t*5)
+  const a=place(s.x,s.y,s.z),l=s.length||.038,b=place(s.x-s.vx*l,s.y-s.vy*l,s.z-s.vz*l)
+  g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()
+  if(!reduced&&s.shape==='shard'){g.fillStyle=s.core;g.beginPath();g.moveTo(...a);g.lineTo(b[0]-2,b[1]+2);g.lineTo(b[0]+2,b[1]-2);g.closePath();g.fill()}
+  if(!reduced&&s.shape==='ring'){g.beginPath();g.arc(a[0],a[1],max(1,5-s.t*8),0,2*M.PI);g.stroke()}
  }
  g.restore()
 
@@ -254,6 +258,7 @@ let records=[],busy=false
 const dawn=()=>p?.room===4
 ARCHIVERULES
 BRIARART
+COMBATART
 STARRULES
 TRAILRULES
 const archiveRoom=()=>p?.room===5||p?.room===6
@@ -1057,7 +1062,7 @@ function paintActions(){
 function launch(angle,surge,split=false){
  let bullet=gun(),lance=p.k&&p.style===2,velocity=bullet?870:lance?790:620
  shots.push({x:p.x,y:p.y,dx:cos(angle)*velocity,dy:sin(angle)*velocity,t:(range()+62)/velocity,
- surge,split,bullet,lance,scale:stance()[4]*(p.k&&p.style===0&&relicBound()?1.08:1),mana:p.k&&twins()&&combo%3===0&&!split?(relicBound()?12:8):0,
+ surge,split,bullet,lance,contactKind:CombatArt.profileKey(p.k,p.style),scale:stance()[4]*(p.k&&p.style===0&&relicBound()?1.08:1),mana:p.k&&twins()&&combo%3===0&&!split?(relicBound()?12:8):0,
  pierce:split?1:lance?3:bullet&&combo%3===0?2:1,touched:[]})
 }
 function projectiles(dt){
@@ -1067,7 +1072,7 @@ function projectiles(dt){
   let m=mobs.find(e=>e.hp>0&&!(e.arrival>0)&&!s.touched.includes(e)&&dist(e,s)<30)
   if(!m)continue
   s.touched.push(m)
-  hit(m,power()*(learned(0)?1.2:1)*(s.split?.55:1)*(s.surge?2:1)*s.scale,s.surge)
+  hit(m,power()*(learned(0)?1.2:1)*(s.split?.55:1)*(s.surge?2:1)*s.scale,s.surge,s.contactKind)
   if(s.mana)p.mp=min(100,p.mp+s.mana)
   effect(m,s.bullet?20:32,s.bullet?'#ffbc67':'#8defff')
   if(--s.pierce<=0)s.t=0
@@ -1192,10 +1197,10 @@ function hero(m=null){
  poly(B,col,1.22);poly(A,col,.65)}
 function adventurer(){
  const run=speed,phase=stride,walk=cos(phase)*run,breath=sin(time*2.7),
- beat=weaponBeat(swing),progress=beat.phase,ease=v=>(v=clamp(v,0,1),v*v*(3-2*v)),
- side=combo%2?1:-1,sweep=beat.slash*side,drive=beat.force,
+ beat=weaponBeat(swing),motion=CombatArt.motion(beat,p.k,p.style,special>0),progress=beat.phase,ease=v=>(v=clamp(v,0,1),v*v*(3-2*v)),
+ side=combo%2?1:-1,sweep=motion.twist*side,drive=motion.reach,
  tuck=dash>0&&!mage?sin(M.PI*dash/.235):0,
- hip=47-2*run-2*cos(2*phase)*run-5*drive-12*tuck,lean=3+run*9+10*drive+10*tuck,
+ hip=47-2*run-2*cos(2*phase)*run-5*motion.weight-12*tuck,lean=3+run*9+7*motion.reach+motion.lead+10*tuck-7*motion.recoil,
  yaw=-walk*.21-(mage?.26:.56)*sweep,steel=mage?[62,90,110]:[93,105,117],rim=mage?[188,219,224]:[222,177,99],leather=[55,37,33]
  metal=mage?[27,46,65]:[37,44,58];cloth=mage?[13,53,68]:[82,12,20]
  if(!p.worn[1])trim=mage?[118,166,180]:[168,123,67]
@@ -1204,7 +1209,7 @@ function adventurer(){
  // A planted foot passes the hip at ground speed. The trailing leg folds on recovery.
  for(let s of [-1,1]){
  let u=((phase/(2*M.PI)+(s<0?.5:0))%1),k=clamp((u-.42)/.58,0,1),lift=sin(k*M.PI)*run,
- reach=(u<.42?21-100*u:-21+42*ease(k))*run+5*s*(1-run),
+ reach=(u<.42?21-100*u:-21+42*ease(k))*run+5*s*(1-run)+s*motion.brace*8*(1-run),
  ankle=[s*(6+2*(1-run)),reach-9*tuck,5+lift*15+10*tuck],root=[s*5.5,walk*s*2,hip],
  dy=ankle[1]-root[1],dz=ankle[2]-root[2],len=hypot(dy,dz)||1,bend=M.sqrt(max(4,23**2-len*len/4)),
  knee=[s*6,root[1]+dy/2-dz*bend/len,hip+dz/2+dy*bend/len],
@@ -1235,8 +1240,8 @@ function adventurer(){
  for(let s of [-1,1]){
  limb(pt(0,-10,18),pt(s*8,-12,22),1,1,trim)
  limb(pt(s*11,6,22),pt(0,10,15),1.2,.9,trim)
- let shoulder=pt(s*13,0,21),reach=s===1?drive:mage?drive*.88:0,
- hand=[s*16+run*s+ (s===1?11*sweep-9*drive:0),lean+9-s*walk*11+reach*18,hip+2+run*5+reach*17+6*tuck+(s===1?6*sweep:0)]
+ let shoulder=pt(s*13,0,21),reach=twins()?(s===side?drive:drive*.15):s===1?drive:buckler()?motion.brace*.67:mage?drive*.88:0,
+ hand=[s*16+run*s+ (s===1?11*sweep-9*drive:0),lean+9-s*walk*11+reach*18,hip+2+run*5+reach*17+6*tuck+(s===1?6*sweep+8*motion.recoil:0)]
  let elbow=mix(shoulder,hand,.52);elbow[0]+=s*3;elbow[1]-=8;elbow[2]-=3
  limb(shoulder,elbow,4.6,3.7,leather);limb(elbow,hand,4.7,3,steel)
  limb(mix(elbow,hand,.74),hand,4,3.7,trim);limb(hand,[hand[0],hand[1]+1,hand[2]+4],3.5,3,dark)
@@ -1667,7 +1672,7 @@ function strike(){
  if(s.ward)craftWardUntil=time+s.ward
  effect(p,0,tint,.84,s.name);effect(p,105,tint,.54)
  }
- effect(p,radius,color,.5);for(let e of targets){hit(e,power()*2.3*(lit?s.damage:1)*(learned(2)?1.35:1));if(p.k)e.slow=3}return}
+ effect(p,radius,color,.5);for(let e of targets){hit(e,power()*2.3*(lit?s.damage:1)*(learned(2)?1.35:1),false,CombatArt.profileKey(p.k,p.style,true));if(p.k)e.slow=3}return}
  let angle=q.angle
  if(p.k||gun()){if(q.enemy?.hp>0)angle=atan2(q.enemy.y-p.y,q.enemy.x-p.x)
  launch(angle,surge)
@@ -1694,7 +1699,7 @@ function act(i){
  let m=target?.hp>0&&!(target.arrival>0)?target:mobs.filter(m=>m.hp>0&&!(m.arrival>0)&&dist(m)<range()+45&&!obstruction(p,m)).sort((a,b)=>dist(a)-dist(b))[0]
  if(i===2){let cost=(p.rune===2?15:30)+(p.dawns?currentSpell().cost:0);if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
  else{if(m&&dist(m)<range()+45){face=atan2(m.y-p.y,m.x-p.x);focus=m}
- cd[3]=max(twins()?.26:.29,stance()[3]*(!p.k&&p.style===1&&relicBound()?.92:1)/(1+p.t[2]*.12))+(gun()&&combo%3===2?(relicBound()?.55:.7):0);if(!gun())soundFx(p.k?850:3600,p.k?5400:285,.32,.21)}
+ cd[3]=max(twins()?.26:.29,stance()[3]*(!p.k&&p.style===1&&relicBound()?.92:1)/(1+p.t[2]*.12))+(gun()&&combo%3===2?(relicBound()?.55:.7):0);if(!gun())soundFx(...CombatArt.profile(CombatArt.profileKey(p.k,p.style)).wind)}
  remember("moves",{skill:i});swing=ATTACK_DURATION;if(i===3)combo++;queued={enemy:m,angle:face,area:i===2}
 }
 function move(dt){
@@ -1831,7 +1836,7 @@ function hudText(){
 }
 function bar2(v,m,col,s){return '<div class=bar style="background:linear-gradient(90deg,'+col+' '+100*v/m+'%,#050609db 0)">'+s+'</div>'}
 function effect(a,r,color,t=.35,label=''){fx.push({x:a.x,y:a.y,r,color,t,max:t,label})}
-function hit(m,amount,counter=false){if(m.hp<=0||m.arrival>0)return
+function hit(m,amount,counter=false,kind){if(m.hp<=0||m.arrival>0)return
  if(counter&&m.type===2&&m.guard>time){m.guard=0;m.cast=null;m.wait=1.25;effect(m,46,'#96eaff',.4,'Guard broken')}
  let crit=random()<.16+.04*aff(0),n=M.round(amount*(learned(1)&&(p.k?m.slow>0:m.hp<m.max*.35)?1.5:1)*(m.guard>time?.32:1)*(p.charm===4?1.18:1)*(crit?1.8:1)*(p.rune===1?1.35:1));if(onTrail()&&!m.echo&&!(p.trail.resolved&(p.trail.second?2:1))&&mobs.filter(e=>e.hp>0).length===1&&n>=m.hp){
   if(!(m.sealedUntil>time)){effect(m,0,'#ffca82',.55,'Storm ward');m.sealedUntil=time+.7}
@@ -1842,7 +1847,7 @@ function hit(m,amount,counter=false){if(m.hp<=0||m.arrival>0)return
   n=min(n,max(0,m.hp-floorHP))
   if(!n){if(!(m.sealedUntil>time)){effect(m,0,'#ffe6ac',.53,'Sealed until impact');m.sealedUntil=time+.62}return}
  }
- m.hp-=n;impact(m,crit);m.aggro=time+5;focus=m;m.hit=.12;if(p.k)m.slow=1.4;p.hp=min(life(),p.hp+(p.rune===0?3:0)+2*aff(1))
+ m.hp-=n;impact(m,crit,kind);m.aggro=time+5;focus=m;m.hit=.12;if(p.k)m.slow=1.4;p.hp=min(life(),p.hp+(p.rune===0?3:0)+2*aff(1))
 effect(m,0,crit?'#ffce54':'#fff',.55,n+(crit?'!':''))
 if(m.hp>0)return
 if(onTrail()){trailKill(m);return}

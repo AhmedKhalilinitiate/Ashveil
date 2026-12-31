@@ -8,8 +8,9 @@ const source = read('game')
 const crafting = "const CraftRules=(()=>{\n"+read('spellcraft.mjs').replace(/export /g,'')+"\nreturn {SPELLCRAFT,RELICS,SHARD_CAP,RELIC_SHARDS,RELIC_GOLD,freshCraft,readCraft,selectBranch,spellStats,salvageYield,salvageSpare,hasRelic,carveRelic}\n})();"
 const archive = "const ArchiveRules=(()=>{\n"+read('drowned_archive.mjs').replace(/export /g,'')+"\nreturn {ARCHIVE,freshArchive,readArchive,advanceArchive,serpentRipples,keeperCast,dangerAt,nearestShelf,resolveArchiveCast}\n})();"
 const briar = "const BriarArt=(()=>{\n"+read('briar-wolf.mjs').replace(/export /g,'')+"\nreturn {drawBriarWolf}\n})();"
+const combat = "const CombatArt=(()=>{\n"+read('combat-presentation.mjs').replace(/export /g,'')+"\nreturn {profileKey,profile,motion}\n})();"
 const html = source.replace(/\b(ART|SMITHART|SPRITES|GROUND|VALETEX|MASTERART|MOSSTEX|BEASTART)\b/g, key => {
  if(!assets[key]?.startsWith('data:image/webp;base64,')) throw Error('Missing '+key)
  return assets[key]
-}).replace('ENGINEJS',()=>engine).replace('TRAILRULES',()=>read('frontier.js')).replace('STARRULES',()=>read('observatory.js')).replace('ARCHIVERULES',()=>archive).replace('CRAFTINGRULES',()=>crafting).replace('BRIARART',()=>briar)
+}).replace('ENGINEJS',()=>engine).replace('TRAILRULES',()=>read('frontier.js')).replace('STARRULES',()=>read('observatory.js')).replace('ARCHIVERULES',()=>archive).replace('CRAFTINGRULES',()=>crafting).replace('BRIARART',()=>briar).replace('COMBATART',()=>combat)
 writeFileSync('index.html',html)
