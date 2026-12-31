@@ -519,6 +519,70 @@ const CombatArt = /* @__PURE__ */ (() => {
   }
   return { profileKey, profile, motion };
 })();
+const HeroForm = /* @__PURE__ */ (() => {
+  function facePanels(mage) {
+    let p2 = [];
+    const add = (tone, v) => p2.push({ tone, v });
+    for (const s of [-1, 1]) {
+      const pt = (x, y, z) => [s * x, y, z];
+      if (mage) {
+        add("steel", [pt(0, 13.5, 8.9), pt(5, 12, 9.2), pt(6.1, 6.5, 8.7), pt(3.8, 1.8, 8.7), pt(0, 0, 9.5)]);
+        add("iron", [pt(0, 13.5, 9.05), pt(0, 0, 9.65), pt(2.2, 6.4, 10.7)]);
+        add("dark", [pt(0.7, 8.7, 10.8), pt(5.1, 9.5, 9.8), pt(4.6, 6.5, 9.8), pt(0.7, 7.3, 10.8)]);
+        add("gem", [pt(1, 8, 10.95), pt(4.6, 8.6, 10), pt(4.1, 7.7, 10), pt(1.1, 7.3, 10.95)]);
+        add("gold", [pt(0, 13.5, 9.4), pt(7.4, 10.7, 7.2), pt(7, 5.3, 7.7), pt(5.8, 10.9, 9.3)]);
+        add("silk", [pt(7, 5.3, 7.7), pt(9, 13, 4.1), pt(4, 19, -1), pt(3, 14, 8.8)]);
+      } else {
+        add("steel", [pt(0, 12, 9.1), pt(6.6, 11, 6.9), pt(7.8, 6.9, 7), pt(0, 6.5, 11.2)]);
+        add("iron", [pt(0, 6.2, 11.3), pt(7.5, 6.2, 7.2), pt(6.5, -0.5, 7.6), pt(0, -2, 10)]);
+        add("gold", [pt(0, 12.5, 9.2), pt(1.1, 12, 9.7), pt(1.3, 6.7, 11.5), pt(0, 5.9, 12)]);
+        add("dark", [pt(0, 8.1, 11.3), pt(6.9, 8.7, 7.9), pt(6.7, 6.8, 8.1), pt(0, 6.4, 11.6)]);
+        add("gem", [pt(0.8, 7.7, 11.65), pt(5, 8.1, 9.4), pt(4.8, 7.45, 9.6), pt(0.8, 7.1, 11.65)]);
+        add("steel", [pt(0, -1.6, 10.3), pt(6.7, -0.9, 7.9), pt(4, -4, 7.5), pt(0, -4.2, 9.2)]);
+      }
+    }
+    return p2;
+  }
+  function chestPanels(mage) {
+    let p2 = [];
+    const add = (tone, v) => p2.push({ tone, v });
+    for (let s of [-1, 1]) {
+      const pt = (x, y, z) => [s * x, y, z];
+      if (mage) {
+        add("gold", [pt(9, 21, 7.7), pt(6, 21, 9), pt(1, 9, 9.4), pt(2, 4, 8.2), pt(4, 10, 9.5)]);
+        add("steel", [pt(8, 19, 8.8), pt(6, 18, 9.1), pt(2.5, 11, 9.7), pt(4, 11, 9.5)]);
+      } else {
+        add("iron", [pt(0, 21, 9.6), pt(11.5, 20, 8.1), pt(13, 15, 9), pt(6, 9, 9.9), pt(0, 11, 11.1)]);
+        add("steel", [pt(0, 21, 9.9), pt(11.5, 20, 8.4), pt(12.1, 17, 9.3), pt(0, 14, 11.3)]);
+        add("gold", [pt(0, 14, 11.6), pt(12.1, 17, 9.5), pt(11, 15.8, 9.7), pt(0, 12.9, 11.6)]);
+      }
+    }
+    add("gold", [[0, 20, 10.5], [3.8, 14, 11.9], [0, 9, 10.9], [-3.8, 14, 11.9]]);
+    add("gem", [[0, 18.6, 11.7], [2, 14, 12.2], [0, 10.8, 11.3], [-2, 14, 12.2]]);
+    for (let s of [-1, 1]) add("gold", [[s * 4.2, 14.7, 11.1], [s * 8.6, 13.3, 10.5], [s * 4.3, 12.7, 10.9]]);
+    return p2;
+  }
+  function shoulderPanels(mage, s) {
+    const pt = (x, y, z) => [s * x, y, z], p2 = [];
+    const add = (tone, v) => p2.push({ tone, v });
+    if (mage) {
+      add("steel", [pt(2, 4, 6.6), pt(6, 6, 7.4), pt(9, 2, 6.9), pt(5, -3, 7.8)]);
+      add("gem", [pt(5, 4, 7.8), pt(8, 9, 3.7), pt(10, 1, 7), pt(7, 0, 8.3)]);
+      add("gold", [pt(2, 1, 7.2), pt(8, 0, 7.5), pt(7, -1.5, 7.7), pt(2, -0.5, 7.3)]);
+    } else {
+      const width = s < 0 ? 13 : 11;
+      add("iron", [pt(0, 5, 6), pt(5, 9, 3), pt(width, 5, 3), pt(width - 2, -2, 7), pt(3, -5, 7.7)]);
+      add("steel", [pt(0, 5, 6.2), pt(5, 9.4, 3.2), pt(width, 5.4, 3.2), pt(7, 4, 7.6)]);
+      add("gold", [pt(3, -5, 7.9), pt(width - 2, -2, 7.3), pt(width - 1, 0, 6.8), pt(3, -3.3, 8)]);
+    }
+    return p2;
+  }
+  function mantleShape(mage, u, t) {
+    const edge = Math.abs(u), split = mage ? Math.pow(Math.max(0, 1 - edge * 5), 2) * 12 : Math.pow(Math.max(0, 1 - edge * 3), 2) * 13;
+    return { width: mage ? 10.5 + 10 * t : 12 + 13 * t, hem: (mage ? -66 : -53) * t + t * t * (split + (mage ? 5 * edge : 3 * edge)), stripe: edge > 0.88 || Math.abs(edge - 0.58) < 0.042 || t > 0.94 && edge > 0.25 };
+  }
+  return { facePanels, chestPanels, shoulderPanels, mantleShape };
+})();
 const atAsh = () => (p == null ? void 0 : p.room) === 7;
 const testimony = [
   { x: -207, y: -42, title: "Oruun", color: "#ffcb79", text: "I stole the dawn because the stars were falling. The Keeper drowned the valley to hide what she had done." },
@@ -2688,6 +2752,10 @@ function hero(m = null) {
     if (!p.worn[1]) trim = mage ? [118, 166, 180] : [168, 123, 67];
     const pt = (x, y, z) => [x * cos(yaw) - y * sin(yaw), y * cos(yaw) + x * sin(yaw) + lean * (z / 24), hip + z + 0.85 * breath];
     const mix = (a, b, v) => a.map((x, i) => x + (b[i] - x) * v);
+    const tones = { gold: trim, gem: light, dark, iron: metal, steel, silk: cloth, leather };
+    const panels = (set, transform) => {
+      for (const { tone, v } of set) poly(v.map(transform), tones[tone], 1.05);
+    };
     for (let s of [-1, 1]) {
       let u = (phase / (2 * M.PI) + (s < 0 ? 0.5 : 0)) % 1, k = clamp((u - 0.42) / 0.58, 0, 1), lift = sin(k * M.PI) * run2, reach = (u < 0.42 ? 21 - 100 * u : -21 + 42 * ease(k)) * run2 + 5 * s * (1 - run2) + s * motion.brace * 8 * (1 - run2), ankle = [s * (6 + 2 * (1 - run2)), reach - 9 * tuck, 5 + lift * 15 + 10 * tuck], root = [s * 5.5, walk * s * 2, hip], dy = ankle[1] - root[1], dz = ankle[2] - root[2], len = hypot(dy, dz) || 1, bend = M.sqrt(max(4, 23 ** 2 - len * len / 4)), knee = [s * 6, root[1] + dy / 2 - dz * bend / len, hip + dz / 2 + dy * bend / len], toe = [ankle[0] + s, ankle[1] + 9, ankle[2] - 2 - lift * 4];
       limb(root, knee, 5.6, 4.4, leather);
@@ -2705,17 +2773,18 @@ function hero(m = null) {
     limb(pt(0, 0, -1), pt(0, 0, 3), 10.6, 10.5, leather, 0.85);
     limb(pt(0, 9, -1), pt(0, 9, 3), 2.8, 2.7, trim);
     for (let i = 0; i < 3; i++) limb(pt(0, 0, 4 + i * 3), pt(0, 0, 6 + i * 3), 10 + i, 9 + i, metal, 0.8);
+    panels(HeroForm.chestPanels(mage), ([x, y, z]) => pt(x, z, y + 5));
     function hem(i, j) {
-      let v = j / 5, x = i * (3.6 + v * 1.75), wave = sin(time * 4 + i * 0.7 - 5 * v);
+      let v = j / 5, shape = HeroForm.mantleShape(mage, i / 3, v), x = i / 3 * shape.width, wave = sin(time * 4 + i * 0.7 - 5 * v);
       return [
         x + v * v * (4 * wave + 6 * walk),
         -9 + lean * (1 - v) + x * yaw * (1 - v) - v * (13 + run2 * 28) + cos(i * 2) * 2 + wave * v * 3,
-        hip + 24 - v * (56 + mage * 7 - run2 * 16) + v * v * (3 * wave + M.abs(i) * 1.6 + 6 * tuck)
+        hip + 24 + shape.hem + v * run2 * 16 + v * v * (3 * wave + 6 * tuck)
       ];
     }
     for (let i = -3; i < 3; i++) for (let j = 0; j < 5; j++) {
       let a = hem(i, j), b = hem(i + 1, j), c2 = hem(i + 1, j + 1), d = hem(i, j + 1);
-      poly([a, b, c2, d], cloth, 1 + 0.21 * cos(i * 2), -6);
+      poly([a, b, c2, d], HeroForm.mantleShape(mage, (i + 0.5) / 3, (j + 0.5) / 5).stripe ? trim : cloth, 1 + 0.21 * cos(i * 2), -6);
       if (i === -3 || i === 2) limb(i < 0 ? a : b, i < 0 ? d : c2, 0.57, 0.57, trim);
       if (j === 4) limb(c2, d, 0.6, 0.6, trim);
     }
@@ -2736,6 +2805,7 @@ function hero(m = null) {
         limb(a, b, 4 + j * 0.3, 6.3, mage ? cloth : j === 1 ? steel : metal);
         limb(b, [b[0], b[1], b[2] - 0.8], 6.45, 6.45, trim);
       }
+      panels(HeroForm.shoulderPanels(mage, s), ([x, y, z]) => pt(s * 13 + x, z, y + 18));
       if ((((_a2 = p.worn[1]) == null ? void 0 : _a2[1]) || 0) >= 2) {
         let a = pt(s * 18, 0, 24), b = pt(s * 23, 0, 22);
         limb(a, b, 6, 2, trim);
@@ -2778,13 +2848,8 @@ function hero(m = null) {
     let head = (x, y, h) => [x, lean + 2 + y, hip + 28 + h + breath];
     limb(head(0, 0, -1), head(0, 0, 10), 6.3, 7.4, mage ? cloth : metal);
     limb(head(0, 0, 10), head(0, -2, 14), 7.5, 4, mage ? cloth : steel);
-    limb(head(0, 6, 1), head(0, 6, 9), 3.5, 5.7, dark, 0.5);
-    for (let s of [-1, 1]) {
-      limb(head(0, 8, 8), head(s * 6, 5, 10), 0.95, 0.7, trim);
-      limb(head(s, 8, 6), head(s * 4, 7, 7), 0.72, 0.5, light);
-      limb(head(s * 6, 4, 9), head(s * 5, 5, -1), 2.1, 1.6, mage ? cloth : steel);
-    }
-    if (mage) limb(head(0, -1, 11), head(0, -12, 13), 7, 0.2, cloth);
+    panels(HeroForm.facePanels(mage), ([x, y, z]) => head(x, z, y));
+    if (mage) limb(head(0, -1, 11), head(0, -12, 19), 7, 0.2, cloth);
     else {
       limb(head(0, 8, 0), head(0, 8, 6), 1.5, 3, steel);
       limb(head(0, 8, 6), head(0, 4, 14), 0.8, 1.1, trim);
