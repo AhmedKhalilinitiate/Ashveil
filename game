@@ -136,6 +136,20 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
 }
 @media(max-width:360px){#goal.first-hunt{left:8px;padding:7px;width:62vw}#orders.first-hunt-link{top:213px}}
 @media(max-width:600px) and (max-height:440px){#goal.first-hunt small{display:none}#goal.first-hunt{top:94px;width:37vw}#goal.first-hunt b{font-size:13px}}
+.loot-list{text-align:left;color:#f1e4cd}
+.loot-list h2{margin:4px 0 12px}
+.loot-list h3{font:600 12px Arial;text-transform:uppercase;letter-spacing:.12em;color:#e8c88e;margin:18px 0 6px}
+.loot-list p,.loot-list details{font:14px/1.4 Arial;color:#c8c3bb}
+.loot-list summary{padding:14px 0;cursor:pointer;color:#efd3a0}
+.loot-list button{margin:0;min-height:44px;font-size:15px}
+.loot-list button:focus-visible{outline:2px solid #99e5fa}
+.loot-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loot-list .loot-rescue{width:100%;background:linear-gradient(#774226,#391e17);border-color:#c79356}
+.loot-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #655041}
+.loot-line strong{font:16px Georgia;overflow-wrap:anywhere}
+.loot-line span{display:block;font:13px Arial;margin-top:4px}
+.loot-line em{font-style:normal;color:#e3c38b}
+.loot-line em.urgent{color:#ff997e;font-weight:bold}
 INVENTORY_CSS
 </style>
 <section id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><article><h2 id="recoveryTitle">Game paused safely</h2><p>A frame could not complete. Autosave is stopped to protect your last saved hero.</p><p id="recoverDetail">No saved data was cleared.</p><button onclick="safeBackup()">Download last saved hero</button><button id="recoveryDiagnostics" hidden onclick="diagnosticsDownload()">Download device capture</button><button onclick="safeReload()">Retry in Classic mode</button><button onclick="location.reload()">Reload this version</button></article></section><canvas id=depth></canvas><canvas id=c></canvas>
@@ -520,7 +534,7 @@ const halls=['','The Ossuary','Lantern Vault','Choir of Ash','Court of First Lig
 const waves=[[],[2,5,5,2],[7,3,8],[4,2,7],[3,3,4],[3],[4],[4],[2,3,5,2,3,5,4],[4],[4],[4]]
 const crypt=()=>!!p?.room&&!duel
 const columns=[[-188,-100],[188,-100],[-188,110],[188,110]]
-const outside=[[-161,148],[161,148],[-161,-148],[161,-148],[-353,260],[353,260],[-353,-260],[353,-260]]
+const outside=[[-161,148],[161,148],[-161,-148],[161,-148],[-353,260],[353,260],[-353,-260],[353,-260],[-212,1325],[212,1325]]
 for(let y of [-389,-1080])for(let s of [-1,1]){
  outside.push([s*88,y],[s*145,y+18]);for(let j=0;j<7;j++)outside.push([s*(185+j*32),y])
 }
@@ -582,7 +596,7 @@ function changeHunt(){
 function harden(m){
  let king=m.type===4,dungeon=crypt(),outer=dungeon||hypot(m.x,m.y)>610
  let extra=max(0,p.l-(outer?3:5))
- m.elite=!king&&(dungeon?m.id===(p.room===1?0:1):p.vale?[2,9,13,16,24,31,37].includes(m.id):hash(m.x,m.y,15)<.14)
+ m.elite=!!m.tidekeeper||!king&&(dungeon?m.id===(p.room===1?0:1):p.vale?[2,9,13,16,24,31,37].includes(m.id):hash(m.x,m.y,15)<.14)
  if(p.night&&!king&&(dungeon?m.id===2:p.vale?m.id%4===1:hash(m.x,m.y,17)<.25))m.elite=true
  let boost=1+min(1.8,extra*(outer?.065:.033))
  m.hp=m.max=M.ceil(m.max*(king?1.35:outer?1.46:1.19)*boost*(m.elite?1.55:1)*(p.night?1.45:1))
@@ -592,7 +606,7 @@ function harden(m){
  return m
 }
 function storm(m,dt){
- if(!m.elite)return
+ if(!m.elite||m.tidekeeper)return
  if(here()||dist(m)>480){m.bolt=null;m.stormWait=1.05;return}
  if(m.bolt){
   let z=m.bolt;z.t-=dt
@@ -681,12 +695,27 @@ const legend=i=>[p.k?'Winterglass':'Emberwake','Gravekeeper’s Mail','Hourglass
 const gift=i=>[p.k?'Every shard fires a fan of three':gun()?'Every round triggers a fire ring':'Every cleave hits a full circle','Recover 12% life per kill','Evade recharges twice as fast'][i]
 const domain=()=>inAbyss()?p.room+1:onTrail()?9:atAsh()?8:archiveRoom()?p.room+1:dawn()?5:p.room|| (p.vale?0:4)
 let tagsOnFloor=[]
+// Untimed drops include legacy saves, whose monster provenance was never recorded.
+function expireDrops(dt){
+ if(!live||!p.floorLoot.length)return
+ let changed=false
+ for(let i=p.floorLoot.length-1;i>=0;i--){
+  const d=p.floorLoot[i]
+  if(d.seconds===undefined)continue
+  d.seconds-=dt
+  if(d.seconds>1e-7)continue
+  p.floorLoot.splice(i,1);changed=true
+ }
+ if(changed)tagsOnFloor=tagsOnFloor.filter(t=>p.floorLoot.includes(t.d))
+}
+function dropClock(d){return d.seconds===undefined?'Protected':max(1,M.ceil(d.seconds-1e-7))+'s'}
 function scatter(m,boss=false,chance=random(),minimum=0){
  const tier=chance<(boss?.12:.01)?4:boss?(random()<.25?3:2):m.elite?(random()<.12?3:2):0
  let a=rollItem(max(minimum,tier)),d={x:m.x,y:m.y,a,zone:domain()}
+ if(!boss&&!m.elite&&!m.archive&&a[1]<3)d.seconds=30
  collide(d,42)
  if(p.floorLoot.length>=150){
- let ix=p.floorLoot.findIndex(v=>v.a[1]<4)
+ let ix=p.floorLoot.findIndex(v=>v.seconds!==undefined)
  if(ix<0){p.gold+=worth(a);say('Loot storage full · New drop converted to gold');return}
  p.gold+=worth(p.floorLoot.splice(ix,1)[0].a)
  }
@@ -697,17 +726,46 @@ function scatter(m,boss=false,chance=random(),minimum=0){
 function take(d){
  let i=p.floorLoot.indexOf(d)
  if(i<0)return
- if(p.pack.length>=24){say('Pack full · Item held in Lost loot');return}
- p.floorLoot.splice(i,1);p.pack.unshift(d.a);save();beep(720);say('Collected ◆ '+itemName(d.a))
+ if(p.pack.length>=24){say('Pack full · Lost loot · '+dropClock(d));return}
+ p.floorLoot.splice(i,1);tagsOnFloor=tagsOnFloor.filter(t=>t.d!==d);p.pack.unshift(d.a);save();beep(720);say('Collected ◆ '+itemName(d.a))
 }
-function lost(){
- show('<small>Across all regions</small><h2>Lost loot</h2><p>Collect any unclaimed drop here. At 150 drops the oldest non-Unique is converted to gold. If all 150 are Unique, new drops convert to gold.</p><button onclick="inventory()">Pack · '+p.pack.length+'/24</button><button onclick="resume()">Resume</button>'+p.floorLoot.map(({a},i)=>'<div class=item><b style="color:'+dyes[a[1]]+'">'+itemName(a)+'</b> · '+a[2]*[3,9,1][a[0]]+' '+labels[a[0]]+'<button '+(p.pack.length>=24?'disabled':'')+' onclick="take(p.floorLoot['+i+']);lost()">Collect</button></div>').reverse().join(''))
+function timedDrops(){
+ return p.floorLoot.filter(d=>d.seconds!==undefined).sort((a,b)=>a.seconds-b.seconds||b.a[1]-a.a[1])
+}
+function collectTimed(){
+ if(live||!panel.querySelector('.loot-list'))return
+ const chosen=timedDrops().slice(0,max(0,24-p.pack.length))
+ if(!chosen.length)return
+ const items=new Set(chosen)
+ p.floorLoot=p.floorLoot.filter(d=>!items.has(d))
+ p.pack.unshift(...chosen.map(d=>d.a))
+ tagsOnFloor=tagsOnFloor.filter(t=>!items.has(t.d))
+ save();beep(720)
+ lost(chosen.length)
+}
+function lost(collected=0){
+ const timed=timedDrops(),kept=p.floorLoot.filter(d=>d.seconds===undefined).reverse()
+ const left=24-p.pack.length,n=min(timed.length,left)
+ function row(d){
+  const a=d.a,clock=dropClock(d),i=p.floorLoot.indexOf(d)
+  return '<div class="loot-line"><div><strong style="color:'+dyes[a[1]]+'">'+itemName(a)+'</strong><span>+'+a[2]*[3,9,1][a[0]]+' '+labels[a[0]]+' · <em class="'+(d.seconds<=5?'urgent':'')+'">'+clock+'</em></span></div><button '+(left?'':'disabled')+' onclick="take(p.floorLoot['+i+']);lost(1)">Collect</button></div>'
+ }
+ const status=(collected?'Collected '+collected+'. ':'')+(!left?'Pack full. Equip or sell gear to free space.':timed.length?'Timers paused. Shortest time first.':'No timed drops.')
+ show('<section class="loot-list"><small>Across all regions</small><h2>Lost loot</h2>'+
+  '<div class="loot-actions"><button onclick="inventory()">Pack · '+p.pack.length+'/24</button><button onclick="resume()">Resume</button></div>'+
+  '<p role="status">'+status+'</p>'+
+  (n?'<button class="loot-rescue" onclick="collectTimed()">Collect timed · '+n+' of '+timed.length+'</button>':'')+
+  (timed.length?'<h3>Expiring · '+timed.length+'</h3>'+timed.map(row).join(''):'')+
+  (kept.length?'<h3>◆ Protected · '+kept.length+'</h3>'+kept.map(row).join(''):'')+
+  '<details><summary>Drop rules</summary>Ordinary drops expire after 30 seconds of play. Elite and boss drops, Legendary and Unique items, and older saves’ untimed drops stay. At 150 drops the oldest timed item converts to gold, or the new drop if all are protected.</details></section>')
 }
 function lootView(){
  tagsOnFloor=[]
  if(duel)return
  g.save();g.textAlign='center';g.font='bold 13px Georgia'
- let nearby=p.floorLoot.filter(v=>v.zone===domain()).sort((a,b)=>b.a[1]-a.a[1]||dist(a)-dist(b))
+ // A short-lived label must stay selectable even under a pile of permanent loot.
+ const urgent=d=>d.seconds<=5?d.seconds:Infinity
+ let nearby=p.floorLoot.filter(v=>v.zone===domain()).sort((a,b)=>urgent(a)-urgent(b)||b.a[1]-a.a[1]||dist(a)-dist(b))
  for(let d of nearby){
  let [x,y]=place(d.x,d.y,5),a=d.a,q=a[1],col=dyes[q]
  if(x<0||y<0||x>W||y>H)continue
@@ -718,7 +776,7 @@ function lootView(){
  let points=[[[0,-14],[3,-10],[2,4],[7,4],[7,6],[1,6],[1,12],[-1,12],[-1,6],[-7,6],[-7,4],[-2,4],[-3,-10]],[[-10,-6],[-4,-10],[0,-6],[4,-10],[10,-6],[7,0],[5,0],[5,9],[-5,9],[-5,0],[-7,0]],[[0,-11],[7,0],[0,11],[-7,0]]][a[0]]
  g.beginPath();for(let v of points)g.lineTo(...v);g.closePath();g.stroke();g.fill();g.restore()
  if(tagsOnFloor.length>=7)continue
- let name=q===4?'◆ '+itemName(a):rarity[q]+' '+kind(a[0]),w=g.measureText(name).width+20,
+ let name=(d.seconds===undefined?'◆ ':'')+(q===4?itemName(a):rarity[q]+' '+kind(a[0]))+(d.seconds===undefined?'':' · '+dropClock(d)),w=g.measureText(name).width+20,
  X=clamp(x,8+w/2,W-8-w/2),Y=clamp(y+27,68,H-88)
  let busy=(Y)=>toast>0&&M.abs(Y-H*(W<=440?.29:.26))<29||tagsOnFloor.some(t=>M.abs(t.X-X)<(w+t.w)/2+3&&M.abs(t.Y-Y)<30)||[p,...mobs.filter(m=>m.hp>0)].some(m=>{
  let [u,v]=place(m.x,m.y,0);return M.abs(u-X)<w/2+24&&Y>v-(m.type===4?175:105)*Z&&Y<v+20})
@@ -727,6 +785,7 @@ function lootView(){
  if(Y<46)continue
  g.strokeStyle=col+'99';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()
  g.fillStyle='#0d0b0bee';g.fillRect(X-w/2,Y-13,w,26);g.strokeStyle=col;g.strokeRect(X-w/2,Y-13,w,26)
+ if(d.seconds!==undefined){g.fillStyle=d.seconds<=5?'#ff7653':col;g.fillRect(X-w/2,Y+10,w*d.seconds/30,3)}
  g.fillStyle=col;g.fillText(name,X,Y+4);tagsOnFloor.push({X,Y,w,d})
  }
  g.restore()
@@ -837,7 +896,10 @@ function extras(a,n){
  let item=b=>Array.isArray(b)&&b.length===4&&n(b[0],2)&&n(b[1],5)&&b[1]>0&&(b[1]!==5||a.abyss?.claimed&&AbyssRules.isGod(b,a.k))&&n(b[2],1000000000)&&b[2]>0&&n(b[3],3)
  a.floorLoot??=[]
  if(!Array.isArray(a.floorLoot)||a.floorLoot.length>150||!a.floorLoot.every(v=>v&&item(v.a)&&v.a[1]!==5&&n(v.zone,12)&&(v.zone<=9||a.abyss?.cleared>=v.zone-9)&&[v.x,v.y].every(x=>Number.isFinite(x)&&M.abs(x)<1e12)))throw Error('Invalid ground loot')
- a.floorLoot=a.floorLoot.map(({x,y,zone,a})=>({x,y,zone,a}))
+ a.floorLoot=a.floorLoot.map(({x,y,zone,a,seconds})=>{
+  if(seconds!==undefined&&(!Number.isFinite(seconds)||seconds<=0||seconds>30))throw Error('Invalid drop time')
+  return seconds===undefined||a[1]>=3?{x,y,zone,a}:{x,y,zone,a,seconds}
+ })
  a.pack??=[];a.worn??=[null,null,null];a.tree??=0;a.room??=0;a.runs??=0;a.fallen??=0;a.origin??=null
  if(!Array.isArray(a.pack)||a.pack.length>24||!a.pack.every(item)||!Array.isArray(a.worn)||a.worn.length!==3||!a.worn.every((b,i)=>b===null||item(b)&&b[0]===i)||!n(a.tree,63)||a.tree.toString(2).split('1').length-1>floor(a.l/2)||((a.tree&42)>>1)&~a.tree)throw Error('Invalid equipment or skills')
  if(a.archive!==undefined){a.archive=ArchiveRules.readArchive(a.archive);if(!a.dawns)throw Error('Archive before First Light')}
@@ -1021,7 +1083,7 @@ panel.addEventListener('keydown',e=>{
 })
 function audioSettings(){show('<h2>Audio settings</h2><p>Sound cues help identify enemy attacks. Choose a comfortable volume; visual warnings remain available.</p>'+[0,.25,.5,.75,1].map(v=>'<button aria-pressed="'+(v===audioLevel)+'" onclick="setAudioLevel('+v+')">'+(v===0?'Mute':Math.round(v*100)+'%')+'</button>').join('')+'<button onclick="menu()">Back</button><button onclick="resume()">Resume</button>')}
 function setAudioLevel(v){audioLevel=v;sound=v>0;try{localStorage.setItem('ashAudio',String(v))}catch{};audioSettings();if(sound)beep(440)}
-function help(){show('<h2>How to play</h2><p><b>Break the seal</b> · Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero → Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Recover missed items in Hero → Pack → Lost loot. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
+function help(){show('<h2>How to play</h2><p><b>Break the seal</b> · Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero → Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Ordinary drops expire after 30 seconds of play. ◆ marks protected loot. Collect it in Hero → Pack → Lost loot. Head south through the Barrows to fight Vesper at the Salt Meridian. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
 const life=()=> (p.k?100:150)+12*(p.l-1)+20*p.t[1]+6*p.gear[1]+9*bonus(1),power=()=> (p.k?17:25)+3*p.l+4*p.gear[0]+5*p.t[0]+3*rank()+2*p.trials+3*bonus(0),need=()=>50+p.l*20,points=()=>p.l-1-p.t.reduce((a,b)=>a+b,0),cost=i=>20+10*p.gear[i]
 let menuPage='character'
 function menuCard(label,detail,action){return '<div class="pause-card"><button onclick="'+action+'">'+label+'</button><p>'+detail+'</p></div>'}
@@ -1695,13 +1757,107 @@ function sunfallClassic(){
 }
 const camps=[[-185,-97,5],[-390,43,5],[-548,-90,5],[-625,80,5],[-488,213,5],[-283,319,5],[271,74,2],[409,13,2],[558,120,2],[544,288,2],[277,327,2],[684,-73,2],[-260,-239,3],[274,-224,3],[85,-315,3],[-90,-322,3]]
 camps.push([-991,55,7],[-1000,-265,7],[-1240,153,5],[-1260,421,7],[-1350,-320,5],[-880,510,7],[1005,0,6],[1185,-210,6],[1396,136,6],[1120,361,2],[963,575,6],[1290,710,6],[0,-632,8],[325,-715,8],[-383,-735,8],[175,-984,3],[-240,-962,8],[608,-822,3],[-590,-931,5],[30,660,6],[-310,770,7],[380,852,8],[650,672,6],[-700,856,7])
+// A southern reach of the existing surface. Keep all original camp IDs intact.
+const southEdge=1590, meridianY=1340
+const saltCamps=[[-1385,1310,6],[-1100,1480,8],[-880,1225,7],[-575,1430,6],
+ [0,meridianY,8],[548,1430,7],[858,1240,8],[1040,1500,6],[1385,1280,7]]
+function saltSpawn(){
+ if(p.y<920)return
+ saltCamps.forEach(([x,y,type],j)=>{
+  const id=camps.length+j
+  if((respawn[id]||0)>time||hypot(x-p.x,y-p.y)>760||mobs.some(e=>e.id===id))return
+  spawn(x,y,type,id)
+  let m=mobs.at(-1)
+  m.home={x,y};m.salt=true;m.tidekeeper=j===4
+  m.level=p.boss+(m.tidekeeper?6:4)
+  m.hp=m.max=(m.tidekeeper?175:type===6?132:94)*(1+.24*m.level)
+  harden(m)
+  if(m.tidekeeper){m.arrival=1.45;m.wait=1.1;m.stormWait=Infinity}
+ })
+}
+// The eye of the tide is safe until it collapses. Both strikes lock their
+// positions at windup, so a late dash or a deliberate sidestep can evade.
+function tideFight(m,dt){
+ m.hit-=dt;m.slow-=dt;m.wait-=dt*m.tempo
+ if(m.cast){
+  let a=m.cast
+  steer(m,0,0,0,dt)
+  if((a.t-=dt)>0)return
+  dodgeTest(m,[a])
+  const d=dist(a)
+  if(d<a.r&&d>=(a.inner||0))damage((a.inner?25:31)*m.force,m)
+  effect(a,a.r,a.inner?'#74f9ef':'#ffba79',.34)
+  if(a.inner){
+   const duration=m.hp<m.max*.5?.80:1
+   m.cast={x:a.x,y:a.y,r:a.inner,duration,t:duration,label:'Undertow · Leave the eye'}
+  }else{m.cast=null;m.wait=2.05}
+  return
+ }
+ if(dist(m)>465||p.y<880||dist(m,m.home)>360){
+  steer(m,m.home.x-m.x,m.home.y-m.y,109,dt);return
+ }
+ if(m.wait<=0&&dist(m)<345){
+  const duration=m.hp<m.max*.5?1.04:1.30
+  m.cast={x:p.x,y:p.y,r:155,inner:69,duration,t:duration,label:'High tide · Hold the eye'}
+  soundFx(230,520,.22,.18)
+ }
+ steer(m,p.x-m.x,p.y-m.y,dist(m)>158?(m.slow>0?55:102):0,dt)
+}
+function saltClassic(){
+ if(cy+H/(2*Z)<970)return
+ g.save()
+ let brine=g.createLinearGradient(0,965,0,1670)
+ brine.addColorStop(0,'#18445500');brine.addColorStop(.38,'#0649569c');brine.addColorStop(1,'#092139ef')
+ g.fillStyle=brine;g.fillRect(-2200,965,4400,1400)
+ for(let i=-40;i<=40;i++){
+  const x=i*44,y=meridianY+42*sin(x/200)
+  if(M.abs(x-cx)>W/(2*Z)+90)continue
+  for(let side of [-1,0,1]){
+   g.fillStyle=side?'#45565dca':'#667478b8'
+   g.fillRect(x-21,y+side*37-18,41,35)
+   g.fillStyle=side?'#88cfc495':'#cdb88970';g.fillRect(x-21,y+side*37-18,41,2)
+  }
+  if(i%4===0)for(let side of [-1,1]){
+   let u=y+side*(167+sin(i*71)*65)
+   g.fillStyle='#0c172499';g.beginPath();g.ellipse(x-11,u,38,14,0,0,7);g.fill()
+   g.fillStyle='#176475';g.beginPath();g.moveTo(x-17,u);g.lineTo(x-5,u-52);g.lineTo(x+13,u);g.fill()
+   g.fillStyle='#8fded6';g.beginPath();g.moveTo(x+10,u);g.lineTo(x-5,u-52);g.lineTo(x+20,u-11);g.fill()
+  }
+ }
+ circle(0,meridianY,193,'#192935e0')
+ g.restore()
+}
+function saltArt(){
+ if(!p.vale||duel||crypt()||p.y<740||M.abs(p.x)>850)return
+ g.save()
+ g.lineWidth=1.6
+ for(let r of [56,62,119,172,180])outline(0,meridianY,r,r===172?'#7bded6':'#b89860bc',null,0,2*M.PI,3)
+ for(let i=0;i<36;i++){
+  const a=i*M.PI/18,major=i%3===0
+  g.beginPath()
+  for(let [r,t] of [[163,a-.035],[major?76:142,a],[163,a+.035]])g.lineTo(...place(r*cos(t),meridianY+r*sin(t),3))
+  g.closePath();g.fillStyle=major?'#bb9c60a6':'#b4e3d59a';g.fill()
+ }
+ const m=mobs.find(e=>e.tidekeeper&&e.hp>0)
+ if(m&&dist(m)<430){
+  const [x,y]=place(m.x,m.y,143)
+  if(y> -170&&y<H+130){
+   g.textAlign='center';g.font='bold 13px Georgia';g.strokeStyle='#08121b';g.lineWidth=4
+   let label=m.cast?.label||'Vesper · Tidekeeper'
+   const u=clamp(x,99,W-99),v=clamp(y,H>490?110:101,H-120)
+   g.strokeText(label,u,v);g.fillStyle=m.cast?'#fff1b9':'#a5fff5';g.fillText(label,u,v)
+  }
+ }
+ g.restore()
+}
+
 const titles=['','','Iron Guard','Hexcaller','The Crownless','Briar Wolf','Slag Tusk','Mire Witch','Rimewing'],rank=()=>floor(p.skill/12),here=()=>!duel&&!crypt()&&p.vale&&hypot(p.x,p.y)<111
 let respawn=[],streak=0,chain=0,focus=null,cx=0,cy=0,restTick=0
 function init(){
  fields=[];chill=0;lastRegion="";extras(p,(x,max=1e9)=>Number.isSafeInteger(x)&&x>=0&&x<=max);p.v=2;p.trials??=0;p.jobs??=[0,0,0,0];p.claimed??=0;p.charm??=0;
  p.vale=p.vale!==false;p.skill=Number.isSafeInteger(p.skill)&&p.skill>=0&&p.skill<1e9?p.skill:0
  p.rest=Number.isInteger(p.rest)?clamp(p.rest,0,6):0
- if(p.vale&&(M.abs(p.x)>1550||M.abs(p.y)>1110))p.vale=false
+ if(p.vale&&(M.abs(p.x)>1550||p.y< -1110||p.y>southEdge+50))p.vale=false
  p.intro=true;cx=p.x;cy=p.y;heading=face=1.57;vx=vy=swing=speed=special=dash=chain=streak=0;queued=focus=null;combo=restTick=0;respawn=[];lastUI=-1
 }
 function travel(){if(crypt())return descent();if(duel)return menu();if(!save())return;p.vale=!p.vale;p.x=p.y=0;save();start(p.k)}
@@ -1712,6 +1868,7 @@ function settle(){
 function world(){
  if(duel)return;if(crypt())return roomWorld();if(!p.vale){wild();return}
  mobs=mobs.filter(m=>m.hp>0)
+ saltSpawn()
  camps.forEach(([x,y,k],i)=>{
  if(dist({x,y})>1200||(respawn[i]||0)>time||mobs.some(m=>m.id===i)||dist({x,y})<117)return
  spawn(x,y,k,i);let m=mobs.at(-1);m.home={x,y};m.level=([0,0,1,2,0,0,3,3,4][k])+p.boss;m.hp=m.max=[0,0,79,72,0,45,132,82,111][k]*(1+.24*m.level);harden(m)
@@ -1888,8 +2045,8 @@ function move(dt){
  heading+=turn(heading,face)*(1-M.exp(-dt*(swing>.1?26:15)))
  if(duel){let l=max(1,hypot(p.x,p.y)/340);p.x/=l;p.y/=l;if(target&&!target.hp&&hypot(target.x,target.y)>340){let l=hypot(target.x,target.y)/339;target.x/=l;target.y/=l}}
  else if(p.vale){
- p.x=clamp(p.x,-1490,1490);p.y=clamp(p.y,-1060,1030)
- if(target&&!target.hp){target.x=clamp(target.x,-1490,1490);target.y=clamp(target.y,-1060,1030)}
+ p.x=clamp(p.x,-1490,1490);p.y=clamp(p.y,-1060,southEdge)
+ if(target&&!target.hp){target.x=clamp(target.x,-1490,1490);target.y=clamp(target.y,-1060,southEdge)}
  }
  collide(p);let traveled=hypot(p.x-prevX,p.y-prevY);if(dash<=0){let prev=floor(stride/M.PI);stride+=traveled*.062832;if(floor(stride/M.PI)!==prev&&speed>.35)soundFx(430,105,.14,.079)}if(traveled<.01)speed=0;cx+=(p.x-cx)*(1-M.exp(-dt*11));cy+=(p.y-cy)*(1-M.exp(-dt*11))
  if(ridgeOpen()&&hypot(p.x,p.y+219)<51){nextCamp();return}
@@ -1902,12 +2059,12 @@ function move(dt){
 }
 // Cache the invariant map field/contours at the canvas pixel density. Enemy and hero markers remain live.
 let mapCache=null,mapCacheKey='',mapCacheBuilds=0
-function mapBackground(w,h){
- const d=c.width/W,key=[w,h,d].join('/')
+function mapBackground(w,h,extent){
+ const d=c.width/W,key=[w,h,d,extent].join('/')
  if(mapCacheKey===key)return mapCache
  const tile=document.createElement('canvas');tile.width=Math.ceil(w*d);tile.height=Math.ceil(h*d);
- const t=tile.getContext('2d');t.scale(d,d);t.translate(w/2,h/2)
- let sx=w/3000,sy=h/2120
+ const t=tile.getContext('2d');t.scale(d,d);t.translate(w/2,1060*h/extent)
+ let sx=w/3000,sy=h/extent
  for(let [u,v,r,col] of [[0,-42,54,'#7192b38a'],[-47,2,50,'#688e648f'],[48,4,48,'#ae503b90'],[0,37,45,'#9f805287']]){
   let x=u*w/120,y=v*h/80,z=r*w/120,l=t.createRadialGradient(x,y,0,x,y,z);l.addColorStop(0,col);l.addColorStop(1,'transparent')
   t.beginPath();t.arc(x,y,z,0,6.29);t.fillStyle=l;t.fill()
@@ -1917,6 +2074,11 @@ function mapBackground(w,h){
  t.strokeStyle='#ffffff25';t.lineWidth=.7
  for(let i=0;i<8;i++){t.beginPath();for(let j=0;j<70;j++){let a=j*.1,r=8+i*6+sin(5*a+i)*3+cos(10*a-i)*2;t.lineTo(r*cos(a)*1.36,r*sin(a))}t.stroke()}
  t.beginPath();t.arc(0,0,3,0,6.29);t.strokeStyle='#ffd36c';t.stroke()
+ if(extent>2120){
+ t.fillStyle='#215262';t.fillRect(-w/2,1030*sy,w,570*sy)
+ t.strokeStyle='#bdac7d';t.beginPath();t.moveTo(-w/2,1340*sy);t.lineTo(w/2,1340*sy);t.stroke()
+ t.beginPath();t.arc(0,1340*sy,3,0,7);t.fillStyle='#99fff4';t.fill()
+ }
  mapCache=tile;mapCacheKey=key;mapCacheBuilds++;return tile
 }
 function overlay(){
@@ -1925,8 +2087,9 @@ function overlay(){
  g.save()
  g.fillStyle='#0b1017ee';g.fillRect(x-2,y-2,w+4,h+4);g.strokeStyle='#b79c6c';g.strokeRect(x-1,y-1,w+2,h+2)
  g.beginPath();g.rect(x,y,w,h);g.clip()
- g.drawImage(mapBackground(w,h),x,y,w,h);g.translate(x+w/2,y+h/2)
- let sx=w/3000,sy=h/2120
+ const extent=p.y>820?2660:2120
+ g.drawImage(mapBackground(w,h,extent),x,y,w,h);g.translate(x+w/2,y+1060*h/extent)
+ let sx=w/3000,sy=h/extent
  for(let m of mobs)if(m.hp>0)circle(m.x*sx,m.y*sy,m.type===4?3:1.4,m.type===4?'#ffcc48':m.type>5?'#ff965a':'#ea7164')
  GateHunt.map(GateHunt.king(),sx,sy)
  g.translate(p.x*sx,p.y*sy);circle(0,0,6,'#87faff65');g.rotate(heading);g.fillStyle='white';g.beginPath();g.moveTo(6,0);g.lineTo(-3,3);g.lineTo(-2,0);g.lineTo(-3,-3);g.fill();g.restore()
@@ -1937,7 +2100,7 @@ function overlay(){
  if(crypt()&&H<470)y=W>=750?20:124
  g.fillStyle='#100c0cdd';g.fillRect(x,y,width,32)
  g.fillStyle='#bc392d';g.fillRect(x+2,y+25,(width-4)*focus.hp/focus.max,5)
- g.textAlign='center';g.fillStyle='#ffeacc';g.font=focus.elite&&W<470?'12px Georgia':'14px Georgia';g.fillText(focus.cast?.label&&!duel?focus.cast.label:(duel?masters[duel.style]:focus.divine?focus.divine:focus.abyss?focus.name:focus.type===4&&focus.hp<focus.max*.5?'Enraged':(focus.elite?'Stormbound ':'')+titles[focus.type])+'  ·  Lv '+(focus.level+1)+'  ·  '+M.ceil(focus.hp)+' HP',W/2,y+18);g.textAlign='left'}
+ g.textAlign='center';g.fillStyle='#ffeacc';g.font=focus.elite&&W<470?'12px Georgia':'14px Georgia';g.fillText(focus.cast?.label&&!duel?focus.cast.label:(duel?masters[duel.style]:focus.divine?focus.divine:focus.abyss?focus.name:focus.type===4&&focus.hp<focus.max*.5?'Enraged':(focus.tidekeeper?'Vesper':(focus.elite?'Stormbound ':'')+titles[focus.type]))+'  ·  Lv '+(focus.level+1)+'  ·  '+M.ceil(focus.hp)+' HP',W/2,y+18);g.textAlign='left'}
  let d=null,closest=Infinity;for(let m of mobs)if(m.hp>0){let delta=dist(m);if(!d||m.type===4&&d.type!==4||(m.type===4)===(d.type===4)&&delta<closest){d=m;closest=delta}}
  if(d&&!(atAsh()&&d.cast)&&(M.abs(d.x-cx)*Z>W*.44||M.abs(d.y-cy)*Z>H*.39)){let a=atan2(d.y-cy,d.x-cx);g.save();g.translate(W/2,H/2);g.rotate(a);g.translate(min(W,H)*.33,0);g.fillStyle='#ffcf71';g.font='23px Georgia';g.fillText('➤',0,6);g.restore()}
 }
@@ -1978,7 +2141,7 @@ const FrostStep=(()=>{
   let away=atan2(p.y-danger.m.y,p.x-danger.m.x),best=null
   for(let offset of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6]){
    let angle=away+offset*M.PI/6,q={x:p.x+cos(angle)*reach,y:p.y+sin(angle)*reach}
-   if(q.x< -1490||q.x>1490||q.y< -1060||q.y>1030||obstruction(p,q,36)||barriers().some(([x,y])=>hypot(q.x-x,q.y-y)<36))continue
+   if(q.x< -1490||q.x>1490||q.y< -1060||q.y>southEdge||obstruction(p,q,36)||barriers().some(([x,y])=>hypot(q.x-x,q.y-y)<36))continue
    if(fields.some(f=>f.t>0&&dist(f,q)<f.r+8))continue
    // Stay within firing distance when possible. Otherwise holding attack
    // can immediately pull the caster back through the pool they just left.
@@ -2039,7 +2202,7 @@ function firstHunt(){
  let touch=matchMedia('(pointer: coarse)').matches;
  if(p.kills===1){
   let drop=p.floorLoot.find(d=>d.zone===domain());
-  if(drop)return {title:'Claim your first reward',hint:'Select the glowing loot label.',point:drop};
+  if(drop)return {title:'Claim your first reward',hint:'Tap the label. Timed loot fades in 30s.',point:drop};
   if(!here())return {title:'Return to Sunfall',hint:'The sanctuary restores health. Follow the gold marker.',point:{x:0,y:0}};
   return null;
  }
@@ -2213,7 +2376,7 @@ function steer(m,dx,dy,rate,dt){
  m.vx+=(x-m.vx)*k;m.vy+=(y-m.vy)*k
  let v=hypot(m.vx,m.vy),a=v>9?atan2(m.vy,m.vx):atan2(p.y-m.y,p.x-m.x)
  m.facing+=turn(m.facing,a)*(1-M.exp(-dt*11))
- m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.trial){let l=max(1,hypot(m.x,m.y)/338);m.x/=l;m.y/=l}m.walk=v>4;m.pace=min(1,v/(m.type===5?126:77));m.step+=v*dt*(m.type===5?.108:.095)
+ m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.salt){m.x=clamp(m.x,-1490,1490);m.y=min(southEdge,m.y)}if(m.trial){let l=max(1,hypot(m.x,m.y)/338);m.x/=l;m.y/=l}m.walk=v>4;m.pace=min(1,v/(m.type===5?126:77));m.step+=v*dt*(m.type===5?.108:.095)
 }
 function foe(m,dt){
  let d=dist(m),boss=m.type===4,mage=m.type===3,reach=boss?132:mage?305:m.type===5?65:79
@@ -2371,7 +2534,7 @@ function makeSpace(dt){
  for(let m of close)collide(m,32)
 }
 function step(dt){
-time+=dt;battleFrame(dt);shield-=dt;toast-=dt;if(toast<=0)notice.textContent=''
+expireDrops(dt);time+=dt;battleFrame(dt);shield-=dt;toast-=dt;if(toast<=0)notice.textContent=''
 p.mp=min(100,p.mp+dt*(6+p.gear[2]+bonus(2)));cd=cd.map(n=>n-dt)
 if(keys.j||Object.values(held).includes(3))pressAttack()
  else if(assisted){if(target===assisted)target=null;assisted=null}
@@ -2379,7 +2542,7 @@ move(dt)
 world()
 ;['q',' ','k','j'].forEach((k,i)=>{if((keys[k]||Object.values(held).includes(i))&&!(i===3&&assisted&&target===assisted))act(i)})
 projectiles(dt)
-for(let m of mobs)if(m.hp>0){if(m.arrival>0){if(GateHunt.dormant(m))continue;m.arrival-=dt;if(m.arrival<=0){effect(m,m.type===4?100:28,m.type===4?"#ff6640":"#ccb080",.33);if(m.type===4)beep(68)}continue}storm(m,dt);if(m.stun>time){m.pace=0;continue}if(m.abyss)abyssFight(m,dt);else if(m.vael)ashFight(m,dt);else if(m.archive)archiveFight(m,dt);else if(m.divine)dawnFight(m,dt);else if(m.type>5)monster(m,dt);else foe(m,dt);collide(m,32)}
+for(let m of mobs)if(m.hp>0){if(m.arrival>0){if(GateHunt.dormant(m))continue;m.arrival-=dt;if(m.arrival<=0){effect(m,m.type===4?100:28,m.type===4?"#ff6640":"#ccb080",.33);if(m.type===4)beep(68)}continue}storm(m,dt);if(m.stun>time){m.pace=0;continue}if(m.abyss)abyssFight(m,dt);else if(m.vael)ashFight(m,dt);else if(m.archive)archiveFight(m,dt);else if(m.divine)dawnFight(m,dt);else if(m.tidekeeper)tideFight(m,dt);else if(m.type>5)monster(m,dt);else foe(m,dt);collide(m,32)}
 makeSpace(dt);trailTick(dt);chill-=dt;fields=fields.filter(a=>(a.t-=dt)>0)
  for(let a of fields)if(dist(a)<a.r)damage(9*(a.force||1))
  if(duel&&p.hp<=0){finish(false);return}
@@ -2520,13 +2683,13 @@ function beast(m){
  if(w)g.drawImage(bestiary,w*(m.type-6),0,w,bestiary.height,-size/2,-size-up,size,size)
  enemyBar(m,0,0,size+up)
 }
-function biome(){if(crypt())return halls[p.room];return p.x< -805?'Witchwood':p.x>810?'Cinder Ridge':p.y< -460?'Frost Abbey':p.y>485?'The Barrows':'Sunfall Vale'}
+function biome(){if(crypt())return halls[p.room];return p.vale&&p.y>1030?'Salt Meridian':p.x< -805?'Witchwood':p.x>810?'Cinder Ridge':p.y< -460?'Frost Abbey':p.y>485?'The Barrows':'Sunfall Vale'}
 function damage(n,source){if(shield<=0){injury(n,source);shield=.34;wince=.22;soundFx(660,56,.32,.52)}}
 function monster(m,dt){
  m.hit-=dt;m.slow-=dt;m.wait-=dt*(m.tempo||1)
  let d=dist(m),x=p.x-m.x,y=p.y-m.y,boar=m.type===6,witch=m.type===7
  if(m.dashTime>0){
- m.dashTime-=dt;steer(m,m.tx-m.x,m.ty-m.y,610,dt);m.x=clamp(m.x,-1490,1490);m.y=clamp(m.y,-1060,1030);if(dist(m)<50)damage((29+2*m.level)*(m.force||1),m);return}
+ m.dashTime-=dt;steer(m,m.tx-m.x,m.ty-m.y,610,dt);m.x=clamp(m.x,-1490,1490);m.y=clamp(m.y,-1060,southEdge);if(dist(m)<50)damage((29+2*m.level)*(m.force||1),m);return}
  if(m.cast){let a=m.cast;a.t-=dt;steer(m,0,0,0,dt)
  if(a.t<=0){
  if(!boar&&!witch)dodgeTest(m,a.spots);if(boar){m.dashTime=.68;m.tx=a.x;m.ty=a.y}
@@ -2558,7 +2721,7 @@ if(!view3()){
 
 let A=W/Z/2,B=H/Z/2,X=cx,Y=cy
 g.save();g.translate(W/2,H/2);g.scale(Z,Z);g.translate(-X,-Y)
-g.fillStyle="#091216";g.fillRect(X-A,Y-B,A*2,B*2);if(p.vale){if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++)g.drawImage(ground,i*480,j*480,481,481);if(vale.width)g.drawImage(vale,-966,-600,1950,1300);for(let a of fields)circle(a.x,a.y,a.r,'#8bdd2477');if(duel){g.fillStyle=['#061a3377','#2e043f80','#42110c70'][duel.style];g.fillRect(X-A,Y-B,A*2,B*2);circle(0,0,340,'#ffe39d',false)}else{if(!crypt())sunfallClassic();glow(0,0,118,"#8fbab337");circle(0,0,111,"#ffdf9955",false)}}else{if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++){g.save();g.translate(i*480+240,j*480+240);g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(ground,-241,-241,482,482);g.restore()}
+g.fillStyle="#091216";g.fillRect(X-A,Y-B,A*2,B*2);if(p.vale){if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++)g.drawImage(ground,i*480,j*480,481,481);if(!duel&&!crypt())saltClassic();if(vale.width)g.drawImage(vale,-966,-600,1950,1300);for(let a of fields)circle(a.x,a.y,a.r,'#8bdd2477');if(duel){g.fillStyle=['#061a3377','#2e043f80','#42110c70'][duel.style];g.fillRect(X-A,Y-B,A*2,B*2);circle(0,0,340,'#ffe39d',false)}else{if(!crypt())sunfallClassic();glow(0,0,118,"#8fbab337");circle(0,0,111,"#ffdf9955",false)}}else{if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++){g.save();g.translate(i*480+240,j*480+240);g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(ground,-241,-241,482,482);g.restore()}
 g.fillStyle='#05091166';g.fillRect(X-A,Y-B,A*2,B*2);g.fillStyle=colors[zone()]+'38';g.fillRect(X-A,Y-B,A*2,B*2)
 }let arr=[p,...mobs.filter(m=>m.hp>0&&M.abs(m.x-X)<A+80&&m.y-Y<B+160&&m.y-Y> -B-48)]
 p.type=p.k
@@ -2602,7 +2765,7 @@ if(steering){
  let [ax,ay]=place(p.x,p.y),ang=atan2(steering.y-ay,steering.x-ax)
  g.save();g.translate(ax,ay);g.rotate(ang);g.translate(38,0);g.strokeStyle='#ffdd90';g.lineWidth=2;g.beginPath();g.moveTo(-5,-5);g.lineTo(1,0);g.lineTo(-5,5);g.stroke();g.restore()
 }
-Resonance.paint();warnings();FrostStep.paint();GateHunt.draw();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt();moonArt()
+saltArt();Resonance.paint();warnings();FrostStep.paint();GateHunt.draw();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt();moonArt()
 if(time-lastUI>.085){lastUI=time;hudText()}else dodgeCue()
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.

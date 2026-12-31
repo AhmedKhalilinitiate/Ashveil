@@ -136,6 +136,20 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
 }
 @media(max-width:360px){#goal.first-hunt{left:8px;padding:7px;width:62vw}#orders.first-hunt-link{top:213px}}
 @media(max-width:600px) and (max-height:440px){#goal.first-hunt small{display:none}#goal.first-hunt{top:94px;width:37vw}#goal.first-hunt b{font-size:13px}}
+.loot-list{text-align:left;color:#f1e4cd}
+.loot-list h2{margin:4px 0 12px}
+.loot-list h3{font:600 12px Arial;text-transform:uppercase;letter-spacing:.12em;color:#e8c88e;margin:18px 0 6px}
+.loot-list p,.loot-list details{font:14px/1.4 Arial;color:#c8c3bb}
+.loot-list summary{padding:14px 0;cursor:pointer;color:#efd3a0}
+.loot-list button{margin:0;min-height:44px;font-size:15px}
+.loot-list button:focus-visible{outline:2px solid #99e5fa}
+.loot-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loot-list .loot-rescue{width:100%;background:linear-gradient(#774226,#391e17);border-color:#c79356}
+.loot-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #655041}
+.loot-line strong{font:16px Georgia;overflow-wrap:anywhere}
+.loot-line span{display:block;font:13px Arial;margin-top:4px}
+.loot-line em{font-style:normal;color:#e3c38b}
+.loot-line em.urgent{color:#ff997e;font-weight:bold}
 /* Inventory presentation: compact visual slots, explicit comparison and one action panel. */
 #panel.inventory-shell{box-sizing:border-box;width:min(820px,96vw);max-height:94dvh;padding:0;text-align:left;overflow:auto;background:linear-gradient(140deg,#232126,#12151d 55%,#0b1017);border:1px solid #a58454;box-shadow:0 16px 62px #000b}
 .inventory-screen{padding:14px 17px;color:#e7dfd2;font:14px/1.35 Arial,sans-serif}
@@ -994,8 +1008,8 @@ function atlasMenu() {
   }
   let location2 = pos ? '<g data-atlas-marker="' + (pos.mode === "Current position" ? "current" : "return") + '" transform="translate(' + (pos.x + 1500) + " " + (pos.y + 1060) + ')"><circle r="65" fill="#101720" stroke="#fff4d1" stroke-width="16"/><path d="M0 -34L28 23 0 8 -28 23Z" fill="#fff4d1"/></g>' : "";
   let secret = q ? '<g data-atlas-secret="revealed"><path d="M1500 1060L850 1880" stroke="#e5c17e" stroke-width="16" stroke-dasharray="40 30" fill="none"/><g transform="translate(850 1880)"><path d="M0 -60L60 0 0 60 -60 0Z" fill="#f5df9a" stroke="#30251d" stroke-width="15"/><path d="M-28 15H28M-18 0H18M-8 -15H8" stroke="#574027" stroke-width="10"/></g><text x="850" y="2010" text-anchor="middle" fill="#fff2c5" font-size="100" paint-order="stroke" stroke="#131a20" stroke-width="16">Godfall Vault</text></g>' : "";
-  const map = '<svg role="img" aria-label="Sunfall Vale survey map: north at top; text directions below" viewBox="0 0 3000 2120" width="100%" style="display:block;background:#19262a;border:1px solid #a28a60;border-radius:4px"><defs><linearGradient id="atlas-center" x2="0" y2="100%"><stop stop-color="#426064"/><stop offset=".54" stop-color="#34483c"/><stop offset="1" stop-color="#604f37"/></linearGradient><pattern id="atlas-grid" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M180 0H0V180" fill="none" stroke="#e1d4af" stroke-width="4" opacity=".13"/></pattern></defs><rect width="3000" height="2120" fill="url(#atlas-center)"/><path d="M0 0H695V2120H0Z" fill="#263e35"/><path d="M2310 0H3000V2120H2310Z" fill="#513c36"/><path d="M695 600L900 560 1140 610 1500 565 1890 615 2310 600V0H695Z" fill="#465968"/><path d="M695 1545L1000 1510 1300 1570 1760 1500 2150 1590 2310 1545V2120H695Z" fill="#62503a"/><g fill="none" stroke="#bdc5a5" stroke-width="9" opacity=".24">' + contours + '</g><rect width="3000" height="2120" fill="url(#atlas-grid)"/>' + forest + ridge + '<g stroke="#ccbd93" stroke-width="18" fill="none" opacity=".7"><path d="M1500 120V1670M1500 1060Q1300 1040 950 1060T190 1060M1500 1060Q1720 1080 2070 1060T2830 1060"/></g><path d="M1100 1540Q1330 1640 1580 1600T2060 1740" stroke="#8ca1a0" fill="none" stroke-width="15" opacity=".5"/><g fill="#fff0d0" font-size="106" text-anchor="middle" paint-order="stroke" stroke="#142025" stroke-width="17"><text x="1500" y="390">Frost Abbey</text><text x="350" y="1020">Witchwood</text><text x="2650" y="1020">Cinder Ridge</text><text x="1500" y="940">Sunfall</text><text x="1500" y="1730">The Barrows</text></g><g transform="translate(1500 1060)"><circle r="66" fill="#ffe3a0" stroke="#382a22" stroke-width="14"/><path d="M-35 0H35M0 -35V35" stroke="#634b26" stroke-width="14"/></g><g transform="translate(1500 120)"><rect x="-54" y="-54" width="108" height="108" rx="8" fill="#b6d9e7" stroke="#1e2b38" stroke-width="14"/><path d="M-30 18V-15L0 -42 30 -15V18Z" stroke="#334555" stroke-width="10" fill="none"/></g>' + secret + moonAtlasMarks() + location2 + '<g transform="translate(2800 170)"><path d="M0 -65L-35 30 0 8 35 30Z" fill="#fff0d0" stroke="#17232a" stroke-width="7"/><text y="120" text-anchor="middle" font-size="90" fill="#fff0d0">N</text></g></svg>';
-  let route2 = '<div class="item"><b>' + (pos ? pos.mode + ": " + (crypt() ? halls[p.room] : biome()) : "Outside the surveyed vale") + "</b><p>Sunfall sanctuary \xB7 " + atlasRoute(pos, 0, 0) + "<br>Hollow Crypt \xB7 " + atlasRoute(pos, 0, -940) + (q ? "<br>Godfall stair \xB7 " + atlasRoute(pos, AbyssRules.ENTRY.x, AbyssRules.ENTRY.y) : "") + "</p></div>";
+  const map = '<svg role="img" aria-label="Sunfall Vale survey map: north at top; text directions below" viewBox="0 0 3000 2660" width="100%" style="display:block;background:#19262a;border:1px solid #a28a60;border-radius:4px"><defs><linearGradient id="atlas-center" x2="0" y2="100%"><stop stop-color="#426064"/><stop offset=".54" stop-color="#34483c"/><stop offset="1" stop-color="#604f37"/></linearGradient><pattern id="atlas-grid" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M180 0H0V180" fill="none" stroke="#e1d4af" stroke-width="4" opacity=".13"/></pattern></defs><rect width="3000" height="2120" fill="url(#atlas-center)"/><path d="M0 0H695V2120H0Z" fill="#263e35"/><path d="M2310 0H3000V2120H2310Z" fill="#513c36"/><path d="M695 600L900 560 1140 610 1500 565 1890 615 2310 600V0H695Z" fill="#465968"/><path d="M695 1545L1000 1510 1300 1570 1760 1500 2150 1590 2310 1545V2120H695Z" fill="#62503a"/><g fill="none" stroke="#bdc5a5" stroke-width="9" opacity=".24">' + contours + '</g><rect width="3000" height="2120" fill="url(#atlas-grid)"/>' + forest + ridge + '<g stroke="#ccbd93" stroke-width="18" fill="none" opacity=".7"><path d="M1500 120V1670M1500 1060Q1300 1040 950 1060T190 1060M1500 1060Q1720 1080 2070 1060T2830 1060"/></g><path d="M1100 1540Q1330 1640 1580 1600T2060 1740" stroke="#8ca1a0" fill="none" stroke-width="15" opacity=".5"/><g fill="#fff0d0" font-size="106" text-anchor="middle" paint-order="stroke" stroke="#142025" stroke-width="17"><text x="1500" y="390">Frost Abbey</text><text x="350" y="1020">Witchwood</text><text x="2650" y="1020">Cinder Ridge</text><text x="1500" y="940">Sunfall</text><text x="1500" y="1730">The Barrows</text></g><g transform="translate(1500 1060)"><circle r="66" fill="#ffe3a0" stroke="#382a22" stroke-width="14"/><path d="M-35 0H35M0 -35V35" stroke="#634b26" stroke-width="14"/></g><g transform="translate(1500 120)"><rect x="-54" y="-54" width="108" height="108" rx="8" fill="#b6d9e7" stroke="#1e2b38" stroke-width="14"/><path d="M-30 18V-15L0 -42 30 -15V18Z" stroke="#334555" stroke-width="10" fill="none"/></g><g data-salt="meridian"><path fill="#153f4d" d="M0 2090H3000V2660H0Z"/><path stroke="#87cfc1" stroke-width="13" fill="none" d="M0 2400Q750 2290 1500 2400T3000 2400"/><circle cx="1500" cy="2400" r="117" stroke="#edc47e" stroke-width="17" fill="#124150"/><text x="1500" y="2260" text-anchor="middle" font-size="98" fill="#c0fff0">Salt Meridian</text></g>' + secret + moonAtlasMarks() + location2 + '<g transform="translate(2800 170)"><path d="M0 -65L-35 30 0 8 35 30Z" fill="#fff0d0" stroke="#17232a" stroke-width="7"/><text y="120" text-anchor="middle" font-size="90" fill="#fff0d0">N</text></g></svg>';
+  let route2 = '<div class="item"><b>' + (pos ? pos.mode + ": " + (crypt() ? halls[p.room] : biome()) : "Outside the surveyed vale") + "</b><p>Sunfall sanctuary \xB7 " + atlasRoute(pos, 0, 0) + "<br>Hollow Crypt \xB7 " + atlasRoute(pos, 0, -940) + "<br>Salt Meridian \xB7 " + atlasRoute(pos, 0, 1340) + (q ? "<br>Godfall stair \xB7 " + atlasRoute(pos, AbyssRules.ENTRY.x, AbyssRules.ENTRY.y) : "") + "</p></div>";
   show("<small>Field atlas \xB7 Sunfall Vale</small><h2>Atlas & field guide</h2>" + map + "<p>Cross: sanctuary \xB7 square: crypt \xB7 diamond: discovered vault \xB7 arrow: position or return point. " + (p.moonwell ? "M: Moonwell \xB7 numbered stones: quest route. " : "") + "Distances are straight-line estimates; travel on foot.</p>" + route2 + (p.moonwell ? moonAtlasPanel(pos) : "") + '<div class="item"><b>Whisper beneath the Barrows</b><p>' + (q ? "Secret discovered \xB7 " + q.cleared + "/3 guardians defeated" + (q.claimed ? " \xB7 God-tier relic secured" : "") : "A buried stair lies where the southwest Barrows stones break their pattern. Explore the area to reveal it.") + '</p><button onclick="abyssMenu()">Godfall Vault \xB7 guide</button></div>' + atlasLore(q) + (p.moonwell ? "" : moonAtlasPanel(pos)) + `<button onclick="localMenu()">Local activities</button><button onclick="menu('journey')">Back</button><button onclick="resume()">Resume</button>`);
 }
 function abyssMenu() {
@@ -2356,7 +2370,7 @@ const halls = ["", "The Ossuary", "Lantern Vault", "Choir of Ash", "Court of Fir
 const waves = [[], [2, 5, 5, 2], [7, 3, 8], [4, 2, 7], [3, 3, 4], [3], [4], [4], [2, 3, 5, 2, 3, 5, 4], [4], [4], [4]];
 const crypt = () => !!(p == null ? void 0 : p.room) && !duel;
 const columns = [[-188, -100], [188, -100], [-188, 110], [188, 110]];
-const outside = [[-161, 148], [161, 148], [-161, -148], [161, -148], [-353, 260], [353, 260], [-353, -260], [353, -260]];
+const outside = [[-161, 148], [161, 148], [-161, -148], [161, -148], [-353, 260], [353, 260], [-353, -260], [353, -260], [-212, 1325], [212, 1325]];
 for (let y of [-389, -1080]) for (let s of [-1, 1]) {
   outside.push([s * 88, y], [s * 145, y + 18]);
   for (let j = 0; j < 7; j++) outside.push([s * (185 + j * 32), y]);
@@ -2433,7 +2447,7 @@ function changeHunt() {
 function harden(m) {
   let king = m.type === 4, dungeon = crypt(), outer = dungeon || hypot(m.x, m.y) > 610;
   let extra = max(0, p.l - (outer ? 3 : 5));
-  m.elite = !king && (dungeon ? m.id === (p.room === 1 ? 0 : 1) : p.vale ? [2, 9, 13, 16, 24, 31, 37].includes(m.id) : hash(m.x, m.y, 15) < 0.14);
+  m.elite = !!m.tidekeeper || !king && (dungeon ? m.id === (p.room === 1 ? 0 : 1) : p.vale ? [2, 9, 13, 16, 24, 31, 37].includes(m.id) : hash(m.x, m.y, 15) < 0.14);
   if (p.night && !king && (dungeon ? m.id === 2 : p.vale ? m.id % 4 === 1 : hash(m.x, m.y, 17) < 0.25)) m.elite = true;
   let boost = 1 + min(1.8, extra * (outer ? 0.065 : 0.033));
   m.hp = m.max = M.ceil(m.max * (king ? 1.35 : outer ? 1.46 : 1.19) * boost * (m.elite ? 1.55 : 1) * (p.night ? 1.45 : 1));
@@ -2445,7 +2459,7 @@ function harden(m) {
   return m;
 }
 function storm(m, dt) {
-  if (!m.elite) return;
+  if (!m.elite || m.tidekeeper) return;
   if (here() || dist(m) > 480) {
     m.bolt = null;
     m.stormWait = 1.05;
@@ -2615,12 +2629,29 @@ const legend = (i) => [p.k ? "Winterglass" : "Emberwake", "Gravekeeper\u2019s Ma
 const gift = (i) => [p.k ? "Every shard fires a fan of three" : gun() ? "Every round triggers a fire ring" : "Every cleave hits a full circle", "Recover 12% life per kill", "Evade recharges twice as fast"][i];
 const domain = () => inAbyss() ? p.room + 1 : onTrail() ? 9 : atAsh() ? 8 : archiveRoom() ? p.room + 1 : dawn() ? 5 : p.room || (p.vale ? 0 : 4);
 let tagsOnFloor = [];
+function expireDrops(dt) {
+  if (!live || !p.floorLoot.length) return;
+  let changed = false;
+  for (let i = p.floorLoot.length - 1; i >= 0; i--) {
+    const d = p.floorLoot[i];
+    if (d.seconds === void 0) continue;
+    d.seconds -= dt;
+    if (d.seconds > 1e-7) continue;
+    p.floorLoot.splice(i, 1);
+    changed = true;
+  }
+  if (changed) tagsOnFloor = tagsOnFloor.filter((t) => p.floorLoot.includes(t.d));
+}
+function dropClock(d) {
+  return d.seconds === void 0 ? "Protected" : max(1, M.ceil(d.seconds - 1e-7)) + "s";
+}
 function scatter(m, boss = false, chance = random(), minimum = 0) {
   const tier = chance < (boss ? 0.12 : 0.01) ? 4 : boss ? random() < 0.25 ? 3 : 2 : m.elite ? random() < 0.12 ? 3 : 2 : 0;
   let a = rollItem(max(minimum, tier)), d = { x: m.x, y: m.y, a, zone: domain() };
+  if (!boss && !m.elite && !m.archive && a[1] < 3) d.seconds = 30;
   collide(d, 42);
   if (p.floorLoot.length >= 150) {
-    let ix = p.floorLoot.findIndex((v) => v.a[1] < 4);
+    let ix = p.floorLoot.findIndex((v) => v.seconds !== void 0);
     if (ix < 0) {
       p.gold += worth(a);
       say("Loot storage full \xB7 New drop converted to gold");
@@ -2638,17 +2669,40 @@ function take(d) {
   let i = p.floorLoot.indexOf(d);
   if (i < 0) return;
   if (p.pack.length >= 24) {
-    say("Pack full \xB7 Item held in Lost loot");
+    say("Pack full \xB7 Lost loot \xB7 " + dropClock(d));
     return;
   }
   p.floorLoot.splice(i, 1);
+  tagsOnFloor = tagsOnFloor.filter((t) => t.d !== d);
   p.pack.unshift(d.a);
   save();
   beep(720);
   say("Collected \u25C6 " + itemName(d.a));
 }
-function lost() {
-  show('<small>Across all regions</small><h2>Lost loot</h2><p>Collect any unclaimed drop here. At 150 drops the oldest non-Unique is converted to gold. If all 150 are Unique, new drops convert to gold.</p><button onclick="inventory()">Pack \xB7 ' + p.pack.length + '/24</button><button onclick="resume()">Resume</button>' + p.floorLoot.map(({ a }, i) => '<div class=item><b style="color:' + dyes[a[1]] + '">' + itemName(a) + "</b> \xB7 " + a[2] * [3, 9, 1][a[0]] + " " + labels[a[0]] + "<button " + (p.pack.length >= 24 ? "disabled" : "") + ' onclick="take(p.floorLoot[' + i + ']);lost()">Collect</button></div>').reverse().join(""));
+function timedDrops() {
+  return p.floorLoot.filter((d) => d.seconds !== void 0).sort((a, b) => a.seconds - b.seconds || b.a[1] - a.a[1]);
+}
+function collectTimed() {
+  if (live || !panel.querySelector(".loot-list")) return;
+  const chosen = timedDrops().slice(0, max(0, 24 - p.pack.length));
+  if (!chosen.length) return;
+  const items = new Set(chosen);
+  p.floorLoot = p.floorLoot.filter((d) => !items.has(d));
+  p.pack.unshift(...chosen.map((d) => d.a));
+  tagsOnFloor = tagsOnFloor.filter((t) => !items.has(t.d));
+  save();
+  beep(720);
+  lost(chosen.length);
+}
+function lost(collected = 0) {
+  const timed = timedDrops(), kept = p.floorLoot.filter((d) => d.seconds === void 0).reverse();
+  const left = 24 - p.pack.length, n = min(timed.length, left);
+  function row(d) {
+    const a = d.a, clock = dropClock(d), i = p.floorLoot.indexOf(d);
+    return '<div class="loot-line"><div><strong style="color:' + dyes[a[1]] + '">' + itemName(a) + "</strong><span>+" + a[2] * [3, 9, 1][a[0]] + " " + labels[a[0]] + ' \xB7 <em class="' + (d.seconds <= 5 ? "urgent" : "") + '">' + clock + "</em></span></div><button " + (left ? "" : "disabled") + ' onclick="take(p.floorLoot[' + i + ']);lost(1)">Collect</button></div>';
+  }
+  const status = (collected ? "Collected " + collected + ". " : "") + (!left ? "Pack full. Equip or sell gear to free space." : timed.length ? "Timers paused. Shortest time first." : "No timed drops.");
+  show('<section class="loot-list"><small>Across all regions</small><h2>Lost loot</h2><div class="loot-actions"><button onclick="inventory()">Pack \xB7 ' + p.pack.length + '/24</button><button onclick="resume()">Resume</button></div><p role="status">' + status + "</p>" + (n ? '<button class="loot-rescue" onclick="collectTimed()">Collect timed \xB7 ' + n + " of " + timed.length + "</button>" : "") + (timed.length ? "<h3>Expiring \xB7 " + timed.length + "</h3>" + timed.map(row).join("") : "") + (kept.length ? "<h3>\u25C6 Protected \xB7 " + kept.length + "</h3>" + kept.map(row).join("") : "") + "<details><summary>Drop rules</summary>Ordinary drops expire after 30 seconds of play. Elite and boss drops, Legendary and Unique items, and older saves\u2019 untimed drops stay. At 150 drops the oldest timed item converts to gold, or the new drop if all are protected.</details></section>");
 }
 function lootView() {
   tagsOnFloor = [];
@@ -2656,7 +2710,8 @@ function lootView() {
   g.save();
   g.textAlign = "center";
   g.font = "bold 13px Georgia";
-  let nearby = p.floorLoot.filter((v) => v.zone === domain()).sort((a, b) => b.a[1] - a.a[1] || dist(a) - dist(b));
+  const urgent = (d) => d.seconds <= 5 ? d.seconds : Infinity;
+  let nearby = p.floorLoot.filter((v) => v.zone === domain()).sort((a, b) => urgent(a) - urgent(b) || b.a[1] - a.a[1] || dist(a) - dist(b));
   for (let d of nearby) {
     let [x, y] = place(d.x, d.y, 5), a = d.a, q = a[1], col = dyes[q];
     if (x < 0 || y < 0 || x > W || y > H) continue;
@@ -2680,7 +2735,7 @@ function lootView() {
     g.fill();
     g.restore();
     if (tagsOnFloor.length >= 7) continue;
-    let name = q === 4 ? "\u25C6 " + itemName(a) : rarity[q] + " " + kind(a[0]), w = g.measureText(name).width + 20, X = clamp(x, 8 + w / 2, W - 8 - w / 2), Y = clamp(y + 27, 68, H - 88);
+    let name = (d.seconds === void 0 ? "\u25C6 " : "") + (q === 4 ? itemName(a) : rarity[q] + " " + kind(a[0])) + (d.seconds === void 0 ? "" : " \xB7 " + dropClock(d)), w = g.measureText(name).width + 20, X = clamp(x, 8 + w / 2, W - 8 - w / 2), Y = clamp(y + 27, 68, H - 88);
     let busy2 = (Y2) => toast > 0 && M.abs(Y2 - H * (W <= 440 ? 0.29 : 0.26)) < 29 || tagsOnFloor.some((t) => M.abs(t.X - X) < (w + t.w) / 2 + 3 && M.abs(t.Y - Y2) < 30) || [p, ...mobs.filter((m) => m.hp > 0)].some((m) => {
       let [u, v] = place(m.x, m.y, 0);
       return M.abs(u - X) < w / 2 + 24 && Y2 > v - (m.type === 4 ? 175 : 105) * Z && Y2 < v + 20;
@@ -2698,6 +2753,10 @@ function lootView() {
     g.fillRect(X - w / 2, Y - 13, w, 26);
     g.strokeStyle = col;
     g.strokeRect(X - w / 2, Y - 13, w, 26);
+    if (d.seconds !== void 0) {
+      g.fillStyle = d.seconds <= 5 ? "#ff7653" : col;
+      g.fillRect(X - w / 2, Y + 10, w * d.seconds / 30, 3);
+    }
     g.fillStyle = col;
     g.fillText(name, X, Y + 4);
     tagsOnFloor.push({ X, Y, w, d });
@@ -2964,7 +3023,7 @@ function inventory() {
     return '<article class="inv-slot" style="--tone:' + tone + '"><div class="inv-slot-top">' + inventoryIcon(i) + "<div><small>" + kind(i) + "</small><strong>" + (a ? rarity[a[1]] : "Empty") + "</strong></div></div>" + (a ? '<b class="inv-slot-name">' + itemName(a) + "</b><span>+" + inventoryStat(a) + " " + labels[i] + "</span><small>" + perks[a[3]] + "</small>" + (special2 ? "<details><summary>Special effect</summary><p>" + special2 + "</p></details>" : "") + (a[1] < 3 ? '<button class="inv-temper" onclick="temper(' + i + ')" ' + (p.gold < cost2 ? "disabled" : "") + ">Temper \xB7 " + cost2 + " gold</button>" : "") : '<span class="inv-empty">No item equipped</span>') + "</article>";
   }).join("");
   const tiles = p.pack.map((a, i) => '<button class="inv-tile" data-pack-index="' + i + '" aria-pressed="' + (i === invPick) + '" tabindex="' + (i === invPick ? 0 : -1) + '" aria-label="Select ' + itemName(a) + ", +" + inventoryStat(a) + " " + labels[a[0]] + ", item " + (i + 1) + " of " + p.pack.length + '" title="' + itemName(a) + '" style="--tone:' + dyes[a[1]] + '" onclick="selectInventory(' + i + ',true)" onkeydown="inventoryKey(event,' + i + ')">' + inventoryIcon(a[0]) + "<small>" + rarity[a[1]] + "</small><span>+" + inventoryStat(a) + "</span></button>").join("");
-  show('<section class="inventory-screen" data-inventory-tab="' + invTab + '"><header class="inv-header"><div><small>ASHVEIL \xB7 HERO</small><h2>Equipment</h2><p class="inv-save">' + (saved ? "Saved in this browser" : "Save paused \xB7 export your hero") + '</p></div><nav class="inv-nav" aria-label="Inventory navigation"><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button></nav></header><div class="inv-stats"><div><small>Gold</small><b>' + p.gold + "</b></div><div><small>Damage</small><b>" + power() + "</b></div><div><small>Life</small><b>" + life() + '</b></div></div><nav class="inv-tabs" aria-label="Inventory sections"><button data-inv-tab="pack" aria-pressed="' + (invTab === "pack") + `" onclick="inventoryTab('pack')">Pack \xB7 ` + p.pack.length + '/24</button><button data-inv-tab="equipped" aria-pressed="' + (invTab === "equipped") + `" onclick="inventoryTab('equipped')">Equipped</button></nav><div class="inv-equipped" aria-label="Equipped items">` + slots2 + '</div><div class="inv-utility">' + (craftReady() ? '<button onclick="craftMenu()">Seal Forge \xB7 Salvage and bind</button>' : "") + '<button onclick="lost()">Lost loot \xB7 ' + p.floorLoot.length + '</button><details><summary aria-label="Inventory help">Help</summary><p>Temper adds two ranks and raises rarity. Tap loot labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches. Select a pack item to compare, equip or sell; arrow keys move between items.</p></details></div><div class="inv-body"><section class="inv-pack" aria-labelledby="inv-pack-title"><h3 id="inv-pack-title">Pack <span>' + p.pack.length + '/24</span></h3><div id="inv-grid" class="inv-grid" role="group" aria-label="Pack items. Arrow keys select; Tab moves to item actions">' + (tiles || '<p class="inv-empty">No items in pack.</p>') + '</div></section><section id="inv-detail" class="inv-detail" role="region" aria-label="Selected item comparison" aria-live="polite">' + inventoryDetail(invPick) + "</section></div></section>");
+  show('<section class="inventory-screen" data-inventory-tab="' + invTab + '"><header class="inv-header"><div><small>ASHVEIL \xB7 HERO</small><h2>Equipment</h2><p class="inv-save">' + (saved ? "Saved in this browser" : "Save paused \xB7 export your hero") + '</p></div><nav class="inv-nav" aria-label="Inventory navigation"><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button></nav></header><div class="inv-stats"><div><small>Gold</small><b>' + p.gold + "</b></div><div><small>Damage</small><b>" + power() + "</b></div><div><small>Life</small><b>" + life() + '</b></div></div><nav class="inv-tabs" aria-label="Inventory sections"><button data-inv-tab="pack" aria-pressed="' + (invTab === "pack") + `" onclick="inventoryTab('pack')">Pack \xB7 ` + p.pack.length + '/24</button><button data-inv-tab="equipped" aria-pressed="' + (invTab === "equipped") + `" onclick="inventoryTab('equipped')">Equipped</button></nav><div class="inv-equipped" aria-label="Equipped items">` + slots2 + '</div><div class="inv-utility">' + (craftReady() ? '<button onclick="craftMenu()">Seal Forge \xB7 Salvage and bind</button>' : "") + '<button onclick="lost()">Lost loot \xB7 ' + p.floorLoot.length + '</button><details><summary aria-label="Inventory help">Help</summary><p>Temper adds two ranks and raises rarity. Tap loot labels to collect. Open Lost loot to collect timed items before they expire. Menu time is paused. Full packs hold chamber caches. Select a pack item to compare, equip or sell; arrow keys move between items.</p></details></div><div class="inv-body"><section class="inv-pack" aria-labelledby="inv-pack-title"><h3 id="inv-pack-title">Pack <span>' + p.pack.length + '/24</span></h3><div id="inv-grid" class="inv-grid" role="group" aria-label="Pack items. Arrow keys select; Tab moves to item actions">' + (tiles || '<p class="inv-empty">No items in pack.</p>') + '</div></section><section id="inv-detail" class="inv-detail" role="region" aria-label="Selected item comparison" aria-live="polite">' + inventoryDetail(invPick) + "</section></div></section>");
 }
 const disciplines = [
   [["Keen edge", "+20% basic attack damage"], ["Execution", "+50% against foes below 35% life"], ["Firebrand", "Inferno deals 35% more damage"], ["Wildfire", "Inferno also hits a wider area"], ["Iron stride", "Roll recharges 25% faster"], ["Second wind", "Roll restores 8 life"]],
@@ -3002,7 +3061,10 @@ function extras(a, n) {
     var _a2;
     return v && item(v.a) && v.a[1] !== 5 && n(v.zone, 12) && (v.zone <= 9 || ((_a2 = a.abyss) == null ? void 0 : _a2.cleared) >= v.zone - 9) && [v.x, v.y].every((x) => Number.isFinite(x) && M.abs(x) < 1e12);
   })) throw Error("Invalid ground loot");
-  a.floorLoot = a.floorLoot.map(({ x, y, zone: zone2, a: a2 }) => ({ x, y, zone: zone2, a: a2 }));
+  a.floorLoot = a.floorLoot.map(({ x, y, zone: zone2, a: a2, seconds }) => {
+    if (seconds !== void 0 && (!Number.isFinite(seconds) || seconds <= 0 || seconds > 30)) throw Error("Invalid drop time");
+    return seconds === void 0 || a2[1] >= 3 ? { x, y, zone: zone2, a: a2 } : { x, y, zone: zone2, a: a2, seconds };
+  });
   a.pack ?? (a.pack = []);
   a.worn ?? (a.worn = [null, null, null]);
   a.tree ?? (a.tree = 0);
@@ -3364,7 +3426,7 @@ function setAudioLevel(v) {
   if (sound) beep(440);
 }
 function help() {
-  show('<h2>How to play</h2><p><b>Break the seal</b> \xB7 Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero \u2192 Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero \u2192 Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero \u2192 Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero \u2192 Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero \u2192 Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack \xB7 K special \xB7 Space evade \xB7 Q heal<br>I hero and saves \xB7 Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Recover missed items in Hero \u2192 Pack \u2192 Lost loot. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>');
+  show('<h2>How to play</h2><p><b>Break the seal</b> \xB7 Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero \u2192 Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero \u2192 Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero \u2192 Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero \u2192 Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero \u2192 Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack \xB7 K special \xB7 Space evade \xB7 Q heal<br>I hero and saves \xB7 Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Ordinary drops expire after 30 seconds of play. \u25C6 marks protected loot. Collect it in Hero \u2192 Pack \u2192 Lost loot. Head south through the Barrows to fight Vesper at the Salt Meridian. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>');
 }
 const life = () => (p.k ? 100 : 150) + 12 * (p.l - 1) + 20 * p.t[1] + 6 * p.gear[1] + 9 * bonus(1), power = () => (p.k ? 17 : 25) + 3 * p.l + 4 * p.gear[0] + 5 * p.t[0] + 3 * rank() + 2 * p.trials + 3 * bonus(0), need = () => 50 + p.l * 20, points = () => p.l - 1 - p.t.reduce((a, b) => a + b, 0), cost = (i) => 20 + 10 * p.gear[i];
 let menuPage = "character";
@@ -4410,6 +4472,142 @@ function sunfallClassic() {
 }
 const camps = [[-185, -97, 5], [-390, 43, 5], [-548, -90, 5], [-625, 80, 5], [-488, 213, 5], [-283, 319, 5], [271, 74, 2], [409, 13, 2], [558, 120, 2], [544, 288, 2], [277, 327, 2], [684, -73, 2], [-260, -239, 3], [274, -224, 3], [85, -315, 3], [-90, -322, 3]];
 camps.push([-991, 55, 7], [-1e3, -265, 7], [-1240, 153, 5], [-1260, 421, 7], [-1350, -320, 5], [-880, 510, 7], [1005, 0, 6], [1185, -210, 6], [1396, 136, 6], [1120, 361, 2], [963, 575, 6], [1290, 710, 6], [0, -632, 8], [325, -715, 8], [-383, -735, 8], [175, -984, 3], [-240, -962, 8], [608, -822, 3], [-590, -931, 5], [30, 660, 6], [-310, 770, 7], [380, 852, 8], [650, 672, 6], [-700, 856, 7]);
+const southEdge = 1590, meridianY = 1340;
+const saltCamps = [
+  [-1385, 1310, 6],
+  [-1100, 1480, 8],
+  [-880, 1225, 7],
+  [-575, 1430, 6],
+  [0, meridianY, 8],
+  [548, 1430, 7],
+  [858, 1240, 8],
+  [1040, 1500, 6],
+  [1385, 1280, 7]
+];
+function saltSpawn() {
+  if (p.y < 920) return;
+  saltCamps.forEach(([x, y, type], j) => {
+    const id = camps.length + j;
+    if ((respawn[id] || 0) > time || hypot(x - p.x, y - p.y) > 760 || mobs.some((e) => e.id === id)) return;
+    spawn(x, y, type, id);
+    let m = mobs[mobs.length - 1];
+    m.home = { x, y };
+    m.salt = true;
+    m.tidekeeper = j === 4;
+    m.level = p.boss + (m.tidekeeper ? 6 : 4);
+    m.hp = m.max = (m.tidekeeper ? 175 : type === 6 ? 132 : 94) * (1 + 0.24 * m.level);
+    harden(m);
+    if (m.tidekeeper) {
+      m.arrival = 1.45;
+      m.wait = 1.1;
+      m.stormWait = Infinity;
+    }
+  });
+}
+function tideFight(m, dt) {
+  m.hit -= dt;
+  m.slow -= dt;
+  m.wait -= dt * m.tempo;
+  if (m.cast) {
+    let a = m.cast;
+    steer(m, 0, 0, 0, dt);
+    if ((a.t -= dt) > 0) return;
+    dodgeTest(m, [a]);
+    const d = dist(a);
+    if (d < a.r && d >= (a.inner || 0)) damage((a.inner ? 25 : 31) * m.force, m);
+    effect(a, a.r, a.inner ? "#74f9ef" : "#ffba79", 0.34);
+    if (a.inner) {
+      const duration = m.hp < m.max * 0.5 ? 0.8 : 1;
+      m.cast = { x: a.x, y: a.y, r: a.inner, duration, t: duration, label: "Undertow \xB7 Leave the eye" };
+    } else {
+      m.cast = null;
+      m.wait = 2.05;
+    }
+    return;
+  }
+  if (dist(m) > 465 || p.y < 880 || dist(m, m.home) > 360) {
+    steer(m, m.home.x - m.x, m.home.y - m.y, 109, dt);
+    return;
+  }
+  if (m.wait <= 0 && dist(m) < 345) {
+    const duration = m.hp < m.max * 0.5 ? 1.04 : 1.3;
+    m.cast = { x: p.x, y: p.y, r: 155, inner: 69, duration, t: duration, label: "High tide \xB7 Hold the eye" };
+    soundFx(230, 520, 0.22, 0.18);
+  }
+  steer(m, p.x - m.x, p.y - m.y, dist(m) > 158 ? m.slow > 0 ? 55 : 102 : 0, dt);
+}
+function saltClassic() {
+  if (cy + H / (2 * Z) < 970) return;
+  g.save();
+  let brine = g.createLinearGradient(0, 965, 0, 1670);
+  brine.addColorStop(0, "#18445500");
+  brine.addColorStop(0.38, "#0649569c");
+  brine.addColorStop(1, "#092139ef");
+  g.fillStyle = brine;
+  g.fillRect(-2200, 965, 4400, 1400);
+  for (let i = -40; i <= 40; i++) {
+    const x = i * 44, y = meridianY + 42 * sin(x / 200);
+    if (M.abs(x - cx) > W / (2 * Z) + 90) continue;
+    for (let side of [-1, 0, 1]) {
+      g.fillStyle = side ? "#45565dca" : "#667478b8";
+      g.fillRect(x - 21, y + side * 37 - 18, 41, 35);
+      g.fillStyle = side ? "#88cfc495" : "#cdb88970";
+      g.fillRect(x - 21, y + side * 37 - 18, 41, 2);
+    }
+    if (i % 4 === 0) for (let side of [-1, 1]) {
+      let u = y + side * (167 + sin(i * 71) * 65);
+      g.fillStyle = "#0c172499";
+      g.beginPath();
+      g.ellipse(x - 11, u, 38, 14, 0, 0, 7);
+      g.fill();
+      g.fillStyle = "#176475";
+      g.beginPath();
+      g.moveTo(x - 17, u);
+      g.lineTo(x - 5, u - 52);
+      g.lineTo(x + 13, u);
+      g.fill();
+      g.fillStyle = "#8fded6";
+      g.beginPath();
+      g.moveTo(x + 10, u);
+      g.lineTo(x - 5, u - 52);
+      g.lineTo(x + 20, u - 11);
+      g.fill();
+    }
+  }
+  circle(0, meridianY, 193, "#192935e0");
+  g.restore();
+}
+function saltArt() {
+  var _a;
+  if (!p.vale || duel || crypt() || p.y < 740 || M.abs(p.x) > 850) return;
+  g.save();
+  g.lineWidth = 1.6;
+  for (let r of [56, 62, 119, 172, 180]) outline(0, meridianY, r, r === 172 ? "#7bded6" : "#b89860bc", null, 0, 2 * M.PI, 3);
+  for (let i = 0; i < 36; i++) {
+    const a = i * M.PI / 18, major = i % 3 === 0;
+    g.beginPath();
+    for (let [r, t] of [[163, a - 0.035], [major ? 76 : 142, a], [163, a + 0.035]]) g.lineTo(...place(r * cos(t), meridianY + r * sin(t), 3));
+    g.closePath();
+    g.fillStyle = major ? "#bb9c60a6" : "#b4e3d59a";
+    g.fill();
+  }
+  const m = mobs.find((e) => e.tidekeeper && e.hp > 0);
+  if (m && dist(m) < 430) {
+    const [x, y] = place(m.x, m.y, 143);
+    if (y > -170 && y < H + 130) {
+      g.textAlign = "center";
+      g.font = "bold 13px Georgia";
+      g.strokeStyle = "#08121b";
+      g.lineWidth = 4;
+      let label = ((_a = m.cast) == null ? void 0 : _a.label) || "Vesper \xB7 Tidekeeper";
+      const u = clamp(x, 99, W - 99), v = clamp(y, H > 490 ? 110 : 101, H - 120);
+      g.strokeText(label, u, v);
+      g.fillStyle = m.cast ? "#fff1b9" : "#a5fff5";
+      g.fillText(label, u, v);
+    }
+  }
+  g.restore();
+}
 const titles = ["", "", "Iron Guard", "Hexcaller", "The Crownless", "Briar Wolf", "Slag Tusk", "Mire Witch", "Rimewing"], rank = () => floor(p.skill / 12), here = () => !duel && !crypt() && p.vale && hypot(p.x, p.y) < 111;
 let respawn = [], streak = 0, chain = 0, focus = null, cx = 0, cy = 0, restTick = 0;
 function init() {
@@ -4425,7 +4623,7 @@ function init() {
   p.vale = p.vale !== false;
   p.skill = Number.isSafeInteger(p.skill) && p.skill >= 0 && p.skill < 1e9 ? p.skill : 0;
   p.rest = Number.isInteger(p.rest) ? clamp(p.rest, 0, 6) : 0;
-  if (p.vale && (M.abs(p.x) > 1550 || M.abs(p.y) > 1110)) p.vale = false;
+  if (p.vale && (M.abs(p.x) > 1550 || p.y < -1110 || p.y > southEdge + 50)) p.vale = false;
   p.intro = true;
   cx = p.x;
   cy = p.y;
@@ -4457,6 +4655,7 @@ function world() {
     return;
   }
   mobs = mobs.filter((m) => m.hp > 0);
+  saltSpawn();
   camps.forEach(([x, y, k], i) => {
     if (dist({ x, y }) > 1200 || (respawn[i] || 0) > time || mobs.some((m2) => m2.id === i) || dist({ x, y }) < 117) return;
     spawn(x, y, k, i);
@@ -4803,10 +5002,10 @@ function move(dt) {
     }
   } else if (p.vale) {
     p.x = clamp(p.x, -1490, 1490);
-    p.y = clamp(p.y, -1060, 1030);
+    p.y = clamp(p.y, -1060, southEdge);
     if (target && !target.hp) {
       target.x = clamp(target.x, -1490, 1490);
-      target.y = clamp(target.y, -1060, 1030);
+      target.y = clamp(target.y, -1060, southEdge);
     }
   }
   collide(p);
@@ -4848,16 +5047,16 @@ function move(dt) {
   }
 }
 let mapCache = null, mapCacheKey = "", mapCacheBuilds = 0;
-function mapBackground(w, h) {
-  const d = c.width / W, key2 = [w, h, d].join("/");
+function mapBackground(w, h, extent) {
+  const d = c.width / W, key2 = [w, h, d, extent].join("/");
   if (mapCacheKey === key2) return mapCache;
   const tile = document.createElement("canvas");
   tile.width = Math.ceil(w * d);
   tile.height = Math.ceil(h * d);
   const t = tile.getContext("2d");
   t.scale(d, d);
-  t.translate(w / 2, h / 2);
-  let sx = w / 3e3, sy = h / 2120;
+  t.translate(w / 2, 1060 * h / extent);
+  let sx = w / 3e3, sy = h / extent;
   for (let [u, v, r, col] of [[0, -42, 54, "#7192b38a"], [-47, 2, 50, "#688e648f"], [48, 4, 48, "#ae503b90"], [0, 37, 45, "#9f805287"]]) {
     let x = u * w / 120, y = v * h / 80, z = r * w / 120, l = t.createRadialGradient(x, y, 0, x, y, z);
     l.addColorStop(0, col);
@@ -4888,6 +5087,19 @@ function mapBackground(w, h) {
   t.arc(0, 0, 3, 0, 6.29);
   t.strokeStyle = "#ffd36c";
   t.stroke();
+  if (extent > 2120) {
+    t.fillStyle = "#215262";
+    t.fillRect(-w / 2, 1030 * sy, w, 570 * sy);
+    t.strokeStyle = "#bdac7d";
+    t.beginPath();
+    t.moveTo(-w / 2, 1340 * sy);
+    t.lineTo(w / 2, 1340 * sy);
+    t.stroke();
+    t.beginPath();
+    t.arc(0, 1340 * sy, 3, 0, 7);
+    t.fillStyle = "#99fff4";
+    t.fill();
+  }
   mapCache = tile;
   mapCacheKey = key2;
   mapCacheBuilds++;
@@ -4905,9 +5117,10 @@ function overlay() {
     g.beginPath();
     g.rect(x, y, w, h);
     g.clip();
-    g.drawImage(mapBackground(w, h), x, y, w, h);
-    g.translate(x + w / 2, y + h / 2);
-    let sx = w / 3e3, sy = h / 2120;
+    const extent = p.y > 820 ? 2660 : 2120;
+    g.drawImage(mapBackground(w, h, extent), x, y, w, h);
+    g.translate(x + w / 2, y + 1060 * h / extent);
+    let sx = w / 3e3, sy = h / extent;
     for (let m of mobs) if (m.hp > 0) circle(m.x * sx, m.y * sy, m.type === 4 ? 3 : 1.4, m.type === 4 ? "#ffcc48" : m.type > 5 ? "#ff965a" : "#ea7164");
     GateHunt.map(GateHunt.king(), sx, sy);
     g.translate(p.x * sx, p.y * sy);
@@ -4933,7 +5146,7 @@ function overlay() {
     g.textAlign = "center";
     g.fillStyle = "#ffeacc";
     g.font = focus.elite && W < 470 ? "12px Georgia" : "14px Georgia";
-    g.fillText(((_a = focus.cast) == null ? void 0 : _a.label) && !duel ? focus.cast.label : (duel ? masters[duel.style] : focus.divine ? focus.divine : focus.abyss ? focus.name : focus.type === 4 && focus.hp < focus.max * 0.5 ? "Enraged" : (focus.elite ? "Stormbound " : "") + titles[focus.type]) + "  \xB7  Lv " + (focus.level + 1) + "  \xB7  " + M.ceil(focus.hp) + " HP", W / 2, y2 + 18);
+    g.fillText(((_a = focus.cast) == null ? void 0 : _a.label) && !duel ? focus.cast.label : (duel ? masters[duel.style] : focus.divine ? focus.divine : focus.abyss ? focus.name : focus.type === 4 && focus.hp < focus.max * 0.5 ? "Enraged" : focus.tidekeeper ? "Vesper" : (focus.elite ? "Stormbound " : "") + titles[focus.type]) + "  \xB7  Lv " + (focus.level + 1) + "  \xB7  " + M.ceil(focus.hp) + " HP", W / 2, y2 + 18);
     g.textAlign = "left";
   }
   let d = null, closest = Infinity;
@@ -4993,7 +5206,7 @@ const FrostStep = (() => {
     let away = atan2(p.y - danger2.m.y, p.x - danger2.m.x), best = null;
     for (let offset of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
       let angle = away + offset * M.PI / 6, q = { x: p.x + cos(angle) * reach, y: p.y + sin(angle) * reach };
-      if (q.x < -1490 || q.x > 1490 || q.y < -1060 || q.y > 1030 || obstruction(p, q, 36) || barriers().some(([x2, y2]) => hypot(q.x - x2, q.y - y2) < 36)) continue;
+      if (q.x < -1490 || q.x > 1490 || q.y < -1060 || q.y > southEdge || obstruction(p, q, 36) || barriers().some(([x2, y2]) => hypot(q.x - x2, q.y - y2) < 36)) continue;
       if (fields.some((f) => f.t > 0 && dist(f, q) < f.r + 8)) continue;
       let score = -M.abs(offset) * 4;
       if (danger2.m.hp > 0) {
@@ -5067,7 +5280,7 @@ function firstHunt() {
   let touch = matchMedia("(pointer: coarse)").matches;
   if (p.kills === 1) {
     let drop = p.floorLoot.find((d) => d.zone === domain());
-    if (drop) return { title: "Claim your first reward", hint: "Select the glowing loot label.", point: drop };
+    if (drop) return { title: "Claim your first reward", hint: "Tap the label. Timed loot fades in 30s.", point: drop };
     if (!here()) return { title: "Return to Sunfall", hint: "The sanctuary restores health. Follow the gold marker.", point: { x: 0, y: 0 } };
     return null;
   }
@@ -5414,6 +5627,10 @@ function steer(m, dx, dy, rate, dt) {
   m.facing += turn(m.facing, a) * (1 - M.exp(-dt * 11));
   m.x += m.vx * dt;
   m.y += m.vy * dt;
+  if (m.salt) {
+    m.x = clamp(m.x, -1490, 1490);
+    m.y = min(southEdge, m.y);
+  }
   if (m.trial) {
     let l = max(1, hypot(m.x, m.y) / 338);
     m.x /= l;
@@ -5676,6 +5893,7 @@ function makeSpace(dt) {
   for (let m of close) collide(m, 32);
 }
 function step(dt) {
+  expireDrops(dt);
   time += dt;
   battleFrame(dt);
   shield -= dt;
@@ -5713,6 +5931,7 @@ function step(dt) {
     else if (m.vael) ashFight(m, dt);
     else if (m.archive) archiveFight(m, dt);
     else if (m.divine) dawnFight(m, dt);
+    else if (m.tidekeeper) tideFight(m, dt);
     else if (m.type > 5) monster(m, dt);
     else foe(m, dt);
     collide(m, 32);
@@ -6084,7 +6303,7 @@ function beast(m) {
 }
 function biome() {
   if (crypt()) return halls[p.room];
-  return p.x < -805 ? "Witchwood" : p.x > 810 ? "Cinder Ridge" : p.y < -460 ? "Frost Abbey" : p.y > 485 ? "The Barrows" : "Sunfall Vale";
+  return p.vale && p.y > 1030 ? "Salt Meridian" : p.x < -805 ? "Witchwood" : p.x > 810 ? "Cinder Ridge" : p.y < -460 ? "Frost Abbey" : p.y > 485 ? "The Barrows" : "Sunfall Vale";
 }
 function damage(n, source) {
   if (shield <= 0) {
@@ -6103,7 +6322,7 @@ function monster(m, dt) {
     m.dashTime -= dt;
     steer(m, m.tx - m.x, m.ty - m.y, 610, dt);
     m.x = clamp(m.x, -1490, 1490);
-    m.y = clamp(m.y, -1060, 1030);
+    m.y = clamp(m.y, -1060, southEdge);
     if (dist(m) < 50) damage((29 + 2 * m.level) * (m.force || 1), m);
     return;
   }
@@ -6183,6 +6402,7 @@ function draw() {
     g.fillRect(X - A, Y - B, A * 2, B * 2);
     if (p.vale) {
       if (ground.width) for (let i = floor((X - A) / 480); i <= (X + A) / 480; i++) for (let j = floor((Y - B) / 480); j <= (Y + B) / 480; j++) g.drawImage(ground, i * 480, j * 480, 481, 481);
+      if (!duel && !crypt()) saltClassic();
       if (vale.width) g.drawImage(vale, -966, -600, 1950, 1300);
       for (let a of fields) circle(a.x, a.y, a.r, "#8bdd2477");
       if (duel) {
@@ -6334,6 +6554,7 @@ function draw() {
     g.stroke();
     g.restore();
   }
+  saltArt();
   Resonance.paint();
   warnings();
   FrostStep.paint();
