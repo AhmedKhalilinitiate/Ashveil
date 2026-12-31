@@ -8,8 +8,8 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
   b.idx=bones.length;bones.push(b);return b
  }
  const pelvis=bone(null,0,47),chest=bone(pelvis,0,5),neck=bone(chest,0,24),cape=bone(chest,0,19,-8),tail=bone(cape,0,-23,-3),limbs=[]
- const gold=[mage?0x98c9cf:0xc9a065,0xb1c9d0,0x8befef,0xcf9ffa,0xfcb949,0xff593b][armor],
- gem=[mage?0x58f6ff:0xff7d1a,0xe8f4ff,0x71dfee,0xe597ff,0xffaf35,0xff5235][weapon],
+ const gold=[mage?0x98c9cf:0xc9a065,0xb1c9d0,0x8befef,0xcf9ffa,0xfcb949,0xff593b,0xfff1b0][armor],
+ gem=[mage?0x58f6ff:0xff7d1a,0xe8f4ff,0x71dfee,0xe597ff,0xffaf35,0xff5235,0xfff1b0][weapon],
  dark=0x14171e,iron=mage?0x24384c:0x333e4c,steel=mage?0x547a93:0x8193a5,silk=mage?0x14475c:0x781221,leather=0x342321
  function vertex(b,x,y,z,col,second=b,mix=0){
   const v=new T.Vector3(x,y,z);b.localToWorld(v);vertices.push(...v.toArray());const metal=col===gold||col===steel||col===iron||col===0xabb8c1,crystal=col===gem;const patina=.94+.045*cos(x*.9+y*.63+z*.37)+.015*sin(z*1.9);colors.push(...new T.Color(col).multiplyScalar(crystal?1:patina).toArray());surface.push(crystal?.24:metal?.48:.9,metal?.63:crystal?.12:.04)

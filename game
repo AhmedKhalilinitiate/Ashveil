@@ -225,6 +225,7 @@ function dodgeTest(m,zones){
  if(!evade||time-evade.time>.21||obstruction(m,evade))return
  if(!zones.some(z=>dist(z,evade)<z.r&&dist(z,evade)>=(z.inner||0)))return
  wounds=0;if(p.k&&p.night&&!duel)shield=max(shield,.66);evade=null;riposte=2.5;cd[3]=0;p.mp=min(100,p.mp+15);effect(p,70,'#99ffdf',.32)
+ if(godEquipped()){p.hp=min(life(),p.hp+life()*.08);p.mp=min(100,p.mp+10)}
  if(p.ash?.won){if(p.ash.oath===1)p.hp=min(life(),p.hp+life()*.05);else p.mp=min(100,p.mp+12)}
  say('Perfect evade  ◆  Counter ready');soundFx(440,5700,.44,.28)
 }
@@ -295,6 +296,8 @@ BRIARART
 COMBATART
 RESONANCECODE
 HEROFORM
+ABYSSRULES
+ABYSSRUNTIME
 STARRULES
 TRAILRULES
 const archiveRoom=()=>p?.room===5||p?.room===6
@@ -502,8 +505,8 @@ function eclipseArt(){
  }
 }
 
-const halls=['','The Ossuary','Lantern Vault','Choir of Ash','Court of First Light','Flooded Causeway','Drowned Archive','Observatory of Ash','Shifting Wilds']
-const waves=[[],[2,5,5,2],[7,3,8],[4,2,7],[3,3,4],[3],[4],[4],[2,3,5,2,3,5,4]]
+const halls=['','The Ossuary','Lantern Vault','Choir of Ash','Court of First Light','Flooded Causeway','Drowned Archive','Observatory of Ash','Shifting Wilds','Barrow of the First Seal','The Hollow Stair','Throne Beneath the Ash']
+const waves=[[],[2,5,5,2],[7,3,8],[4,2,7],[3,3,4],[3],[4],[4],[2,3,5,2,3,5,4],[4],[4],[4]]
 const crypt=()=>!!p?.room&&!duel
 const columns=[[-188,-100],[188,-100],[-188,110],[188,110]]
 const outside=[[-161,148],[161,148],[-161,-148],[161,-148],[-353,260],[353,260],[-353,-260],[353,-260]]
@@ -512,7 +515,7 @@ for(let y of [-389,-1080])for(let s of [-1,1]){
 }
 function barriers(){
  if(!p.vale||duel)return []
- return atAsh()||onTrail()?[]:dawn()?monoliths:crypt()?columns:outside
+ return atAsh()||onTrail()||inAbyss()?[]:dawn()?monoliths:crypt()?columns:outside
 }
 function collide(a,r=36){
  if(!p.vale||duel)return
@@ -617,6 +620,7 @@ function stormArt(){
 }
 
 function roomWorld(){
+ if(inAbyss())return abyssWorld()
  if(onTrail())return trailWorld()
  if(atAsh())return ashWorld()
  if(archiveRoom())return archiveWorld()
@@ -631,6 +635,7 @@ function roomWorld(){
  })
 }
 function descent(){
+ if(inAbyss()||abyssNear())return abyssMenu()
  if(onTrail())return trailMenu()
  if(atAsh())return ashMenu()
  if(archiveRoom())return archiveMenu()
@@ -643,7 +648,7 @@ function relocate(msg){
  fields=[];chill=0;clearCombat();mobs=[];shots=[];fx=[];vx=vy=dash=swing=0;focus=queued=target=null;shield=2;cx=p.x;cy=p.y;lastRegion=biome();lastUI=-1;resume();save();say(msg)
 }
 function advanceRoom(){
- if(dawn()||archiveRoom()||atAsh()||onTrail())return
+ if(dawn()||archiveRoom()||atAsh()||onTrail()||inAbyss())return
  if(duel||p.room&&!clearRoom()||!save())return
  if(p.room&&p.pack.length>=24){show('<h2>Cache held</h2><p>Your pack is full. Equip or sell an item, then claim the cache. The seal will stay open.</p><button onclick="inventory()">Open pack</button><button onclick="resume()">Back</button>');return}
  let loot=''
@@ -662,7 +667,7 @@ function leaveCrypt(won=false,loot=''){
 const unique=i=>p.worn[i]?.[1]===4
 const legend=i=>[p.k?'Winterglass':'Emberwake','Gravekeeper’s Mail','Hourglass of Ash'][i]
 const gift=i=>[p.k?'Every shard fires a fan of three':gun()?'Every round triggers a fire ring':'Every cleave hits a full circle','Recover 12% life per kill','Evade recharges twice as fast'][i]
-const domain=()=>onTrail()?9:atAsh()?8:archiveRoom()?p.room+1:dawn()?5:p.room|| (p.vale?0:4)
+const domain=()=>inAbyss()?p.room+1:onTrail()?9:atAsh()?8:archiveRoom()?p.room+1:dawn()?5:p.room|| (p.vale?0:4)
 let tagsOnFloor=[]
 function scatter(m,boss=false,chance=random(),minimum=0){
  const tier=chance<(boss?.12:.01)?4:boss?(random()<.25?3:2):m.elite?(random()<.12?3:2):0
@@ -728,7 +733,7 @@ function craftMenu(){
  if(!craftReady()){show('<small>First Age · Spellcraft</small><h2>The Seal Forge</h2><p>Defeat the Drowned Keeper to unlock advanced First Light spellcraft and style relics.</p><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>');return}
  let s=CraftRules.readCraft(p.craft,p.k),can=craftAtSanctuary()
  let chosen=CraftRules.SPELLCRAFT[p.light][s.branches[p.light]]
- show('<small>First Age · Seal Forge</small><h2>Spellcraft and equipment</h2><p>Bind a branch for each First Light path. Only the active path and current weapon relic apply. Configuration and forging are available at the Sunfall healing mosaic.</p><p><b>'+chosen.name+'</b><br>'+craftDescription(chosen)+'</p>'+CraftRules.SPELLCRAFT.map((row,i)=>'<button class="'+(p.light===i?'chosen':'')+'" '+(can?'':'disabled')+' onclick="craftBase('+i+')">'+(p.light===i?'◆ ':'')+row[0].name+'</button>').join('')+'<div class="rack">'+CraftRules.SPELLCRAFT[p.light].map((v,i)=>'<button '+(can?'':'disabled')+' class="'+(s.branches[p.light]===i?'chosen':'')+'" onclick="craftBranch('+i+')"><span><strong>'+v.name+'</strong><i>'+craftDescription(v)+'</i></span><b>'+(s.branches[p.light]===i?'◆':'›')+'</b></button>').join('')+'</div><hr><h3>Style relics · '+s.shards+' shards · '+p.gold+' gold</h3><p>One permanent craft per style. Costs '+CraftRules.RELIC_SHARDS+' shards and '+CraftRules.RELIC_GOLD+' gold. No refunds. Relics do not stack across styles.</p><div class="rack">'+CraftRules.RELICS[p.k].map(([name,description],i)=>'<button '+(!can||s.forged&(1<<i)||s.shards<CraftRules.RELIC_SHARDS||p.gold<CraftRules.RELIC_GOLD?'disabled':'')+' onclick="carveStyleRelic('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+arsenals[p.k][i][0]+'</small><i>'+description+'</i></span><b>'+(s.forged&(1<<i)?p.style===i?'Active':'Bound':'Forge')+'</b></button>').join('')+'</div><hr><h3>Salvage spare equipment</h3><p>Consume a spare item for 1–3 shards according to rarity. Equipped and Unique items are protected. Sale and salvage are mutually exclusive.</p>'+p.pack.map((a,i)=>{let amount=CraftRules.salvageYield(a);return '<button '+(!can||!amount||s.shards+amount>CraftRules.SHARD_CAP?'disabled':'')+' onclick="salvageAt('+i+')">'+itemName(a)+'<i>'+(amount?'+'+amount+' shards':'Protected Unique')+'</i></button>'}).join('')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
+ show('<small>First Age · Seal Forge</small><h2>Spellcraft and equipment</h2><p>Bind a branch for each First Light path. Only the active path and current weapon relic apply. Configuration and forging are available at the Sunfall healing mosaic.</p><p><b>'+chosen.name+'</b><br>'+craftDescription(chosen)+'</p>'+CraftRules.SPELLCRAFT.map((row,i)=>'<button class="'+(p.light===i?'chosen':'')+'" '+(can?'':'disabled')+' onclick="craftBase('+i+')">'+(p.light===i?'◆ ':'')+row[0].name+'</button>').join('')+'<div class="rack">'+CraftRules.SPELLCRAFT[p.light].map((v,i)=>'<button '+(can?'':'disabled')+' class="'+(s.branches[p.light]===i?'chosen':'')+'" onclick="craftBranch('+i+')"><span><strong>'+v.name+'</strong><i>'+craftDescription(v)+'</i></span><b>'+(s.branches[p.light]===i?'◆':'›')+'</b></button>').join('')+'</div><hr><h3>Style relics · '+s.shards+' shards · '+p.gold+' gold</h3><p>One permanent craft per style. Costs '+CraftRules.RELIC_SHARDS+' shards and '+CraftRules.RELIC_GOLD+' gold. No refunds. Relics do not stack across styles.</p><div class="rack">'+CraftRules.RELICS[p.k].map(([name,description],i)=>'<button '+(!can||s.forged&(1<<i)||s.shards<CraftRules.RELIC_SHARDS||p.gold<CraftRules.RELIC_GOLD?'disabled':'')+' onclick="carveStyleRelic('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+arsenals[p.k][i][0]+'</small><i>'+description+'</i></span><b>'+(s.forged&(1<<i)?p.style===i?'Active':'Bound':'Forge')+'</b></button>').join('')+'</div><hr><h3>Salvage spare equipment</h3><p>Consume a spare item for 1–3 shards according to rarity. Equipped and Unique items are protected. Sale and salvage are mutually exclusive.</p>'+p.pack.map((a,i)=>{let amount=a[1]===5?0:CraftRules.salvageYield(a);return '<button '+(!can||!amount||s.shards+amount>CraftRules.SHARD_CAP?'disabled':'')+' onclick="salvageAt('+i+')">'+itemName(a)+'<i>'+(amount?'+'+amount+' shards':'Protected relic')+'</i></button>'}).join('')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
 }
 function craftCommit(change){
  if(!craftAtSanctuary()||!save())return false
@@ -757,12 +762,12 @@ function carveStyleRelic(i){
 }
 function salvageAt(i){
  if(!craftAtSanctuary()||!Number.isInteger(i)||i<0||i>=p.pack.length)return
- let a=p.pack[i],amount=CraftRules.salvageYield(a)
+ let a=p.pack[i];if(a[1]===5)return;let amount=CraftRules.salvageYield(a)
  if(!amount||!CraftRules.salvageSpare(p.craft,p.k,a)||!confirm('Destroy '+itemName(a)+' for '+amount+' shards?'))return
  craftCommit(()=>{if(p.pack[i]!==a)return false;let next=CraftRules.salvageSpare(p.craft,p.k,a);if(!next)return false;p.pack.splice(i,1);p.craft=next;return true});craftMenu()
 }
 
-const rarity=['Worn','Tempered','Rare','Legendary','Unique'],dyes=['#c9c3b5','#80d3ed','#d1a2ff','#ffc061','#ff8056']
+const rarity=['Worn','Tempered','Rare','Legendary','Unique','God-tier'],dyes=['#c9c3b5','#80d3ed','#d1a2ff','#ffc061','#ff8056','#fff1b0']
 const labels=['Damage','Life','Mana/sec']
 const kind=i=>[p.k?'Staff':'Blade','Plate','Focus'][i]
 const affixes=['Precision','Siphon','Fleet','Ward']
@@ -770,7 +775,7 @@ const perks=['+4% critical chance','+2 life on hit','+6% movement speed','−5% 
 const aff=i=>p.worn.filter(v=>v&&v[3]===i).length
 const bonus=i=>p.worn[i]?.[2]||0
 const worth=a=>a[2]*2+6*a[1]
-const itemName=a=>a[1]===4?legend(a[0]):rarity[a[1]]+' '+kind(a[0])+' of '+affixes[a[3]]
+const itemName=a=>a[1]===5?godName(p.k):a[1]===4?legend(a[0]):rarity[a[1]]+' '+kind(a[0])+' of '+affixes[a[3]]
 function rollItem(quality=0){
  let roll=random(),q=quality|| (roll<.04?3:roll<.28?2:1),i=floor(random()*3)
  let a=[i,q,1+q+floor(p.l/3)+floor(random()*3),floor(random()*4)]
@@ -792,13 +797,13 @@ function temper(i){
  p.gold-=cost;a[1]++;a[2]+=2;inventory()
 }
 function sellAt(i){
- let a=p.pack[i];if(a[1]>=3&&!confirm('Sell '+itemName(a)+' for '+worth(a)+' gold?'))return
+ let a=p.pack[i];if(!a||a[1]===5)return;if(a[1]>=3&&!confirm('Sell '+itemName(a)+' for '+worth(a)+' gold?'))return
  p.gold+=worth(a);p.pack.splice(i,1);inventory()
 }
 function inventory(){
  save()
- let line=(a,i)=>'<b style="color:'+dyes[a[1]]+'">'+itemName(a)+'</b><i>+'+a[2]*[3,9,1][a[0]]+' '+labels[a[0]]+' · '+perks[a[3]]+(a[1]===4?' · Unique ◆ '+gift(a[0]):'')+(i==null?'':' · '+((a[2]-bonus(a[0]))* [3,9,1][a[0]]>=0?'+':'')+((a[2]-bonus(a[0]))*[3,9,1][a[0]])+' vs equipped')+'</i>'
- show('<small>'+p.gold+' gold · '+power()+' damage · '+life()+' life</small><h2>Equipment</h2>'+(craftReady()?'<button onclick="craftMenu()">Seal Forge · Salvage and bind</button>':'')+'<button onclick="lost()">Lost loot · '+p.floorLoot.length+'</button>'+p.worn.map((a,i)=>'<div class="item">'+(a?line(a)+(a[1]<3?'<button onclick="temper('+i+')" '+(p.gold<70*a[1]+10*a[2]?'disabled':'')+'>Temper · '+(70*a[1]+10*a[2])+' gold</button>':''):'◇ '+kind(i)+' · Empty')+'</div>').join('')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button><hr>Pack · '+p.pack.length+'/24<p>Temper adds two ranks and raises rarity. Tap labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches.</p>'+p.pack.map((a,i)=>'<div class="item">'+line(a,i)+'<button onclick="equipAt('+i+')">Equip</button><button onclick="sellAt('+i+')">Sell · '+worth(a)+'</button></div>').join(''))
+ let line=(a,i)=>'<b style="color:'+dyes[a[1]]+'">'+itemName(a)+'</b><i>+'+a[2]*[3,9,1][a[0]]+' '+labels[a[0]]+' · '+perks[a[3]]+(a[1]===5?' · God-tier ◆ Perfect evade restores 8% life & 10 mana':a[1]===4?' · Unique ◆ '+gift(a[0]):'')+(i==null?'':' · '+((a[2]-bonus(a[0]))* [3,9,1][a[0]]>=0?'+':'')+((a[2]-bonus(a[0]))*[3,9,1][a[0]])+' vs equipped')+'</i>'
+ show('<small>'+p.gold+' gold · '+power()+' damage · '+life()+' life</small><h2>Equipment</h2>'+(craftReady()?'<button onclick="craftMenu()">Seal Forge · Salvage and bind</button>':'')+'<button onclick="lost()">Lost loot · '+p.floorLoot.length+'</button>'+p.worn.map((a,i)=>'<div class="item">'+(a?line(a)+(a[1]<3?'<button onclick="temper('+i+')" '+(p.gold<70*a[1]+10*a[2]?'disabled':'')+'>Temper · '+(70*a[1]+10*a[2])+' gold</button>':''):'◇ '+kind(i)+' · Empty')+'</div>').join('')+'<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button><hr>Pack · '+p.pack.length+'/24<p>Temper adds two ranks and raises rarity. Tap labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches.</p>'+p.pack.map((a,i)=>'<div class="item">'+line(a,i)+'<button onclick="equipAt('+i+')">Equip</button><button '+(a[1]===5?'disabled':'')+' onclick="sellAt('+i+')">'+(a[1]===5?'Soulbound':'Sell · '+worth(a))+'</button></div>').join(''))
 }
 const disciplines=[
  [['Keen edge','+20% basic attack damage'],['Execution','+50% against foes below 35% life'],['Firebrand','Inferno deals 35% more damage'],['Wildfire','Inferno also hits a wider area'],['Iron stride','Roll recharges 25% faster'],['Second wind','Roll restores 8 life']],
@@ -819,9 +824,9 @@ function extras(a,n){
  if(!n(a.style,arsenals[a.k].length-1))throw Error('Invalid weapon style')
  if(a.night!==undefined&&typeof a.night!=='boolean')throw Error('Invalid difficulty')
  a.night??=false
- let item=b=>Array.isArray(b)&&b.length===4&&n(b[0],2)&&n(b[1],4)&&b[1]>0&&n(b[2],1000000000)&&b[2]>0&&n(b[3],3)
+ let item=b=>Array.isArray(b)&&b.length===4&&n(b[0],2)&&n(b[1],5)&&b[1]>0&&(b[1]!==5||a.abyss?.claimed&&AbyssRules.isGod(b,a.k))&&n(b[2],1000000000)&&b[2]>0&&n(b[3],3)
  a.floorLoot??=[]
- if(!Array.isArray(a.floorLoot)||a.floorLoot.length>150||!a.floorLoot.every(v=>v&&item(v.a)&&n(v.zone,9)&&[v.x,v.y].every(x=>Number.isFinite(x)&&M.abs(x)<1e12)))throw Error('Invalid ground loot')
+ if(!Array.isArray(a.floorLoot)||a.floorLoot.length>150||!a.floorLoot.every(v=>v&&item(v.a)&&v.a[1]!==5&&n(v.zone,12)&&(v.zone<=9||a.abyss?.cleared>=v.zone-9)&&[v.x,v.y].every(x=>Number.isFinite(x)&&M.abs(x)<1e12)))throw Error('Invalid ground loot')
  a.floorLoot=a.floorLoot.map(({x,y,zone,a})=>({x,y,zone,a}))
  a.pack??=[];a.worn??=[null,null,null];a.tree??=0;a.room??=0;a.runs??=0;a.fallen??=0;a.origin??=null
  if(!Array.isArray(a.pack)||a.pack.length>24||!a.pack.every(item)||!Array.isArray(a.worn)||a.worn.length!==3||!a.worn.every((b,i)=>b===null||item(b)&&b[0]===i)||!n(a.tree,63)||a.tree.toString(2).split('1').length-1>floor(a.l/2)||((a.tree&42)>>1)&~a.tree)throw Error('Invalid equipment or skills')
@@ -829,7 +834,8 @@ function extras(a,n){
  if(a.room===5&&(!a.archive||!['sluice','causeway','keeper'].includes(a.archive.stage)||a.fallen!==(a.archive.stage==='keeper'?1:0))||a.room===6&&(!a.archive||!['keeper','complete'].includes(a.archive.stage)||a.fallen!==(a.archive.stage==='complete'?1:0)))throw Error('Invalid archive room')
  readAsh(a)
  readTrail(a,n)
- if(!n(a.room,8)||a.room===4&&(![0,1,2,3,7].includes(a.fallen)||a.fallen===7&&!a.dawns)||!n(a.runs)||!n(a.fallen,(1<<waves[a.room].length)-1)||a.room&&(!a.vale||!Array.isArray(a.origin)||a.origin.length!==3||!a.origin.slice(0,2).every(v=>Number.isFinite(v)&&M.abs(v)<1e12)||typeof a.origin[2]!=='boolean'||M.abs(a.x)>360||M.abs(a.y)>270))throw Error('Invalid dungeon progress')
+ AbyssRules.readAbyss(a,n)
+ if(!n(a.room,11)||a.room===4&&(![0,1,2,3,7].includes(a.fallen)||a.fallen===7&&!a.dawns)||!n(a.runs)||!n(a.fallen,(1<<waves[a.room].length)-1)||a.room&&(!a.vale||!Array.isArray(a.origin)||a.origin.length!==3||!a.origin.slice(0,2).every(v=>Number.isFinite(v)&&M.abs(v)<1e12)||typeof a.origin[2]!=='boolean'||M.abs(a.x)>360||M.abs(a.y)>270))throw Error('Invalid dungeon progress')
  if(!a.room)a.origin=null
 }
 
@@ -845,7 +851,7 @@ function decode(raw,k){
  if(!Array.isArray(a.jobs)||a.jobs.length!==4||!a.jobs.every(x=>n(x))||!n(a.claimed,15)||!n(a.charm,4)||(a.charm&&!(a.claimed&(1<<(a.charm-1)))))throw Error('Invalid relics')
  extras(a,n)
  let b={}
- for(let t of [...Object.keys(fresh(a.k)),'dawns','light','archive','craft','ash','trail','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials'])if(t in a)b[t]=a[t]
+ for(let t of [...Object.keys(fresh(a.k)),'dawns','light','archive','craft','ash','trail','abyss','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials'])if(t in a)b[t]=a[t]
  if(b.v===1&&!('vale'in b)){b.vale=false;b.intro=true}
  b.v=2;b.skill??=0;b.rest??=0;b.vale??=true;b.intro??=true
  return b
@@ -1031,7 +1037,7 @@ function menu(page=menuPage){
    menuCard('Observatory of Ash · Chapter III',p.ash?.won?'First Age completed':'Discover the lost gods','ashMenu()'),
    menuCard('Shifting Wilds · Expeditions',p.ash?.won?'Repeatable trials and echoes':'Finish Chapter III first','trailMenu()'),
    menuCard(dawn()?'Court':'Hollow Crypt','Dungeon and chamber rewards','descent()'),
-   menuCard('Local activities','Trials, Veyra and travel','localMenu()')
+   menuCard('Atlas & field guide','Explore hidden routes, trials and travel','atlasMenu()')
   ]
  }else{
   title='Game settings'
@@ -1205,8 +1211,8 @@ function hero(m=null){
  if(m?.elite){trim=[246,179,66];light=[255,228,146];metal=[46,40,62];cloth=[83,24,63]}
  if(m?.hit>0)metal=[245,220,180]
  if(!m&&p.worn[2]){let phase=time*1.5;let x=cos(phase)*30,y=sin(phase)*30;limb([x,y,52],[x,y,58],.1,4,light);limb([x,y,58],[x,y,66],4,.1,light)}
- if(!m&&p.worn[1])trim=[[190,178,150],[130,213,234],[216,151,252],[255,194,73],[255,95,45]][p.worn[1][1]]
- if(!m&&p.worn[0])light=[[189,189,183],[94,228,255],[211,126,255],[255,149,36],[255,70,21]][p.worn[0][1]]
+ if(!m&&p.worn[1])trim=[[190,178,150],[130,213,234],[216,151,252],[255,194,73],[255,95,45],[255,241,176]][p.worn[1][1]]
+ if(!m&&p.worn[0])light=[[189,189,183],[94,228,255],[211,126,255],[255,149,36],[255,70,21],[255,241,176]][p.worn[0][1]]
  function project([x,y,z]){
  let a=x*sin(f)+y*cos(f),b=y*sin(f)-x*cos(f)
  return [a,.61*b-.792*z,.792*b+.61*z]}
@@ -1394,7 +1400,25 @@ function adventurer(){
  }}
  for(let j=0;j<4;j++){let z=h-21-j*7;limb([0,0,z],[0,0,z-6],12-2*j,9-2*j,j%2?bronze:stone)}
  }else
-if(!m)adventurer();else if(regionalFoe(m)){
+if(!m)adventurer();else if(m.abyss){
+ const stage=m.abyss-1,{coil,fall,hit}=pose,stone=[[80,72,63],[42,73,80],[64,43,74]][stage],edge=[[205,158,89],[116,210,207],[215,159,224]][stage],core=[[255,183,66],[101,255,221],[255,145,240]][stage],dark=[30,27,35];
+ let h=53-37*fall+coil*7,lean=hit*7,wing=coil*9;
+ for(let s of [-1,1]){
+  let knee=[s*13,9+run*cos(t+s)*8,h-24],toe=[s*15,6+run*cos(t+s)*16,4];
+  if(stage!==1){limb([s*7,0,h-6],knee,9,7,stone);limb(knee,toe,6,5,dark)}
+  else for(let j=0;j<3;j++)limb([s*(6+j*5),0,h-8-j*10],[s*(12+j*6),-4,5+j*7],3,0,stone)
+  let elbow=[s*(24+wing),lean,h+11],hand=[s*(31+wing),13,h-8+coil*26];
+  limb([s*12,0,h+20],elbow,10,7,stone);limb(elbow,hand,7,5,edge);
+  if(stage===0){limb(hand,[hand[0],hand[1]+8,hand[2]],9,8,stone);limb([s*22,0,h+20],[s*28,-3,h+27],8,1,edge)}
+  if(stage===1){limb(hand,[hand[0],hand[1],hand[2]+17],4,0,core)}
+  if(stage===2)for(let j=0;j<4;j++){let a=[s*(11+j),-7,h+17-j*7],b=[s*(36+j*5+wing),-13,h+39-j*12];poly([a,b,[b[0]-s*6,b[1]+9,b[2]-13]],j%2?edge:stone);limb(a,b,2,.3,edge)}
+ }
+ limb([0,0,h-8],[0,lean,h+24],stage===1?9:15,stage===0?20:15,stone,.85);
+ limb([0,lean+8,h+12],[0,lean+8,h+18],5,4,core);
+ limb([0,lean,h+24],[0,lean,h+42],9,7,dark);
+ for(let s of [-1,1]){limb([s*7,lean,h+39],[s*(stage===2?17:10),-3,h+53+(stage===2?9:0)],4,0,edge);limb([s*2,lean+7,h+35],[s*6,lean+7,h+36],1.4,.6,core)}
+ if(stage===1&&!reduced)for(let j=0;j<12;j++){let a=j*M.PI/6,b=a+.52;limb([22*cos(a),22*sin(a),h+8],[22*cos(b),22*sin(b),h+8],1.2,1.2,edge)}
+ }else if(regionalFoe(m)){
  // The four regional silhouettes use the existing attack clock only; no combat rule changes.
  const {coil,fall,hit}=pose,dead=1-fall,elite=m.elite?[252,191,83]:null
  if(m.type===6){
@@ -1773,7 +1797,8 @@ function move(dt){
  }
  collide(p);let traveled=hypot(p.x-prevX,p.y-prevY);if(dash<=0){let prev=floor(stride/M.PI);stride+=traveled*.062832;if(floor(stride/M.PI)!==prev&&speed>.35)soundFx(430,105,.14,.079)}if(traveled<.01)speed=0;cx+=(p.x-cx)*(1-M.exp(-dt*11));cy+=(p.y-cy)*(1-M.exp(-dt*11))
  if(ridgeOpen()&&hypot(p.x,p.y+219)<51){nextCamp();return}
- if(crypt()&&!dawn()&&!archiveRoom()&&!atAsh()&&!onTrail()&&clearRoom()&&absNorth()){advanceRoom();return}
+ if(crypt()&&!dawn()&&!archiveRoom()&&!atAsh()&&!onTrail()&&!inAbyss()&&clearRoom()&&absNorth()){advanceRoom();return}
+ abyssFind()
  if(p.vale&&!duel&&biome()!==lastRegion){let entered=!!lastRegion;lastRegion=biome();if(entered)say(lastRegion)}
  swing=max(0,swing-dt);special=max(0,special-dt);chain-=dt
  if(queued&&swing<ATTACK_CONTACT)strike()
@@ -1815,7 +1840,7 @@ function overlay(){
  if(crypt()&&H<470)y=W>=750?20:124
  g.fillStyle='#100c0cdd';g.fillRect(x,y,width,32)
  g.fillStyle='#bc392d';g.fillRect(x+2,y+25,(width-4)*focus.hp/focus.max,5)
- g.textAlign='center';g.fillStyle='#ffeacc';g.font=focus.elite&&W<470?'12px Georgia':'14px Georgia';g.fillText(focus.cast?.label&&!duel?focus.cast.label:(duel?masters[duel.style]:focus.divine?focus.divine:focus.type===4&&focus.hp<focus.max*.5?'Enraged':(focus.elite?'Stormbound ':'')+titles[focus.type])+'  ·  Lv '+(focus.level+1)+'  ·  '+M.ceil(focus.hp)+' HP',W/2,y+18);g.textAlign='left'}
+ g.textAlign='center';g.fillStyle='#ffeacc';g.font=focus.elite&&W<470?'12px Georgia':'14px Georgia';g.fillText(focus.cast?.label&&!duel?focus.cast.label:(duel?masters[duel.style]:focus.divine?focus.divine:focus.abyss?focus.name:focus.type===4&&focus.hp<focus.max*.5?'Enraged':(focus.elite?'Stormbound ':'')+titles[focus.type])+'  ·  Lv '+(focus.level+1)+'  ·  '+M.ceil(focus.hp)+' HP',W/2,y+18);g.textAlign='left'}
  let d=null,closest=Infinity;for(let m of mobs)if(m.hp>0){let delta=dist(m);if(!d||m.type===4&&d.type!==4||(m.type===4)===(d.type===4)&&delta<closest){d=m;closest=delta}}
  if(d&&!(atAsh()&&d.cast)&&(M.abs(d.x-cx)*Z>W*.44||M.abs(d.y-cy)*Z>H*.39)){let a=atan2(d.y-cy,d.x-cx);g.save();g.translate(W/2,H/2);g.rotate(a);g.translate(min(W,H)*.33,0);g.fillStyle='#ffcf71';g.font='23px Georgia';g.fillText('➤',0,6);g.restore()}
 }
@@ -1872,13 +1897,14 @@ function hudText(){
  goal.innerHTML=(p.vale?biome():regions[zone()])+'<br>◆ '+(p.hunt>=8?(p.vale?'Boss at north gate':'Slay the Crownless'):'Hunt '+p.hunt+' / 8')+(chain>0&&streak>1?'<br>Chain ×'+streak+' · +'+(streak-1)*10+'% XP':'')+(here()?'<br>Sanctuary · Healing':'')
  trialBtn.hidden=!!duel||crypt()||p.l<threshold();trialBtn.textContent='⚔ Trial · Lv '+threshold()
  let entrance=!duel&&p.vale&&hypot(p.x,p.y+940)<150
- gateBtn.hidden=!crypt()&&!entrance;gateBtn.textContent=crypt()?(clearRoom()?'Claim cache ◆':'Crypt · '+p.room+'/3'):'Enter crypt'
+ gateBtn.hidden=!crypt()&&!entrance&&!abyssNear();gateBtn.textContent=crypt()?(clearRoom()?'Claim cache ◆':'Crypt · '+p.room+'/3'):'Enter crypt'
  if(crypt())goal.innerHTML=halls[p.room]+'<br>'+(clearRoom()?'North gate open':(waves[p.room].length-p.fallen.toString(2).split('1').length+1)+' remaining')
  if(atAsh()){
   let q=p.ash
   gateBtn.textContent=q.won?'Read ending':q.oath?'Star chart':q.heard===3&&atLens()?'Take oath':testimony.some((_,i)=>byTablet(i)&&!(q.heard&(1<<i)))?'Listen':'Star chart'
   goal.innerHTML=ashObjective()
  }
+ if(inAbyss()){gateBtn.textContent=clearRoom()?(p.room===11?'Claim divine cache':'Lower stair'):'Vault · Guide';goal.innerHTML=halls[p.room]+'<br>'+(clearRoom()?'Seal broken':AbyssRules.BOSSES[p.room-9].name)}else if(abyssNear())gateBtn.textContent='Hidden stair';
  if(onTrail())trailHud()
  if(archiveRoom()){gateBtn.textContent='Archive · Options';goal.innerHTML=halls[p.room]+'<br>'+({sluice:'Open amber sluice',causeway:'Defeat river serpent',keeper:p.room===5?'Northern gate':'Defeat keeper',complete:'Shortcut unlocked'}[archiveProgress().stage]||'Explore')}
  if(dawn()){
@@ -1911,9 +1937,14 @@ function hit(m,amount,counter=false,kind,weapon=false,perfect=false){if(m.hp<=0|
   n=min(n,max(0,m.hp-floorHP))
   if(!n){if(!(m.sealedUntil>time)){effect(m,0,'#ffe6ac',.53,'Sealed until impact');m.sealedUntil=time+.62}return}
  }
+ if(m.abyss&&m.resolved<m.abyss&&n>=m.hp){
+  if(!(m.sealedUntil>time)){effect(m,0,'#f9d99e',.65,'Seal ward · Read the next attack');m.sealedUntil=time+.8}
+  n=m.hp-1;if(n<=0)return
+ }
  m.hp-=n;if(weapon&&n>0)Resonance.mark(m,perfect);impact(m,crit,kind);m.aggro=time+5;focus=m;m.hit=.12;if(p.k)m.slow=1.4;p.hp=min(life(),p.hp+(p.rune===0?3:0)+2*aff(1))
 effect(m,0,crit?'#ffce54':'#fff',.55,n+(crit?'!':''))
 if(m.hp>0)return
+if(inAbyss()&&m.abyss){abyssVictory(m);return}
 if(onTrail()){trailKill(m);return}
 if(m.vael){ashVictory(m);return}
 if(m.archive){archiveVictory(m);return}
@@ -2172,7 +2203,7 @@ move(dt)
 world()
 ;['q',' ','k','j'].forEach((k,i)=>{if((keys[k]||Object.values(held).includes(i))&&!(i===3&&assisted&&target===assisted))act(i)})
 projectiles(dt)
-for(let m of mobs)if(m.hp>0){if(m.arrival>0){if(m.id==="king"&&m.arrival===1.65&&dist(m)>290)continue;m.arrival-=dt;if(m.arrival<=0){effect(m,m.type===4?100:28,m.type===4?"#ff6640":"#ccb080",.33);if(m.type===4)beep(68)}continue}storm(m,dt);if(m.stun>time){m.pace=0;continue}if(m.vael)ashFight(m,dt);else if(m.archive)archiveFight(m,dt);else if(m.divine)dawnFight(m,dt);else if(m.type>5)monster(m,dt);else foe(m,dt);collide(m,32)}
+for(let m of mobs)if(m.hp>0){if(m.arrival>0){if(m.id==="king"&&m.arrival===1.65&&dist(m)>290)continue;m.arrival-=dt;if(m.arrival<=0){effect(m,m.type===4?100:28,m.type===4?"#ff6640":"#ccb080",.33);if(m.type===4)beep(68)}continue}storm(m,dt);if(m.stun>time){m.pace=0;continue}if(m.abyss)abyssFight(m,dt);else if(m.vael)ashFight(m,dt);else if(m.archive)archiveFight(m,dt);else if(m.divine)dawnFight(m,dt);else if(m.type>5)monster(m,dt);else foe(m,dt);collide(m,32)}
 makeSpace(dt);trailTick(dt);chill-=dt;fields=fields.filter(a=>(a.t-=dt)>0)
  for(let a of fields)if(dist(a)<a.r)damage(9*(a.force||1))
  if(duel&&p.hp<=0){finish(false);return}
@@ -2262,7 +2293,7 @@ function scene3(){
  if(clearRoom()){g.fillStyle='#ffefc7';g.textAlign='center';g.font='16px Georgia';g.fillText('◆  Claim cache',sx,sy);g.textAlign='left'}
  }
  if(duel){g.fillStyle=['#053a673a','#51085f45','#5b160934'][duel.style];g.fillRect(0,0,W,H);outline(0,0,340,'#ffdc8e')}
- for(let [a,h,b] of (atAsh()||onTrail()?[]:dawn()?monoliths.map(([x,y])=>[x,110,y]):crypt()?columns.map(([x,y])=>[x,107,y]):engine.lightSpots)){let [x,y]=engine.point(a,b,h);if(x< -100||x>W+100||y< -100||y>H+100)continue;glow(x,y,78*Z,'#ff721a91');glow(x,y,20*Z,'#ffea95');for(let j=0;j<5;j++)circle(x+6*sin(time*3+j),y-(time*37+j*11)%48,1.4,'#ffce6f')}
+ for(let [a,h,b] of (atAsh()||onTrail()||inAbyss()?[]:dawn()?monoliths.map(([x,y])=>[x,110,y]):crypt()?columns.map(([x,y])=>[x,107,y]):engine.lightSpots)){let [x,y]=engine.point(a,b,h);if(x< -100||x>W+100||y< -100||y>H+100)continue;glow(x,y,78*Z,'#ff721a91');glow(x,y,20*Z,'#ffea95');for(let j=0;j<5;j++)circle(x+6*sin(time*3+j),y-(time*37+j*11)%48,1.4,'#ffce6f')}
  for(let a of fields)outline(a.x,a.y,a.r,'#b6e55f','#8ce21655')
  if(target)outline(target.x,target.y,18,'#ffd880')
  for(let m of arr)if(m.cast&&!m.vael&&!m.cast.eclipse&&!huntFoe(m))for(let z of m.cast.spots||[m.cast]){
@@ -2359,8 +2390,8 @@ if(!p.vale)for(let i=floor((X-A-180)/195);i<=(X+A+180)/195;i++)for(let j=floor((
 let x=i*195+hash(i,j,4)*150,y=j*195+hash(i,j,5)*150
 if(hypot(x,y)>90)arr.push({x,y,type:6+floor(hash(i,j,7)*3)})}
 if(!crypt()&&p.vale)for(let [x,y] of outside){circle(x,y,24,'#211d1d');circle(x,y,19,'#81744d')}
-if(crypt()){g.fillStyle='#151221e8';g.fillRect(X-A,Y-B,A*2,B*2);g.fillStyle=onTrail()?['#233939','#532d24','#203c5a'][trailPlan().region]:atAsh()?'#161929':'#393440';g.fillRect(-360,-270,720,540)
-if(atAsh())for(let r of [72,94,170,225,246]){circle(0,0,r,'#927349',false);for(let i=0;i<36;i++)circle(r*cos(i*.17453),r*sin(i*.17453),i%3?1:3,'#ebcc8d')};g.strokeStyle='#bf9951';g.strokeRect(-360,-270,720,540);for(let [x,y] of (atAsh()||onTrail()?[]:dawn()?monoliths:columns)){circle(x,y,25,'#15151e');circle(x,y,18,'#c99861')}for(let a of fields)circle(a.x,a.y,a.r,'#8bdd2477')}
+if(crypt()){g.fillStyle='#151221e8';g.fillRect(X-A,Y-B,A*2,B*2);g.fillStyle=inAbyss()?['#332e27','#263b3f','#3f2a35'][p.room-9]:onTrail()?['#233939','#532d24','#203c5a'][trailPlan().region]:atAsh()?'#161929':'#393440';g.fillRect(-360,-270,720,540)
+if(atAsh())for(let r of [72,94,170,225,246]){circle(0,0,r,'#927349',false);for(let i=0;i<36;i++)circle(r*cos(i*.17453),r*sin(i*.17453),i%3?1:3,'#ebcc8d')};g.strokeStyle='#bf9951';g.strokeRect(-360,-270,720,540);for(let [x,y] of (atAsh()||onTrail()||inAbyss()?[]:dawn()?monoliths:columns)){circle(x,y,25,'#15151e');circle(x,y,18,'#c99861')}for(let a of fields)circle(a.x,a.y,a.r,'#8bdd2477')}
 if(target)circle(target.x,target.y,15,'#ffdf99',false)
 for(let m of mobs)if(m.hp>0&&m.cast&&!m.vael&&!m.cast.eclipse&&!huntFoe(m))danger(m.cast)
 for(let m of fallenBodies)if(huntFoe(m)||regionalFoe(m)||m.divine){
@@ -2395,7 +2426,7 @@ if(steering){
  let [ax,ay]=place(p.x,p.y),ang=atan2(steering.y-ay,steering.x-ax)
  g.save();g.translate(ax,ay);g.rotate(ang);g.translate(38,0);g.strokeStyle='#ffdd90';g.lineWidth=2;g.beginPath();g.moveTo(-5,-5);g.lineTo(1,0);g.lineTo(-5,5);g.stroke();g.restore()
 }
-Resonance.paint();warnings();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker()
+Resonance.paint();warnings();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt()
 if(time-lastUI>.085){lastUI=time;hudText()}else dodgeCue()
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.

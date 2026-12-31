@@ -410,6 +410,30 @@ for(let {c,v} of sunfallFacets){
 const motifGeo=new T.BufferGeometry()
 motifGeo.setAttribute('position',new T.Float32BufferAttribute(motifPos,3));motifGeo.setAttribute('color',new T.Float32BufferAttribute(motifColor,3));motifGeo.computeVertexNormals()
 const motifMesh=new T.Mesh(motifGeo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));sunfallArt.add(motifMesh)
+// Godfall: chamber-sized rock-cut vault with a repeating stone arch and mineral strata.
+const cavern=new T.Group;scene.add(cavern);cavern.visible=false;
+const caveRock=new T.MeshStandardMaterial({color:0x5c5346,roughness:.96}),caveCrystal=new T.MeshBasicMaterial({color:0xf0b86b}),caveSlate=new T.MeshStandardMaterial({color:0x343238,roughness:.87});
+const caveFloor=pavement.clone();caveFloor.material=pavement.material.clone();cavern.add(caveFloor);
+const caveBatch=new Map;
+function cavePart(shape,mat,x,y,z,w,h,d,a=0,t=0){
+ let key=shape+mat.id;if(!caveBatch.has(key))caveBatch.set(key,{shape,mat,arr:[]});
+ dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,a,t);dummy.updateMatrix();caveBatch.get(key).arr.push(dummy.matrix.clone())
+}
+for(let side of [-1,1]){
+ for(let j=0;j<12;j++){let z=-260+j*46,h=55+(j%3)*17;
+  cavePart('stone',caveRock,side*367,h*.45,z,33,h,32,j*.65);
+  if(j%2===0)cavePart('cone',caveSlate,side*345,105,z,16,75,18,j*.3,side*.35);
+  if(j%3===0)cavePart('gem',caveCrystal,side*335,27,z,8,36,7,j*.4,side*.15);
+ }
+ for(let i=0;i<5;i++){let a=i*.22;let x=side*cos(a)*88,y=130+sin(a)*94;
+  cavePart('block',caveRock,x,y,-264,31,25,45,0,side*a)
+ }
+ cavePart('pillar',caveSlate,side*88,65,-264,25,130,25);
+ cavePart('gem',caveCrystal,side*119,95,-249,8,28,8);
+}
+for(let j=0;j<12;j++)cavePart('stone',caveRock,-330+j*60,22,-282,35,54,36,j*.7);
+for(let j=0;j<18;j++){let a=j*PI/9;cavePart('block',caveSlate,cos(a)*110,1,sin(a)*110,13,2,21,a)}
+for(let {shape,mat,arr} of caveBatch.values()){let mesh=new T.InstancedMesh(shapes[shape],mat,arr.length);arr.forEach((x,i)=>mesh.setMatrixAt(i,x));mesh.receiveShadow=true;cavern.add(mesh)}
 let count=0,geo=new T.BufferGeometry,verts=new Float32Array(540000),tints=new Float32Array(540000)
 geo.setAttribute('position',new T.BufferAttribute(verts,3).setUsage(T.DynamicDrawUsage));geo.setAttribute('color',new T.BufferAttribute(tints,3).setUsage(T.DynamicDrawUsage))
 let people=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));people.frustumCulled=false;
@@ -510,7 +534,7 @@ function begin(){
 
  outer.visible=onTrail()||archiveRoom()
  if(outer.visible)landscape(archiveRoom()?3:trailPlan().region)
- skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible;scenery.visible=terrainTiles.visible=!crypt();sunfallArt.visible=!crypt()&&!duel;for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
+ skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible&&!inAbyss();cavern.visible=inAbyss();scenery.visible=terrainTiles.visible=!crypt();sunfallArt.visible=!crypt()&&!duel;for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
  if(atAsh()){
  const tint=p.ash.won?(p.ash.oath===1?0xffb15e:0x55e6ed):0xe8ddff
  starCore.material.color.setHex(tint);sun.color.setHex(tint)
@@ -519,6 +543,7 @@ function begin(){
  }else if(outer.visible){
   scene.background.setHex([0x14221f,0x270f16,0x1a2b44,0x03161d][lastLand])
   sun.color.setHex([0xffdea4,0xffb376,0xb9dbff,0x82e1ef][lastLand])
+ }else if(inAbyss()){let i=p.room-9;scene.background.setHex([0x171411,0x101d22,0x1f1024][i]);sun.color.setHex([0xffcf8d,0x9ce5dc,0xe8aaf5][i]);caveRock.color.setHex([0x5c5346,0x38555b,0x5e4358][i]);caveCrystal.color.setHex([0xf0b86b,0x78e8d7,0xe2a6ff][i]);caveFloor.material.color.setHex([0x8c7863,0x657d83,0x806379][i])
  }else if(dawn()){scene.background.setHex(0x160f1c);sun.color.setHex(clearRoom()?0xffefca:0xffb477)}else if(crypt()){seal.material.color.setHex(clearRoom()?0x61ff9e:0xa33646);ember.color.setHex([0,0xffa03d,0x81ff65,0xff4321,0,0x8bd8cf,0x51c1ef][p.room]);scene.background.setHex(0x080811);sun.color.setHex([0,0xc4d5ff,0x94e8b9,0xff8667,0,0x87c6d5,0x78a3cf][p.room])}
  else{scene.background.setHex(0x26333e);sun.color.setHex(0xffe0af)}
  let now=performance.now()

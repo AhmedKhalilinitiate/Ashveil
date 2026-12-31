@@ -48,6 +48,7 @@ with sync_playwright() as pw:
     let m=mobs[0];m.vael=true;m.phase=0;m.hp=3001;m.max=4000
     Resonance.mark(m,true);queued={area:true};strike()
     if(m.hp!==3000)throw Error('boss phase skipped')
+    m.vael=false;m.abyss=3;m.resolved=2;m.hp=3;Resonance.mark(m,true);queued={area:true};strike();if(m.hp!==1)throw Error("Vault seal skipped")
     Resonance.mark(m,true);clearCombat();if(Resonance.anchor())throw Error('reset')
    }""")
    assert not errors,errors

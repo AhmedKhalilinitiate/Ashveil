@@ -1,0 +1,39 @@
+name: Phase 8 integration validation lane
+on:
+  push:
+    branches: [engineering/phase8-integration-validation]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Actual renderer resonance and seal exploit
+        run: python phase8_resonance_renderer_test.py
+      - name: Actual Godfall progression and save/reward protection
+        run: python phase8_godfall_test.py
+      - name: Legacy and active balance contracts
+        run: |
+          git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html
+          git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/endgame-before.html
+          git show 2c563c973d9dd447c0ebfae5ba4b0080344a8198:index.html >/tmp/main-resonance.html
+          python phase8_combined_balance.py /tmp/phase7-before.html /tmp/endgame-before.html /tmp/main-resonance.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-validation
+          path: godfall-screenshots/
