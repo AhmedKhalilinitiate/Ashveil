@@ -259,6 +259,7 @@ const dawn=()=>p?.room===4
 ARCHIVERULES
 BRIARART
 COMBATART
+HEROFORM
 STARRULES
 TRAILRULES
 const archiveRoom=()=>p?.room===5||p?.room===6
@@ -1206,6 +1207,8 @@ function adventurer(){
  if(!p.worn[1])trim=mage?[118,166,180]:[168,123,67]
  const pt=(x,y,z)=>[x*cos(yaw)-y*sin(yaw),y*cos(yaw)+x*sin(yaw)+lean*(z/24),hip+z+.85*breath]
  const mix=(a,b,v)=>a.map((x,i)=>x+(b[i]-x)*v)
+ const tones={gold:trim,gem:light,dark,iron:metal,steel,silk:cloth,leather,porcelain:[213,228,223],iceShadow:[115,159,174],brightSteel:[171,184,193]}
+ const panels=(set,transform)=>{for(const {tone,v} of set)poly(v.map(transform),tones[tone],1.05)}
  // A planted foot passes the hip at ground speed. The trailing leg folds on recovery.
  for(let s of [-1,1]){
  let u=((phase/(2*M.PI)+(s<0?.5:0))%1),k=clamp((u-.42)/.58,0,1),lift=sin(k*M.PI)*run,
@@ -1225,15 +1228,16 @@ function adventurer(){
  limb(pt(0,0,22),pt(0,0,26),13,7,metal,.74)
  limb(pt(0,0,-1),pt(0,0,3),10.6,10.5,leather,.85)
  limb(pt(0,9,-1),pt(0,9,3),2.8,2.7,trim)
- for(let i=0;i<3;i++)limb(pt(0,0,4+i*3),pt(0,0,6+i*3),10+i,9+i,metal,.8)
+ if(mage)limb(pt(0,0,2),pt(0,0,16),10.3,12,cloth,.78);else for(let i=0;i<3;i++)limb(pt(0,0,4+i*3),pt(0,0,6+i*3),10+i,9+i,metal,.8)
+ panels(HeroForm.chestPanels(mage),([x,y,z])=>pt(x,z,y+5))
  // Folds and split hem trail the shoulders, independently of the pelvis.
  function hem(i,j){
- let v=j/5,x=i*(3.6+v*1.75),wave=sin(time*4+i*.7-5*v)
+ let v=j/5,shape=HeroForm.mantleShape(mage,i/3,v),x=i/3*shape.width,wave=sin(time*4+i*.7-5*v)
  return [x+v*v*(4*wave+6*walk),-9+lean*(1-v)+x*yaw*(1-v)-v*(13+run*28)+cos(i*2)*2+wave*v*3,
- hip+24-v*(56+mage*7-run*16)+v*v*(3*wave+M.abs(i)*1.6+6*tuck)]}
+ hip+24+shape.hem+v*run*16+v*v*(3*wave+6*tuck)]}
  for(let i=-3;i<3;i++)for(let j=0;j<5;j++){
  let a=hem(i,j),b=hem(i+1,j),c=hem(i+1,j+1),d=hem(i,j+1)
- poly([a,b,c,d],cloth,1+.21*cos(i*2),-6)
+ poly([a,b,c,d],HeroForm.mantleShape(mage,(i+.5)/3,(j+.5)/5).stripe?trim:cloth,1+.21*cos(i*2),-6)
  if(i===-3||i===2)limb(i<0?a:b,i<0?d:c,.57,.57,trim)
  if(j===4)limb(c,d,.6,.6,trim)
  }
@@ -1245,10 +1249,11 @@ function adventurer(){
  let elbow=mix(shoulder,hand,.52);elbow[0]+=s*3;elbow[1]-=8;elbow[2]-=3
  limb(shoulder,elbow,4.6,3.7,leather);limb(elbow,hand,4.7,3,steel)
  limb(mix(elbow,hand,.74),hand,4,3.7,trim);limb(hand,[hand[0],hand[1]+1,hand[2]+4],3.5,3,dark)
- for(let j=0;j<3;j++){
+ for(let j=0;j<(mage?1:3);j++){
  let a=pt(s*(13+j*1.45),0,26-j*3),b=pt(s*(14+j*1.45),0,23-j*3)
  limb(a,b,4+j*.3,6.3,mage?cloth:j===1?steel:metal)
  limb(b,[b[0],b[1],b[2]-.8],6.45,6.45,trim)}
+ panels(HeroForm.shoulderPanels(mage,s),([x,y,z])=>pt(s*13+x,z,y+18))
  if((p.worn[1]?.[1]||0)>=2){let a=pt(s*18,0,24),b=pt(s*23,0,22);limb(a,b,6,2,trim);if(p.worn[1][1]>=3)limb(pt(s*15,2,27),pt(s*22,2,29),3.5,0,light)}
  if(s<0&&buckler()){
  limb([hand[0],hand[1]+2,hand[2]+7],[hand[0],hand[1]+6,hand[2]+7],17,16,trim)
@@ -1278,13 +1283,8 @@ function adventurer(){
  let head=(x,y,h)=>[x,lean+2+y,hip+28+h+breath]
  limb(head(0,0,-1),head(0,0,10),6.3,7.4,mage?cloth:metal)
  limb(head(0,0,10),head(0,-2,14),7.5,4,mage?cloth:steel)
- limb(head(0,6,1),head(0,6,9),3.5,5.7,dark,.5)
- for(let s of [-1,1]){
- limb(head(0,8,8),head(s*6,5,10),.95,.7,trim)
- limb(head(s,8,6),head(s*4,7,7),.72,.5,light)
- limb(head(s*6,4,9),head(s*5,5,-1),2.1,1.6,mage?cloth:steel)
- }
- if(mage)limb(head(0,-1,11),head(0,-12,13),7,.2,cloth)
+ panels(HeroForm.facePanels(mage),([x,y,z])=>head(x,z,y))
+ if(mage)limb(head(0,-1,11),head(0,-12,19),7,.2,cloth)
  else{limb(head(0,8,0),head(0,8,6),1.5,3,steel);limb(head(0,8,6),head(0,4,14),.8,1.1,trim);limb(head(0,1,14),head(0,-10,13),1.6,2.5,cloth)}
 }
   if(m?.elite&&m.type!==5&&m.type!==6)for(let j=0;j<7;j++){
