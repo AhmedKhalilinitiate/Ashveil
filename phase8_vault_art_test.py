@@ -8,8 +8,8 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  matrix={}
  for w,h in [(844,540),(390,844)]:
-  for version,src in [('before',sys.argv[1]),('after','index.html')]:
-   for stage in range(3):
+  for stage in range(3):
+   for version,src in [('before',sys.argv[1]),('after','index.html')]:
     a=b.new_page(viewport={'width':w,'height':h},has_touch=w<500)
     a.add_init_script("window.realRAF=requestAnimationFrame.bind(window);window.requestAnimationFrame=()=>{}")
     errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
@@ -26,6 +26,8 @@ with sync_playwright() as pw:
    old,o=matrix[(w,h,'before',stage)];new,n=matrix[(w,h,'after',stage)]
    assert old['pixelRatio']==new['pixelRatio'] and new['calls']<=old['calls']+1 and new['triangles']<=old['triangles']+5000,(stage,old,new)
    print('GEOMETRY_DELTA',w,h,stage,'calls',new['calls']-old['calls'],'tris',new['triangles']-old['triangles'],flush=True)
+   assert o['metrics']['pixelRatio']==n['metrics']['pixelRatio'],(stage,o,n)
+   assert n['frame'][1]<=o['frame'][1]*1.20+16.7,('frame pressure',w,h,stage,o,n)
  b.close()
 canvas=Image.new('RGB',(1020,1050),'#10151b');d=ImageDraw.Draw(canvas)
 for stage in range(3):

@@ -440,9 +440,9 @@ const caveIdentity=[];
 for(let stage=0;stage<3;stage++){
  let pos=[],cols=[];
  const add=(shape,x,y,z,w,h,d,tint,rot=0,tilt=0)=>{
-  let source=shapes[shape],geometry=source.index?source.toNonIndexed():source.clone(),a=geometry.attributes.position,color=new T.Color(tint),v=new T.Vector3;
-  dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,rot,tilt);dummy.updateMatrix();
-  for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(dummy.matrix);pos.push(v.x,v.y,v.z);cols.push(color.r,color.g,color.b)}
+  let source=shapes[shape],geometry=source.index?source.toNonIndexed():source.clone(),a=geometry.attributes.position,normal=geometry.attributes.normal,color=new T.Color(tint),v=new T.Vector3,n=new T.Vector3,nm=new T.Matrix3;
+  dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,rot,tilt);dummy.updateMatrix();nm.getNormalMatrix(dummy.matrix);
+  for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(dummy.matrix);n.fromBufferAttribute(normal,i).applyNormalMatrix(nm);let light=.55+.45*max(0,n.y*.83-n.x*.4-n.z*.39);pos.push(v.x,v.y,v.z);cols.push(color.r*light,color.g*light,color.b*light)}
   geometry.dispose()
  };
  if(stage===0){
@@ -492,7 +492,7 @@ for(let stage=0;stage<3;stage++){
  }
  const geo=new T.BufferGeometry;
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.computeVertexNormals();
- const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.91}));mesh.receiveShadow=true;mesh.visible=false;cavern.add(mesh);caveIdentity.push(mesh)
+ const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true}));mesh.visible=false;cavern.add(mesh);caveIdentity.push(mesh)
 }
 let count=0,geo=new T.BufferGeometry,verts=new Float32Array(540000),tints=new Float32Array(540000)
 geo.setAttribute('position',new T.BufferAttribute(verts,3).setUsage(T.DynamicDrawUsage));geo.setAttribute('color',new T.BufferAttribute(tints,3).setUsage(T.DynamicDrawUsage))
