@@ -4093,7 +4093,7 @@ function impact(m,critical,kind=CombatArt.profileKey(p.k,p.style)){
 function dodgeTest(m,zones){
  if(!evade||time-evade.time>.21||obstruction(m,evade))return
  if(!zones.some(z=>dist(z,evade)<z.r&&dist(z,evade)>=(z.inner||0)))return
- wounds=0;if(p.k&&p.night&&!duel)shield=max(shield,.66);evade=null;riposte=2.5;cd[3]=0;p.mp=min(100,p.mp+15);effect(p,70,'#99ffdf',.32)
+ if(Diagnostics.active())Diagnostics.perfectEvade();wounds=0;if(p.k&&p.night&&!duel)shield=max(shield,.66);evade=null;riposte=2.5;cd[3]=0;p.mp=min(100,p.mp+15);effect(p,70,'#99ffdf',.32)
  if(godEquipped()){p.hp=min(life(),p.hp+life()*.08);p.mp=min(100,p.mp+10)}
  if(p.ash?.won){if(p.ash.oath===1)p.hp=min(life(),p.hp+life()*.05);else p.mp=min(100,p.mp+12)}
  say('Perfect evade  ◆  Counter ready');soundFx(440,5700,.44,.28)
@@ -4107,6 +4107,7 @@ function battleFrame(dt){
  if(buffer&&!queued&&swing<.17&&dash<=0&&cd[buffer.i]<=0){let i=buffer.i;buffer=null;act(i)}
 }
 function command(i){
+ if(Diagnostics.active()&&live)Diagnostics.request(i,performance.now())
  if(i===3){pressAttack();if(assisted&&assisted===target)return}
  if(i>1&&(queued||swing>=.17||dash>0||cd[i]>0&&cd[i]<.17)){
   if(i===2||buffer?.i!==2)buffer={i,until:time+(i===2 ? .27 : .18)}
@@ -4823,6 +4824,78 @@ function moonArt(){
   g.stroke();g.restore();
   if(q||here){g.save();g.textAlign='center';g.font='bold 14px Georgia';g.fillStyle='#d6fff1';g.fillText((done?'✓ ':here?'◆ ':'')+v.name,x,y-20);g.restore()}
  }
+}
+
+// Opt-in local playtest capture. No storage, network, identifiers or raw input.
+const DIAG_ACTIONS=['heal','evade','special','attack'];
+function createPlaytestCapture(){
+ const MAX_FRAMES=8192,MAX_LAT=1024,LIMIT=60000;
+ let s=null;
+ const cap=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,v)):0;
+ const push=(a,v,max)=>{if(a.length<max)a.push(v)}
+ const stats=a=>{if(!a.length)return {samples:0,p50:null,p95:null,p99:null,max:null};let b=[...a].sort((x,y)=>x-y),q=p=>+b[Math.max(0,Math.ceil(p*b.length)-1)].toFixed(2);return {samples:b.length,p50:q(.5),p95:q(.95),p99:q(.99),max:q(1)}};
+ const active=()=>!!s&&s.status==='running';
+ function start(){
+  s={status:'running',duration:0,frames:0,samples:[],simulation:0,dropped:0,hitStop:0,unadvanced:0,fault:false,meta:null,rendererChanges:0,qualityChanges:0,counters:0,actions:DIAG_ACTIONS.map(name=>({name,requested:0,executed:0,matched:0,superseded:0,expired:0,releaseMatched:0,acceptLatency:[],releaseLatency:[],pending:null,release:null}))};
+ }
+ function stop(reason='manual'){if(active())s.status=reason}
+ function discard(){s=null}
+ function request(i,at){
+  if(!active()||!s.actions[i]||!Number.isFinite(at))return;
+  const a=s.actions[i];a.requested++;if(a.pending!==null)a.superseded++;a.pending=at
+ }
+ function accept(i,at){
+  if(!active()||!s.actions[i]||!Number.isFinite(at))return;
+  const a=s.actions[i];a.executed++;
+  if(i===1){s.actions[2].release=null;s.actions[3].release=null}
+  if(i>=2)a.release=null;
+  if(a.pending===null)return;
+  let delta=at-a.pending,origin=a.pending;a.pending=null;
+  if(delta<0||delta>1000){a.expired++;return}
+  a.matched++;push(a.acceptLatency,delta,MAX_LAT);if(i>=2)a.release=origin
+ }
+ function released(i,at){
+  if(!active()||!s.actions[i]||!Number.isFinite(at))return;
+  const a=s.actions[i];if(a.release===null)return;let delta=at-a.release;a.release=null;
+  if(delta>=0&&delta<=2000){a.releaseMatched++;push(a.releaseLatency,delta,MAX_LAT)}
+ }
+ function perfectEvade(){if(active())s.counters++}
+ function fault(){if(active()){s.fault=true;stop('runtime-fault')}}
+ function frame(elapsed,simulation,dropped,hitStop,meta){
+  if(!active()||!Number.isFinite(elapsed)||elapsed<=0)return false;
+  elapsed=cap(elapsed,60000);simulation=cap(simulation,elapsed);dropped=cap(dropped,elapsed);hitStop=cap(hitStop,elapsed-dropped);
+  s.duration+=elapsed;s.frames++;push(s.samples,elapsed,MAX_FRAMES);s.simulation+=simulation;s.dropped+=dropped;s.hitStop+=hitStop;s.unadvanced+=Math.max(0,elapsed-dropped-hitStop-simulation);
+  if(meta){
+   const renderer=meta.renderer==='WebGL'?'WebGL':'Classic',quality=['High','Balanced','Performance','Classic'].includes(meta.quality)?meta.quality:'Unknown';
+   const next={renderer,quality,viewport:[Math.round(cap(meta.width,10000)),Math.round(cap(meta.height,10000))],pixelRatio:+cap(meta.pixelRatio,8).toFixed(2)};
+   if(s.meta&&s.meta.renderer!==next.renderer)s.rendererChanges++;
+   if(s.meta&&s.meta.quality!==next.quality)s.qualityChanges++;
+   s.meta=next
+  }
+  if(s.duration>=LIMIT){stop('complete');return true}
+  return false
+ }
+ function report(){
+  if(!s)return null;
+  const round=n=>+n.toFixed(2);
+  return {schema:'ashveil.playtest.v1',status:s.status,activeSeconds:round(s.duration/1000),frameCount:s.frames,frameMs:stats(s.samples),simulationMs:round(s.simulation),droppedWallMs:round(s.dropped),deliberateHitStopMs:round(s.hitStop),otherUnadvancedMs:round(s.unadvanced),renderer:s.meta,rendererChanges:s.rendererChanges,qualityChanges:s.qualityChanges,runtimeFault:s.fault,perfectEvades:s.counters,actions:s.actions.map(a=>({name:a.name,requested:a.requested,executed:a.executed,matched:a.matched,superseded:a.superseded,expired:a.expired,pending:a.pending===null?0:1,releaseMatched:a.releaseMatched,inputToAcceptanceMs:stats(a.acceptLatency),inputToStrikeReleaseMs:stats(a.releaseLatency)}))};
+ }
+ return {start,stop,discard,active,request,accept,released,perfectEvade,fault,frame,report}
+}
+
+const Diagnostics=createPlaytestCapture()
+let diagMetaAt=0
+function diagnosticsMenu(){
+ const r=Diagnostics.report(),body=r?'<p>Status: '+r.status+' · '+r.activeSeconds+' active seconds · '+r.frameCount+' frames. Frame p95: '+(r.frameMs.p95??'—')+' ms.</p>':'<p>No capture recorded.</p>';
+ show('<small>Optional local playtest</small><h2>Device diagnostics</h2><p>Capture about 60 seconds of active gameplay. Measures frame timing, simulation recovery and game-handler-to-action acceptance/strike release (not hardware-to-screen latency). No raw keys, audio, video, location or character data. Nothing is transmitted or stored in your save. Pause menus stop the gameplay clock; reload clears the capture.</p>'+body+'<button onclick="diagnosticsStart()">Start new capture</button>'+(Diagnostics.active()?'<button onclick="diagnosticsStop()">Stop capture</button>':'')+(r?'<button onclick="diagnosticsDownload()">Download JSON</button><button onclick="diagnosticsDiscard()">Discard capture</button>':'')+'<button onclick="displayMenu()">Back</button><button onclick="resume()">Resume</button>')
+}
+function diagnosticsStart(){Diagnostics.start();diagMetaAt=0;resume();say('Device capture started ◆ Up to 60 active seconds')}
+function diagnosticsStop(){Diagnostics.stop();diagnosticsMenu()}
+function diagnosticsDiscard(){Diagnostics.discard();diagnosticsMenu()}
+function diagnosticsDownload(){
+ const r=Diagnostics.report();if(!r)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'})),a=document.createElement('a');
+ a.href=url;a.download='Ashveil-Playtest-Diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 
 // Chapter III. Only story checkpoints persist. A failed fight always starts fresh.
@@ -5972,7 +6045,7 @@ function progressionMenu(){
  show('<h2>Talents & forge</h2><p>'+points()+' talent points available</p><div class="mainlinks">'+['Power','Life','Haste'].map((n,i)=>'<button onclick="train('+i+')" '+(points()?'':'disabled')+'>'+n+' '+p.t[i]+' +</button>').join('')+'</div><hr><h3>Gear upgrades</h3><p>'+p.gold+' gold</p><div class="mainlinks">'+[p.k?'Staff':'Blade','Armor','Focus'].map((n,i)=>'<button onclick="forge('+i+')" '+(p.gold>=cost(i)?'':'disabled')+'>'+n+' +'+p.gear[i]+'<i>'+cost(i)+' gold</i></button>').join('')+'</div><i>Focus speeds mana recovery.</i><hr><h3>Support rune</h3>'+['Leech','Fury','Echo'].map((n,i)=>'<button aria-pressed="'+(p.rune===i)+'" onclick="p.rune='+i+';progressionMenu()">'+(p.rune===i?'◆ ':'')+n+'</button>').join('')+'<i>'+['Heal 3 life per enemy hit','Deal 35% more damage','Specials cost half mana'][p.rune]+'</i><p>Mastery '+rank()+' · '+(rank()>=1?'Rank 1 unlocked':'Rank 1 locked')+' · '+(rank()>=3?'Wider special unlocked':'Rank 3 unlocks wider special')+'</p><p>'+(saved?'Saved':'Save paused; export before leaving')+'</p><button onclick="menu(\'character\')">Back</button><button onclick="resume()">Resume</button>')
 }
 function localMenu(){show('<h2>Local activities</h2>'+(crypt()?'':'<button onclick="challenge()">Trial · Lv '+threshold()+'</button>')+'<button onclick="contracts()">Veyra · Relics</button><button onclick="travel()">'+(crypt()?dawn()?'Court options':'Crypt options':p.vale?'Travel to wilderness':'Return to Sunfall Vale')+'</button><button onclick="menu(\'journey\')">Back</button><button onclick="resume()">Resume</button>')}
-function displayMenu(){show('<h2>Display & controls</h2><p>Choose a comfortable camera and reduce effects if cues are difficult to read.</p><button onclick="setCamera((cameraIndex+1)%3)">Camera · '+zoomNames[cameraIndex]+'</button><button onclick="toggleEffects()">Effects · '+(reduced?'Reduced':'Full')+'</button><button onclick="switchGraphics()">'+(low?'Enable 3D':engine?'3D · '+engine.quality():'Classic view')+'</button><button onclick="menu(\'settings\')">Back</button><button onclick="resume()">Resume</button>')}
+function displayMenu(){show('<h2>Display & controls</h2><p>Choose a comfortable camera and reduce effects if cues are difficult to read.</p><button onclick="setCamera((cameraIndex+1)%3)">Camera · '+zoomNames[cameraIndex]+'</button><button onclick="toggleEffects()">Effects · '+(reduced?'Reduced':'Full')+'</button><button onclick="switchGraphics()">'+(low?'Enable 3D':engine?'3D · '+engine.quality():'Classic view')+'</button><button onclick="diagnosticsMenu()">Device diagnostics</button><button onclick="menu(\'settings\')">Back</button><button onclick="resume()">Resume</button>')}
 function saveMenu(){show('<h2>Save & heroes</h2><p>Export your hero before switching browsers. Existing browser data is never cleared by this menu.</p><button onclick="vault()">Save vault</button><button onclick="downloadSave()">Export save</button><button onclick="file.click()">Import save</button><button onclick="heroSelect()">Heroes</button><button onclick="menu(\'settings\')">Back</button><button onclick="resume()">Resume</button>')}
 function train(i){if(points()){p.t[i]++;if(i===1)p.hp+=20}progressionMenu()}
 function forge(i){if(p.gold>=cost(i)){p.gold-=cost(i);p.gear[i]++}progressionMenu()}
@@ -6010,7 +6083,7 @@ function stylePick(i){
  }
  resume();say(stance()[0]+' equipped'+(relicBound()?' · '+CraftRules.RELICS[p.k][p.style][0]:''))
 }
-function actionKey(e,i){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat&&live)act(i)}}
+function actionKey(e,i){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat&&live){if(Diagnostics.active())Diagnostics.request(i,performance.now());act(i)}}}
 function paintActions(){
  actions.classList.toggle("ice",!!p.k)
  actions.innerHTML=skills[p.k].map((s,i)=>'<button aria-label="'+(i===3?stance()[1]:s)+'" onpointerdown="hold(event,'+i+')" onkeydown="actionKey(event,'+i+')">'+(i===3?crest(p.k,p.style):glyph(p.k,i))+'<i></i></button>').join('')
@@ -6635,6 +6708,7 @@ function reward(m,boss){
 function strike(){
  let q=queued;queued=null
  if(!q)return
+ if(Diagnostics.active())Diagnostics.released(q.area?2:3,performance.now())
  let surge=!q.area&&riposte>0
  if(surge){riposte=0;effect(p,90,'#90ffe4',.24);say("Counterstrike ◆ Double damage")}
  let color=p.k?'#82eaff':'#ff9039'
@@ -6674,14 +6748,14 @@ function strike(){
  }}
 function act(i){
  if(!live||cd[i]>0)return
- if(i===0){if(!p.flask||p.hp>=life())return;p.flask--;p.hp=min(life(),p.hp+life()*.55);cd[i]=p.night&&!duel?6:2;effect(p,60,'#85ffa0');beep(600);return}
- if(i===1){evade={x:p.x,y:p.y,time};buffer=null;swing=0;direction=speed>.1?atan2(vy,vx):face;remember("rolls",{x:cos(direction),y:sin(direction)});dash=.235;shield=.38;cd[1]=(p.charm===1?1.25:1.65)*(learned(4)?.75:1)*(unique(2)?.5:1);if(learned(5)){if(p.k)p.mp=min(100,p.mp+18);else p.hp=min(life(),p.hp+8)}target=null;queued=null;effect(p,48,'#a7dfff');beep(235);return}
+ if(i===0){if(!p.flask||p.hp>=life())return;if(Diagnostics.active())Diagnostics.accept(i,performance.now());p.flask--;p.hp=min(life(),p.hp+life()*.55);cd[i]=p.night&&!duel?6:2;effect(p,60,'#85ffa0');beep(600);return}
+ if(i===1){if(Diagnostics.active())Diagnostics.accept(i,performance.now());evade={x:p.x,y:p.y,time};buffer=null;swing=0;direction=speed>.1?atan2(vy,vx):face;remember("rolls",{x:cos(direction),y:sin(direction)});dash=.235;shield=.38;cd[1]=(p.charm===1?1.25:1.65)*(learned(4)?.75:1)*(unique(2)?.5:1);if(learned(5)){if(p.k)p.mp=min(100,p.mp+18);else p.hp=min(life(),p.hp+8)}target=null;queued=null;effect(p,48,'#a7dfff');beep(235);return}
  if(queued||dash>0||swing>.17||i===3&&buffer?.i===2&&cd[2]<=0&&p.mp>=spellCost())return
  let m=target?.hp>0&&!(target.arrival>0)?target:mobs.filter(m=>m.hp>0&&!(m.arrival>0)&&dist(m)<range()+45&&!obstruction(p,m)).sort((a,b)=>dist(a)-dist(b))[0]
  if(i===2){buffer=null;let cost=spellCost();if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
  else{if(m&&dist(m)<range()+45){face=atan2(m.y-p.y,m.x-p.x);focus=m}
  cd[3]=max(twins()?.26:.29,stance()[3]*(!p.k&&p.style===1&&relicBound()?.92:1)/(1+p.t[2]*.12))+(gun()&&combo%3===2?(relicBound()?.55:.7):0);if(!gun())soundFx(...CombatArt.profile(CombatArt.profileKey(p.k,p.style)).wind)}
- remember("moves",{skill:i});swing=ATTACK_DURATION;if(i===3)combo++;queued={enemy:m,angle:face,area:i===2}
+ if(Diagnostics.active())Diagnostics.accept(i,performance.now());remember("moves",{skill:i});swing=ATTACK_DURATION;if(i===3)combo++;queued={enemy:m,angle:face,area:i===2}
 }
 function move(dt){
  let x=joy[0]+(keys.d||0),y=joy[1]+(keys.s||0);x-=keys.a||0;y-=keys.w||0
@@ -7358,6 +7432,7 @@ function safeReload(){
  let url=new URL(location.href);url.searchParams.set('classic','1');if(p)url.searchParams.set('hero',p.k?'frostweaver':'knight');location.assign(url.href)
 }
 function pauseOnFault(error){
+ Diagnostics.fault()
  runtimeFault=true;live=false;last=null;reset()
  console.warn('Ashveil frame paused',error)
  document.getElementById('recovery').hidden=false
@@ -7368,12 +7443,15 @@ function frame(t){
  let elapsed=last===null?0:max(0,(t-last)/1000);last=t
  if(live&&!runtimeFault){
   try{
+  let measure=Diagnostics.active()?{start:time,pause:0}:null
   let dt=min(FRAME_MAX,elapsed)
   frameDropped+=max(0,elapsed-dt)
-  if(stutter>0){let pause=min(stutter,dt*.65);dt-=pause;stutter-=pause}
+  if(stutter>0){let pause=min(stutter,dt*.65);dt-=pause;stutter-=pause;if(measure)measure.pause=pause}
   while(dt>STEP_MAX+1e-9&&live){step(STEP_MAX);dt-=STEP_MAX}
   if(live&&dt>1e-9)step(dt)
   draw()
+  if(measure&&elapsed>0){let meta=null;if(t-diagMetaAt>=1000||!diagMetaAt){diagMetaAt=t;meta={renderer:view3()?'WebGL':'Classic',quality:view3()?engine.quality():'Classic',width:W,height:H,pixelRatio:view3()?engine.metrics().pixelRatio:c.width/W}}
+  if(Diagnostics.frame(elapsed*1000,(time-measure.start)*1000,max(0,elapsed-FRAME_MAX)*1000,measure.pause*1000,meta))say('Device capture complete ◆ Download from settings')}
   }catch(error){pauseOnFault(error)}
  }
  requestAnimationFrame(frame)

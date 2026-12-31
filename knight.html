@@ -286,6 +286,7 @@ function dodgeTest(m, zones) {
   var _a;
   if (!evade || time - evade.time > 0.21 || obstruction(m, evade)) return;
   if (!zones.some((z) => dist(z, evade) < z.r && dist(z, evade) >= (z.inner || 0))) return;
+  if (Diagnostics.active()) Diagnostics.perfectEvade();
   wounds = 0;
   if (p.k && p.night && !duel) shield = max(shield, 0.66);
   evade = null;
@@ -324,6 +325,7 @@ function battleFrame(dt) {
   }
 }
 function command(i) {
+  if (Diagnostics.active() && live) Diagnostics.request(i, performance.now());
   if (i === 3) {
     pressAttack();
     if (assisted && assisted === target) return;
@@ -1320,6 +1322,138 @@ function moonArt() {
       g.restore();
     }
   }
+}
+const DIAG_ACTIONS = ["heal", "evade", "special", "attack"];
+function createPlaytestCapture() {
+  const MAX_FRAMES = 8192, MAX_LAT = 1024, LIMIT = 6e4;
+  let s = null;
+  const cap = (v, max2) => Number.isFinite(v) ? Math.max(0, Math.min(max2, v)) : 0;
+  const push = (a, v, max2) => {
+    if (a.length < max2) a.push(v);
+  };
+  const stats = (a) => {
+    if (!a.length) return { samples: 0, p50: null, p95: null, p99: null, max: null };
+    let b = [...a].sort((x, y) => x - y), q = (p2) => +b[Math.max(0, Math.ceil(p2 * b.length) - 1)].toFixed(2);
+    return { samples: b.length, p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1) };
+  };
+  const active2 = () => !!s && s.status === "running";
+  function start2() {
+    s = { status: "running", duration: 0, frames: 0, samples: [], simulation: 0, dropped: 0, hitStop: 0, unadvanced: 0, fault: false, meta: null, rendererChanges: 0, qualityChanges: 0, counters: 0, actions: DIAG_ACTIONS.map((name) => ({ name, requested: 0, executed: 0, matched: 0, superseded: 0, expired: 0, releaseMatched: 0, acceptLatency: [], releaseLatency: [], pending: null, release: null })) };
+  }
+  function stop(reason = "manual") {
+    if (active2()) s.status = reason;
+  }
+  function discard() {
+    s = null;
+  }
+  function request(i, at) {
+    if (!active2() || !s.actions[i] || !Number.isFinite(at)) return;
+    const a = s.actions[i];
+    a.requested++;
+    if (a.pending !== null) a.superseded++;
+    a.pending = at;
+  }
+  function accept(i, at) {
+    if (!active2() || !s.actions[i] || !Number.isFinite(at)) return;
+    const a = s.actions[i];
+    a.executed++;
+    if (i === 1) {
+      s.actions[2].release = null;
+      s.actions[3].release = null;
+    }
+    if (i >= 2) a.release = null;
+    if (a.pending === null) return;
+    let delta = at - a.pending, origin = a.pending;
+    a.pending = null;
+    if (delta < 0 || delta > 1e3) {
+      a.expired++;
+      return;
+    }
+    a.matched++;
+    push(a.acceptLatency, delta, MAX_LAT);
+    if (i >= 2) a.release = origin;
+  }
+  function released(i, at) {
+    if (!active2() || !s.actions[i] || !Number.isFinite(at)) return;
+    const a = s.actions[i];
+    if (a.release === null) return;
+    let delta = at - a.release;
+    a.release = null;
+    if (delta >= 0 && delta <= 2e3) {
+      a.releaseMatched++;
+      push(a.releaseLatency, delta, MAX_LAT);
+    }
+  }
+  function perfectEvade() {
+    if (active2()) s.counters++;
+  }
+  function fault() {
+    if (active2()) {
+      s.fault = true;
+      stop("runtime-fault");
+    }
+  }
+  function frame2(elapsed, simulation, dropped, hitStop, meta) {
+    if (!active2() || !Number.isFinite(elapsed) || elapsed <= 0) return false;
+    elapsed = cap(elapsed, 6e4);
+    simulation = cap(simulation, elapsed);
+    dropped = cap(dropped, elapsed);
+    hitStop = cap(hitStop, elapsed - dropped);
+    s.duration += elapsed;
+    s.frames++;
+    push(s.samples, elapsed, MAX_FRAMES);
+    s.simulation += simulation;
+    s.dropped += dropped;
+    s.hitStop += hitStop;
+    s.unadvanced += Math.max(0, elapsed - dropped - hitStop - simulation);
+    if (meta) {
+      const renderer = meta.renderer === "WebGL" ? "WebGL" : "Classic", quality = ["High", "Balanced", "Performance", "Classic"].includes(meta.quality) ? meta.quality : "Unknown";
+      const next = { renderer, quality, viewport: [Math.round(cap(meta.width, 1e4)), Math.round(cap(meta.height, 1e4))], pixelRatio: +cap(meta.pixelRatio, 8).toFixed(2) };
+      if (s.meta && s.meta.renderer !== next.renderer) s.rendererChanges++;
+      if (s.meta && s.meta.quality !== next.quality) s.qualityChanges++;
+      s.meta = next;
+    }
+    if (s.duration >= LIMIT) {
+      stop("complete");
+      return true;
+    }
+    return false;
+  }
+  function report() {
+    if (!s) return null;
+    const round = (n) => +n.toFixed(2);
+    return { schema: "ashveil.playtest.v1", status: s.status, activeSeconds: round(s.duration / 1e3), frameCount: s.frames, frameMs: stats(s.samples), simulationMs: round(s.simulation), droppedWallMs: round(s.dropped), deliberateHitStopMs: round(s.hitStop), otherUnadvancedMs: round(s.unadvanced), renderer: s.meta, rendererChanges: s.rendererChanges, qualityChanges: s.qualityChanges, runtimeFault: s.fault, perfectEvades: s.counters, actions: s.actions.map((a) => ({ name: a.name, requested: a.requested, executed: a.executed, matched: a.matched, superseded: a.superseded, expired: a.expired, pending: a.pending === null ? 0 : 1, releaseMatched: a.releaseMatched, inputToAcceptanceMs: stats(a.acceptLatency), inputToStrikeReleaseMs: stats(a.releaseLatency) })) };
+  }
+  return { start: start2, stop, discard, active: active2, request, accept, released, perfectEvade, fault, frame: frame2, report };
+}
+const Diagnostics = createPlaytestCapture();
+let diagMetaAt = 0;
+function diagnosticsMenu() {
+  const r = Diagnostics.report(), body = r ? "<p>Status: " + r.status + " \xB7 " + r.activeSeconds + " active seconds \xB7 " + r.frameCount + " frames. Frame p95: " + (r.frameMs.p95 ?? "\u2014") + " ms.</p>" : "<p>No capture recorded.</p>";
+  show("<small>Optional local playtest</small><h2>Device diagnostics</h2><p>Capture about 60 seconds of active gameplay. Measures frame timing, simulation recovery and game-handler-to-action acceptance/strike release (not hardware-to-screen latency). No raw keys, audio, video, location or character data. Nothing is transmitted or stored in your save. Pause menus stop the gameplay clock; reload clears the capture.</p>" + body + '<button onclick="diagnosticsStart()">Start new capture</button>' + (Diagnostics.active() ? '<button onclick="diagnosticsStop()">Stop capture</button>' : "") + (r ? '<button onclick="diagnosticsDownload()">Download JSON</button><button onclick="diagnosticsDiscard()">Discard capture</button>' : "") + '<button onclick="displayMenu()">Back</button><button onclick="resume()">Resume</button>');
+}
+function diagnosticsStart() {
+  Diagnostics.start();
+  diagMetaAt = 0;
+  resume();
+  say("Device capture started \u25C6 Up to 60 active seconds");
+}
+function diagnosticsStop() {
+  Diagnostics.stop();
+  diagnosticsMenu();
+}
+function diagnosticsDiscard() {
+  Diagnostics.discard();
+  diagnosticsMenu();
+}
+function diagnosticsDownload() {
+  const r = Diagnostics.report();
+  if (!r) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: "application/json" })), a = document.createElement("a");
+  a.href = url;
+  a.download = "Ashveil-Playtest-Diagnostics.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1e3);
 }
 const atAsh = () => (p == null ? void 0 : p.room) === 7;
 const testimony = [
@@ -3138,7 +3272,7 @@ function localMenu() {
   show("<h2>Local activities</h2>" + (crypt() ? "" : '<button onclick="challenge()">Trial \xB7 Lv ' + threshold() + "</button>") + '<button onclick="contracts()">Veyra \xB7 Relics</button><button onclick="travel()">' + (crypt() ? dawn() ? "Court options" : "Crypt options" : p.vale ? "Travel to wilderness" : "Return to Sunfall Vale") + `</button><button onclick="menu('journey')">Back</button><button onclick="resume()">Resume</button>`);
 }
 function displayMenu() {
-  show('<h2>Display & controls</h2><p>Choose a comfortable camera and reduce effects if cues are difficult to read.</p><button onclick="setCamera((cameraIndex+1)%3)">Camera \xB7 ' + zoomNames[cameraIndex] + '</button><button onclick="toggleEffects()">Effects \xB7 ' + (reduced ? "Reduced" : "Full") + `</button><button onclick="menu('settings')">Back</button><button onclick="resume()">Resume</button>`);
+  show('<h2>Display & controls</h2><p>Choose a comfortable camera and reduce effects if cues are difficult to read.</p><button onclick="setCamera((cameraIndex+1)%3)">Camera \xB7 ' + zoomNames[cameraIndex] + '</button><button onclick="toggleEffects()">Effects \xB7 ' + (reduced ? "Reduced" : "Full") + `</button><button onclick="diagnosticsMenu()">Device diagnostics</button><button onclick="menu('settings')">Back</button><button onclick="resume()">Resume</button>`);
 }
 function saveMenu() {
   show(`<h2>Save & heroes</h2><p>Export your hero before switching browsers. Existing browser data is never cleared by this menu.</p><button onclick="vault()">Save vault</button><button onclick="downloadSave()">Export save</button><button onclick="file.click()">Import save</button><button onclick="heroSelect()">Heroes</button><button onclick="menu('settings')">Back</button><button onclick="resume()">Resume</button>`);
@@ -3207,7 +3341,10 @@ function actionKey(e, i) {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     e.stopPropagation();
-    if (!e.repeat && live) act(i);
+    if (!e.repeat && live) {
+      if (Diagnostics.active()) Diagnostics.request(i, performance.now());
+      act(i);
+    }
   }
 }
 function paintActions() {
@@ -4188,6 +4325,7 @@ function strike() {
   let q = queued;
   queued = null;
   if (!q) return;
+  if (Diagnostics.active()) Diagnostics.released(q.area ? 2 : 3, performance.now());
   let surge = !q.area && riposte > 0;
   if (surge) {
     riposte = 0;
@@ -4252,6 +4390,7 @@ function act(i) {
   if (!live || cd[i] > 0) return;
   if (i === 0) {
     if (!p.flask || p.hp >= life()) return;
+    if (Diagnostics.active()) Diagnostics.accept(i, performance.now());
     p.flask--;
     p.hp = min(life(), p.hp + life() * 0.55);
     cd[i] = p.night && !duel ? 6 : 2;
@@ -4260,6 +4399,7 @@ function act(i) {
     return;
   }
   if (i === 1) {
+    if (Diagnostics.active()) Diagnostics.accept(i, performance.now());
     evade = { x: p.x, y: p.y, time };
     buffer = null;
     swing = 0;
@@ -4296,6 +4436,7 @@ function act(i) {
     cd[3] = max(twins() ? 0.26 : 0.29, stance()[3] * (!p.k && p.style === 1 && relicBound() ? 0.92 : 1) / (1 + p.t[2] * 0.12)) + (gun() && combo % 3 === 2 ? relicBound() ? 0.55 : 0.7 : 0);
     if (!gun()) soundFx(...CombatArt.profile(CombatArt.profileKey(p.k, p.style)).wind);
   }
+  if (Diagnostics.active()) Diagnostics.accept(i, performance.now());
   remember("moves", { skill: i });
   swing = ATTACK_DURATION;
   if (i === 3) combo++;
@@ -5839,6 +5980,7 @@ function safeReload() {
   location.assign(url.href);
 }
 function pauseOnFault(error) {
+  Diagnostics.fault();
   runtimeFault = true;
   live = false;
   last = null;
@@ -5857,12 +5999,14 @@ function frame(t) {
   last = t;
   if (live && !runtimeFault) {
     try {
+      let measure = Diagnostics.active() ? { start: time, pause: 0 } : null;
       let dt = min(FRAME_MAX, elapsed);
       frameDropped += max(0, elapsed - dt);
       if (stutter > 0) {
         let pause = min(stutter, dt * 0.65);
         dt -= pause;
         stutter -= pause;
+        if (measure) measure.pause = pause;
       }
       while (dt > STEP_MAX + 1e-9 && live) {
         step(STEP_MAX);
@@ -5871,6 +6015,14 @@ function frame(t) {
       if (live && dt > 1e-9) step(dt);
       draw();
       document.getElementById("starting").hidden = true;
+      if (measure && elapsed > 0) {
+        let meta = null;
+        if (t - diagMetaAt >= 1e3 || !diagMetaAt) {
+          diagMetaAt = t;
+          meta = { renderer: view3() ? "WebGL" : "Classic", quality: view3() ? engine.quality() : "Classic", width: W, height: H, pixelRatio: view3() ? engine.metrics().pixelRatio : c.width / W };
+        }
+        if (Diagnostics.frame(elapsed * 1e3, (time - measure.start) * 1e3, max(0, elapsed - FRAME_MAX) * 1e3, measure.pause * 1e3, meta)) say("Device capture complete \u25C6 Download from settings");
+      }
     } catch (error) {
       pauseOnFault(error);
     }

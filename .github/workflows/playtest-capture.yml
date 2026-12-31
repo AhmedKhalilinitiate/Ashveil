@@ -2,6 +2,8 @@ name: Local opt-in device diagnostics verification
 on:
   push:
     branches: [engineering/local-device-diagnostics]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -10,6 +12,8 @@ jobs:
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -18,13 +22,17 @@ jobs:
           python-version: '3.12'
       - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
-      - run: node playtest-capture-test.mjs && node build.mjs && node mobile.mjs
+      - run: node playtest-capture-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
       - run: pip install playwright
       - name: Reuse installed browser when present
         run: |
           CHROME=$(command -v google-chrome || command -v chromium || true)
           if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; "$CHROME" --version; else python -m playwright install --with-deps chromium; fi
       - run: python playtest_capture_browser.py
+      - name: Matched scene local timing overhead
+        run: |
+          git show 79e95bb067b9393ae8b0b6de4af0131c7d612725:index.html >/tmp/diagnostics-before.html
+          python playtest_capture_profile.py /tmp/diagnostics-before.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
