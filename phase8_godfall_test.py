@@ -34,9 +34,11 @@ with sync_playwright() as pw:
      if style==0:a.screenshot(path=str(root/f'{mode}-{k}-stage-{stage+1}.png'))
      print(mode,k,style,'boss',stage+1,result,flush=True)
      # Save/reload after every kill: no respawn or repeat payout.
-     before=a.evaluate('JSON.stringify([p.abyss,p.floorLoot,p.gold,p.xp,p.kills])')
+     assert a.evaluate('save()'),a.evaluate('({warning:warning.textContent,blocked,failures})')
+     before=a.evaluate('[p.abyss,p.floorLoot,p.gold,p.xp,p.kills]')
      a.reload();a.evaluate(f"if(!p||p.k!=={k})start({k});sound=false;world();draw();hudText()")
-     assert a.evaluate('JSON.stringify([p.abyss,p.floorLoot,p.gold,p.xp,p.kills])')==before
+     after=a.evaluate('[p.abyss,p.floorLoot,p.gold,p.xp,p.kills]')
+     assert after==before,(before,after)
      assert a.evaluate('clearRoom()&&!mobs.some(m=>m.hp>0)')
      if stage<2:
       a.evaluate('abyssMenu()')
