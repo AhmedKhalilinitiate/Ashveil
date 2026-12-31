@@ -1009,7 +1009,7 @@ let menuOrigin=null
 function show(s){if(modal.hidden)menuOrigin=document.activeElement;live=false;reset();panel.innerHTML=s;panel.classList.toggle('pause-shell',s.startsWith('<section class="pause-root">'));panel.classList.toggle('inventory-shell',s.startsWith('<section class="inventory-screen">'));modal.hidden=false;panel.scrollTop=0;panel.setAttribute('aria-label',panel.querySelector('h2')?.textContent||'Ashveil menu');panel.focus()}
 panel.addEventListener('keydown',e=>{
  if(e.key!=='Tab')return
- const els=[...panel.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled)')].filter(x=>!x.hidden)
+ const els=[...panel.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),summary')].filter(x=>!x.hidden)
  if(!els.length){e.preventDefault();return}
  let i=els.indexOf(document.activeElement)
  if(i<0||!e.shiftKey&&i===els.length-1||e.shiftKey&&i===0){e.preventDefault();els[e.shiftKey?els.length-1:0].focus()}

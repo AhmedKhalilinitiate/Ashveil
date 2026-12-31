@@ -11,13 +11,15 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  for name,w,h,k,touch,page in cases:
   old=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch)
-  old.add_init_script("window.requestAnimationFrame=()=>{};Math.random=()=>.5")
+  old.add_init_script("Math.random=()=>.5" if page=='knight.html' else "window.requestAnimationFrame=()=>{};Math.random=()=>.5")
   old.goto(Path(before_classic if page=='knight.html' else before_index).resolve().as_uri())
+  if page=='knight.html':old.locator('#starting').wait_for(state='hidden',timeout=30000)
   old.evaluate(fixture,k);old.wait_for_timeout(250);old.screenshot(path=str(root/f'{name}-before.png'));old.close()
   a=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch)
   errs=[];a.on('pageerror',lambda e:errs.append(str(e)))
-  a.add_init_script("window.requestAnimationFrame=()=>{};Math.random=()=>.5")
+  a.add_init_script("Math.random=()=>.5" if page=='knight.html' else "window.requestAnimationFrame=()=>{};Math.random=()=>.5")
   a.goto(Path(page).resolve().as_uri())
+  if page=='knight.html':a.locator('#starting').wait_for(state='hidden',timeout=30000)
   encoded=a.evaluate(fixture,k)
   assert a.locator('#inv-grid button').count()==24 and a.get_by_role('button',name='Equip',exact=True).count()==1
   assert a.locator('[data-pack-index="0"]').get_attribute('aria-pressed')=='true'
@@ -33,11 +35,13 @@ with sync_playwright() as pw:
   assert a.evaluate('encode(p)')==encoded,'pack selection mutated save'
   a.screenshot(path=str(root/f'{name}-god-detail.png'))
   if not touch:
+   a.locator('.inv-utility summary').focus();a.keyboard.press('Tab');assert a.evaluate("document.activeElement.dataset.packIndex") is not None
    a.locator('[data-pack-index="0"]').focus();a.keyboard.press('ArrowRight')
    assert a.locator('[data-pack-index="1"]').get_attribute('aria-pressed')=='true'
    assert a.evaluate("document.activeElement.dataset.packIndex")=='1'
    a.keyboard.press('End');assert a.locator('[data-pack-index="23"]').get_attribute('aria-pressed')=='true'
    a.keyboard.press('Home');assert a.locator('[data-pack-index="0"]').get_attribute('aria-pressed')=='true'
+   a.keyboard.press('Tab');assert a.evaluate("document.activeElement.textContent")== 'Equip'
   choose(0);assert '+6 Damage' in a.locator('.inv-delta').inner_text()
   a.get_by_role('button',name='Equip',exact=True).click();assert a.evaluate('[p.worn[0],p.pack[0],p.pack.length]')==[[0,2,5,2],[0,1,3,0],24]
   choose(0);gold=a.evaluate('p.gold');a.get_by_role('button',name='Sell · 12',exact=True).click();assert a.evaluate('[p.gold,p.pack.length]')==[gold+12,23]
@@ -48,7 +52,9 @@ with sync_playwright() as pw:
   a.get_by_role('button',name=re.compile('^Pack')).first.click();assert a.locator('#inv-grid button').count()==24
   latency=a.evaluate("""()=>{let before=encode(p),times=[];for(let i=0;i<72;i++){let t=performance.now();selectInventory(i%p.pack.length);times.push(performance.now()-t)}times.sort((a,b)=>a-b);return {p95:times[Math.ceil(times.length*.95)-1],unchanged:before===encode(p)}}""")
   assert latency['unchanged'] and latency['p95']<50,latency
-  before=a.evaluate('encode(p)');a.reload();a.evaluate('k=>{start(k);inventory()}',k);assert a.evaluate('encode(p)')==before,'reload altered encoded hero'
+  before=a.evaluate('encode(p)');a.reload()
+  if page=='knight.html':a.locator('#starting').wait_for(state='hidden',timeout=30000)
+  a.evaluate('k=>{start(k);inventory()}',k);assert a.evaluate('encode(p)')==before,'reload altered encoded hero'
   assert a.locator('#inv-grid button').count()==24
   a.locator('#panel').get_by_role('button',name='Hero',exact=True).click();a.get_by_role('button',name='Resume',exact=True).click();assert a.evaluate('live')
   assert not errs,errs
