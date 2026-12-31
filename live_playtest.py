@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
 root=Path('live-playtest');root.mkdir(exist_ok=True)
 BASE='https://ahmedkhalilinitiate.github.io/Ashveil/'
-routes=[('desktop','index.html',844,540,'Cinder Knight','38b82ee532f989903be41dddfd164b82b80c3b37'),('touch','index.html',390,844,'Frostweaver','38b82ee532f989903be41dddfd164b82b80c3b37'),('classic','knight.html',390,844,'Cinder Knight','f5d05fcdf93ea311490cc411af3affbc9df7e6c0')]
+routes=[('desktop','index.html',844,540,'Cinder Knight','f38e44a3bb18161ba808e8beed801527f82194ca'),('touch','index.html',390,844,'Frostweaver','f38e44a3bb18161ba808e8beed801527f82194ca'),('classic','knight.html',390,844,'Cinder Knight','22b6aabb8ffdbde4f72d0a26c8c3a4997b9cd2c5')]
 def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  results=[]
  for name,page,w,h,hero,expected in routes:
-  url=BASE+page+'?v=84be7ad';actual=fetch_hash(url)
+  url=BASE+page+'?v=614b17e';actual=fetch_hash(url)
   if actual!=expected:raise RuntimeError(f'Live page changed from planned base: {page} {actual}')
   a=b.new_page(viewport={'width':w,'height':h},has_touch=name!='desktop',is_mobile=name!='desktop')
   errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
@@ -92,6 +92,10 @@ with sync_playwright() as pw:
     if name=='desktop':a.keyboard.press('i')
     else:a.locator('#bag').tap(timeout=3000)
     a.get_by_role('button',name='Settings',exact=True).click(timeout=5000)
+    a.get_by_role('button',name=re.compile('^Difficulty')).first.click(timeout=5000)
+    assert 'After level 5 (level 9 in Nightfall)' in a.locator('#panel').inner_text()
+    print('LIVE_ECONOMY_GUIDE',name,'visible reward grace explanation',flush=True)
+    a.get_by_role('button',name='Back',exact=True).click(timeout=5000)
     a.get_by_role('button',name='Display & controls',exact=True).click(timeout=5000)
     a.get_by_role('button',name='Device diagnostics',exact=True).click(timeout=5000)
     a.get_by_role('button',name='Start new capture',exact=True).click(timeout=5000)
