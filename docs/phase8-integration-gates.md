@@ -6,3 +6,5 @@
 - No save schema changes from atlas redesign. Do not merge over active primary lane. Reconcile latest shared branch and main if either advances, regenerate from merged sources, run exact-head checks and verify Pages. Physical device/human game feel gates remain open.
 
 - Rehearsal includes Lane A ca1eac4 source/CI/evidence and verified Godfall tuning 2e77dea (HP 1250/2650/5200). Both gameplay modules retain all functionality; draw dispatch keeps both abyssArt() and dodgeCue(). On-level final Nightfall acceptance: reactive vs attack-only 21/21 vs 9/21 in isolated source test; combined gate retains minimum reactive 18/21, maximum attack-only14/21, meaningful damage separation and 12s median minimum. No production or shared branch writes while Lane A is active.
+
+- Final alternate cross refinement 6de5d91: phase under 40% alternates cardinal/diagonal arms with clear safe-gap labels; isolated 252-case study final Nightfall reactive21/21 vs attack-only12/21, median18.68s, reactive mean damage87.38 vs attack-only759.9; 42 progression checks pass. Adopted over diagonal-only variant (attack-only18/21), retaining acceptance threshold.
