@@ -2016,12 +2016,12 @@ function move(dt){
 }
 // Cache the invariant map field/contours at the canvas pixel density. Enemy and hero markers remain live.
 let mapCache=null,mapCacheKey='',mapCacheBuilds=0
-function mapBackground(w,h){
- const d=c.width/W,key=[w,h,d].join('/')
+function mapBackground(w,h,extent){
+ const d=c.width/W,key=[w,h,d,extent].join('/')
  if(mapCacheKey===key)return mapCache
  const tile=document.createElement('canvas');tile.width=Math.ceil(w*d);tile.height=Math.ceil(h*d);
- const t=tile.getContext('2d');t.scale(d,d);t.translate(w/2,1060*h/2660)
- let sx=w/3000,sy=h/2660
+ const t=tile.getContext('2d');t.scale(d,d);t.translate(w/2,1060*h/extent)
+ let sx=w/3000,sy=h/extent
  for(let [u,v,r,col] of [[0,-42,54,'#7192b38a'],[-47,2,50,'#688e648f'],[48,4,48,'#ae503b90'],[0,37,45,'#9f805287']]){
   let x=u*w/120,y=v*h/80,z=r*w/120,l=t.createRadialGradient(x,y,0,x,y,z);l.addColorStop(0,col);l.addColorStop(1,'transparent')
   t.beginPath();t.arc(x,y,z,0,6.29);t.fillStyle=l;t.fill()
@@ -2031,9 +2031,11 @@ function mapBackground(w,h){
  t.strokeStyle='#ffffff25';t.lineWidth=.7
  for(let i=0;i<8;i++){t.beginPath();for(let j=0;j<70;j++){let a=j*.1,r=8+i*6+sin(5*a+i)*3+cos(10*a-i)*2;t.lineTo(r*cos(a)*1.36,r*sin(a))}t.stroke()}
  t.beginPath();t.arc(0,0,3,0,6.29);t.strokeStyle='#ffd36c';t.stroke()
+ if(extent>2120){
  t.fillStyle='#215262';t.fillRect(-w/2,1030*sy,w,570*sy)
  t.strokeStyle='#bdac7d';t.beginPath();t.moveTo(-w/2,1340*sy);t.lineTo(w/2,1340*sy);t.stroke()
  t.beginPath();t.arc(0,1340*sy,3,0,7);t.fillStyle='#99fff4';t.fill()
+ }
  mapCache=tile;mapCacheKey=key;mapCacheBuilds++;return tile
 }
 function overlay(){
@@ -2042,8 +2044,9 @@ function overlay(){
  g.save()
  g.fillStyle='#0b1017ee';g.fillRect(x-2,y-2,w+4,h+4);g.strokeStyle='#b79c6c';g.strokeRect(x-1,y-1,w+2,h+2)
  g.beginPath();g.rect(x,y,w,h);g.clip()
- g.drawImage(mapBackground(w,h),x,y,w,h);g.translate(x+w/2,y+1060*h/2660)
- let sx=w/3000,sy=h/2660
+ const extent=p.y>820?2660:2120
+ g.drawImage(mapBackground(w,h,extent),x,y,w,h);g.translate(x+w/2,y+1060*h/extent)
+ let sx=w/3000,sy=h/extent
  for(let m of mobs)if(m.hp>0)circle(m.x*sx,m.y*sy,m.type===4?3:1.4,m.type===4?'#ffcc48':m.type>5?'#ff965a':'#ea7164')
  GateHunt.map(GateHunt.king(),sx,sy)
  g.translate(p.x*sx,p.y*sy);circle(0,0,6,'#87faff65');g.rotate(heading);g.fillStyle='white';g.beginPath();g.moveTo(6,0);g.lineTo(-3,3);g.lineTo(-2,0);g.lineTo(-3,-3);g.fill();g.restore()

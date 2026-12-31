@@ -81,12 +81,11 @@ for(let y0=0;y0<rows;y0+=chunk)for(let x0=0;x0<cols;x0+=chunk){
 floorMesh.receiveShadow=true
 let batches={},dummy=new T.Object3D,lambert=new T.MeshLambertMaterial({flatShading:true}),fire=new T.MeshBasicMaterial()
 const shapes={stone:new T.DodecahedronGeometry(1),block:new T.BoxGeometry(1,1,1),cone:new T.ConeGeometry(1,1,5),pillar:new T.CylinderGeometry(1,1,1,8),gem:new T.OctahedronGeometry(1),tile:new T.CylinderGeometry(1,1,1,36)}
-let scatterWoods=false
+let scatterWoods=false,saltParts=false
 function part(shape,x,y,z,w,h,d,col,rot=0,tilt=0,hot=false){
- if(scatterWoods&&z>1030&&abs(x)<1570)return
  let k=shape+(hot?'!':'')+'|'+Math.floor(x/340)+','+Math.floor(z/340)
  dummy.position.set(x,y,z);dummy.rotation.set(0,rot,tilt);dummy.scale.set(w,h,d);dummy.updateMatrix()
- ;(batches[k]??=[]).push([dummy.matrix.clone(),new T.Color(col)])
+ ;(batches[k]??=[]).push([dummy.matrix.clone(),new T.Color(col),saltParts?1:scatterWoods&&z>1030&&abs(x)<1570?-1:0])
 }
 let lightSpots=[]
 function pillar(x,z,h=110,flame=false){
@@ -170,6 +169,7 @@ for(let j=0;j<44;j++){
  part('block',x,1,z,12,3,17,0x584b41,-a,.02)
  if(j%3===0)part('gem',x,3,z,3,4,3,0xffd280,0,0,true)
 }
+saltParts=true
 // Bronze survey road, tidal crystals and the two broken halves of the meridian.
 for(let i=-40;i<=40;i++){
  const x=i*44,z=1340+42*sin(x/200)
@@ -197,6 +197,7 @@ for(let s of [-1,1]){
  }
 }
 
+saltParts=false
 const tomb=new T.Group()
 const slate=new T.MeshStandardMaterial({color:0x454455,roughness:.78}),gold=new T.MeshStandardMaterial({color:0xc59146,metalness:.4}),stone=new T.MeshStandardMaterial({color:0x232432}),ember=new T.MeshBasicMaterial({color:0xffad42})
 const tombBatches=new Map
@@ -430,10 +431,20 @@ function landscape(id){
  }
 }
 let scenery=new T.Group;scene.add(scenery)
-for(let [key,items] of Object.entries(batches)){
+const inland=new T.Group(),coast=new T.Group()
+scenery.add(inland,coast)
+function batch(group,key,items){
+ if(!items.length)return
  let id=key.split('|')[0]
  let mesh=new T.InstancedMesh(shapes[id.replace('!','')],id.endsWith('!')?fire:lambert,items.length)
- items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)});mesh.castShadow=true;mesh.receiveShadow=true;scenery.add(mesh)
+ items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)});mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh)
+}
+for(const [key,items] of Object.entries(batches)){
+ if(!items.some(item=>item[2]))batch(scenery,key,items)
+ else{
+  batch(inland,key,items.filter(item=>item[2]<=0))
+  batch(coast,key,items.filter(item=>item[2]>=0))
+ }
 }
 // One opaque inlaid compass/road motif, batched as a single static mesh.
 // No change to collision, pathfinding, terrain or the pick surface.
@@ -570,6 +581,7 @@ function begin(){
 
  contact.position.set(p.x,elevation(p.x,p.y)+2,p.y)
 
+ coast.visible=p.y>820;inland.visible=!coast.visible
  outer.visible=onTrail()||archiveRoom()
  if(outer.visible)landscape(archiveRoom()?3:trailPlan().region)
  skyHall.visible=atAsh();court.visible=dawn();tomb.visible=crypt()&&!dawn()&&!atAsh()&&!outer.visible&&!inAbyss();cavern.visible=inAbyss();scenery.visible=terrainTiles.visible=!crypt();sunfallArt.visible=!crypt()&&!duel;for(let obj of scene.children)if(obj.userData.ring)obj.visible=!crypt()
@@ -619,5 +631,5 @@ function render(){
  trail=trail.filter(t=>time-t.time<.115).slice(-10)
 
 }
-return {trail:()=>trail,rig:()=>model.body,point,pick,begin,render,faces,lightSpots,economy,quality:()=>cheap?(budgetRatio<.86?"Performance":"Balanced"):"High",metrics:()=>({calls:r.info.render.calls,triangles:r.info.render.triangles,pixelRatio:r.getPixelRatio(),terrainTiles:terrainTiles.children.length,sceneryTiles:scenery.children.length})}
+return {trail:()=>trail,rig:()=>model.body,point,pick,begin,render,faces,lightSpots,economy,quality:()=>cheap?(budgetRatio<.86?"Performance":"Balanced"):"High",metrics:()=>({calls:r.info.render.calls,triangles:r.info.render.triangles,pixelRatio:r.getPixelRatio(),terrainTiles:terrainTiles.children.length,sceneryTiles:scenery.children.length-2+(coast.visible?coast:inland).children.length})}
 }

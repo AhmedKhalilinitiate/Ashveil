@@ -5009,16 +5009,16 @@ function move(dt) {
   }
 }
 let mapCache = null, mapCacheKey = "", mapCacheBuilds = 0;
-function mapBackground(w, h) {
-  const d = c.width / W, key2 = [w, h, d].join("/");
+function mapBackground(w, h, extent) {
+  const d = c.width / W, key2 = [w, h, d, extent].join("/");
   if (mapCacheKey === key2) return mapCache;
   const tile = document.createElement("canvas");
   tile.width = Math.ceil(w * d);
   tile.height = Math.ceil(h * d);
   const t = tile.getContext("2d");
   t.scale(d, d);
-  t.translate(w / 2, 1060 * h / 2660);
-  let sx = w / 3e3, sy = h / 2660;
+  t.translate(w / 2, 1060 * h / extent);
+  let sx = w / 3e3, sy = h / extent;
   for (let [u, v, r, col] of [[0, -42, 54, "#7192b38a"], [-47, 2, 50, "#688e648f"], [48, 4, 48, "#ae503b90"], [0, 37, 45, "#9f805287"]]) {
     let x = u * w / 120, y = v * h / 80, z = r * w / 120, l = t.createRadialGradient(x, y, 0, x, y, z);
     l.addColorStop(0, col);
@@ -5049,17 +5049,19 @@ function mapBackground(w, h) {
   t.arc(0, 0, 3, 0, 6.29);
   t.strokeStyle = "#ffd36c";
   t.stroke();
-  t.fillStyle = "#215262";
-  t.fillRect(-w / 2, 1030 * sy, w, 570 * sy);
-  t.strokeStyle = "#bdac7d";
-  t.beginPath();
-  t.moveTo(-w / 2, 1340 * sy);
-  t.lineTo(w / 2, 1340 * sy);
-  t.stroke();
-  t.beginPath();
-  t.arc(0, 1340 * sy, 3, 0, 7);
-  t.fillStyle = "#99fff4";
-  t.fill();
+  if (extent > 2120) {
+    t.fillStyle = "#215262";
+    t.fillRect(-w / 2, 1030 * sy, w, 570 * sy);
+    t.strokeStyle = "#bdac7d";
+    t.beginPath();
+    t.moveTo(-w / 2, 1340 * sy);
+    t.lineTo(w / 2, 1340 * sy);
+    t.stroke();
+    t.beginPath();
+    t.arc(0, 1340 * sy, 3, 0, 7);
+    t.fillStyle = "#99fff4";
+    t.fill();
+  }
   mapCache = tile;
   mapCacheKey = key2;
   mapCacheBuilds++;
@@ -5077,9 +5079,10 @@ function overlay() {
     g.beginPath();
     g.rect(x, y, w, h);
     g.clip();
-    g.drawImage(mapBackground(w, h), x, y, w, h);
-    g.translate(x + w / 2, y + 1060 * h / 2660);
-    let sx = w / 3e3, sy = h / 2660;
+    const extent = p.y > 820 ? 2660 : 2120;
+    g.drawImage(mapBackground(w, h, extent), x, y, w, h);
+    g.translate(x + w / 2, y + 1060 * h / extent);
+    let sx = w / 3e3, sy = h / extent;
     for (let m of mobs) if (m.hp > 0) circle(m.x * sx, m.y * sy, m.type === 4 ? 3 : 1.4, m.type === 4 ? "#ffcc48" : m.type > 5 ? "#ff965a" : "#ea7164");
     GateHunt.map(GateHunt.king(), sx, sy);
     g.translate(p.x * sx, p.y * sy);
