@@ -1708,6 +1708,8 @@ function gain(xp){
  p.xp+=xp
  while(p.xp>=need()){p.xp-=need();p.l++;p.hp=life();p.mp=100;effect(p,125,'#ffc950',.9);say('Level '+p.l+' ◆ Spend a talent in Hero');beep(890)}
 }
+// Research candidate: only ordinary surface rewards taper with level advantage.
+const surfaceRewardPace=(player,enemy)=>{let gap=max(0,player-enemy-2);return {xp:max(.20,1/(1+.55*gap)),gold:max(.45,1/(1+.16*gap))}}
 function reward(m,boss){
  if(p.vale&&!crypt()&&!boss)respawn[m.id]=time+14
  streak=chain>0?min(5,streak+1):1;chain=7
@@ -1715,7 +1717,9 @@ function reward(m,boss){
  if(bonus)p.rest--
  earned=M.round(earned*(1+(streak-1)*.1)*(bonus?1.5:1))
  let gold=boss?60:5+floor(random()*7)
- earned=M.round(earned*(m.elite?1.5:1)*(p.night?1.4:1));gold=M.round(gold*(m.elite?2:1)*(p.night?1.4:1));p.gold+=gold;p.kills++
+ earned=M.round(earned*(m.elite?1.5:1)*(p.night?1.4:1));gold=M.round(gold*(m.elite?2:1)*(p.night?1.4:1));
+ if(p.vale&&!crypt()&&!boss){let pace=surfaceRewardPace(p.l,m.level);earned=max(1,M.round(earned*pace.xp));gold=max(1,M.round(gold*pace.gold))}
+ p.gold+=gold;p.kills++
  let before=rank();p.skill+=boss?4:1
  if(rank()>before) say((p.k?'Frost':'Blade')+' mastery '+rank()+' ◆ +3 damage')
  effect({x:m.x,y:m.y+64},0,'#ffe499',1.45,'+'+earned+' XP   +'+gold+' G'+(bonus?'  Rested':''))

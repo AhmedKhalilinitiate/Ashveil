@@ -1,7 +1,7 @@
 name: Research fixed-route economy stress test
 on:
   push:
-    branches: [research/economy-pacing]
+    branches: [research/economy-pacing-candidate]
 permissions:
   contents: read
 jobs:
@@ -10,9 +10,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: node build.mjs
       - run: pip install playwright
       - name: Reuse installed browser when present
         run: |
