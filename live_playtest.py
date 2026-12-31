@@ -12,7 +12,7 @@ def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
 def state(a):
- return a.evaluate("""()=>{if(!p)return {active:false};return {active:live,renderer:view3()?'WebGL':'Classic',x:Math.round(p.x),y:Math.round(p.y),level:p.l,hp:Math.ceil(p.hp),maxhp:life(),kills:p.kills,pack:p.pack.length,ground:p.floorLoot.length,gold:p.gold,xp:p.xp,here:here(),riposte:riposte>0,dodgeCue:!!document.querySelector('.evade-now'),fault:runtimeFault,simulationTime:+time.toFixed(2),hazard:!!mobs.find(m=>m.cast),visibleLoot:tagsOnFloor.map(v=>({x:v.X,y:v.Y})),goal:goal.innerText,frameDropped:+frameDropped.toFixed(3)}}""")
+ return a.evaluate("""()=>{if(!p)return {active:false};return {active:live,renderer:view3()?'WebGL':'Classic',x:Math.round(p.x),y:Math.round(p.y),level:p.l,hp:Math.ceil(p.hp),maxhp:life(),kills:p.kills,pack:p.pack.length,ground:p.floorLoot.length,gold:p.gold,xp:p.xp,here:here(),riposte:riposte>0,dodgeCue:!!document.querySelector('.evade-now'),fault:runtimeFault,modal:modal.hidden?'':panel.innerText.slice(0,180),simulationTime:+time.toFixed(2),hazard:!!mobs.find(m=>m.cast),visibleLoot:tagsOnFloor.map(v=>({x:v.X,y:v.Y})),goal:goal.innerText,frameDropped:+frameDropped.toFixed(3)}}""")
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  results=[]
@@ -26,6 +26,9 @@ with sync_playwright() as pw:
    v=state(a);events.append({'event':event,'wallSeconds':round(time.monotonic()-t0,2),'state':v});print('PLAYTEST_EVENT',name,event,v,flush=True)
    return v
   def shot(label):a.screenshot(path=str(root/f'{name}-{label}.png'))
+  def tapaction(i):
+   r=a.locator('#actions button').nth(i).bounding_box()
+   if r:a.touchscreen.tap(r['x']+r['width']/2,r['y']+r['height']/2)
   def move(dx,ms):
    if name=='desktop':
     key='a' if dx<0 else 'd';a.keyboard.down(key);a.wait_for_timeout(ms);a.keyboard.up(key)
@@ -34,55 +37,63 @@ with sync_playwright() as pw:
     c=a.context.new_cdp_session(a);c.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
     c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+dx*47,'y':y,'id':1}]})
     a.wait_for_timeout(ms);c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});c.detach()
-  a.goto(url,wait_until='load',timeout=60000)
-  if name!='classic':a.get_by_role('button',name=re.compile(hero)).first.click()
-  else:a.wait_for_function('()=>!!p && live',timeout=30000)
-  a.locator('#starting').wait_for(state='hidden',timeout=30000)
-  a.wait_for_timeout(500);note('fresh hero loaded');shot('spawn')
-  move(-1,850);a.wait_for_timeout(300);note('west road');shot('road')
-  if name=='desktop':a.keyboard.down('j')
-  attack_start=time.monotonic();dodges=0;firstCue=False
-  while time.monotonic()-attack_start<40:
-   v=state(a)
-   if v['fault'] or v['kills']>=1 or not v['active']:break
-   if v['dodgeCue']:
-    if not firstCue:shot('danger');firstCue=True
-    if name=='desktop':a.keyboard.press('Space')
-    else:a.locator('#actions button').nth(1).tap()
-    dodges+=1
-   elif name!='desktop':a.locator('#actions button').nth(3).tap()
-   a.wait_for_timeout(100)
-  if name=='desktop':a.keyboard.up('j')
-  v=note('first encounter ended');shot('combat')
-  if v['ground']:
-   for tries in range(6):
-    v=state(a);visible=[q for q in v['visibleLoot'] if 0<q['x']<w and 0<q['y']<h]
-    if visible:
-     if name=='desktop':a.mouse.click(visible[0]['x'],visible[0]['y'])
-     else:a.touchscreen.tap(visible[0]['x'],visible[0]['y'])
-    elif name=='desktop':a.keyboard.press('e')
-    if v['hp']<v['maxhp']*.55:
-     if name=='desktop':a.keyboard.press('q')
-     else:a.locator('#actions button').nth(0).tap()
-    a.wait_for_timeout(220)
-    if state(a)['pack']>0:break
-  v=note('loot pickup');shot('loot')
-  if name=='desktop':a.keyboard.press('i')
-  else:a.locator('#bag').tap()
-  a.get_by_role('button',name=re.compile('^Pack')).first.click(timeout=5000);shot('pack')
-  note('pack menu')
-  a.get_by_role('button',name='Hero',exact=True).first.click()
-  a.get_by_role('button',name='Journey',exact=True).click()
-  a.get_by_role('button',name='Atlas & field guide',exact=True).click();shot('atlas')
-  note('atlas menu')
-  a.get_by_role('button',name='Resume',exact=True).click()
-  for i in range(6):
-   v=state(a)
-   if v['here'] or not v['active']:break
-   move(1 if v['x']<0 else -1,300)
-  a.wait_for_timeout(500);v=note('sanctuary return');shot('return')
-  results.append({'mode':name,'url':url,'liveBlob':actual,'dodgesRequested':dodges,'events':events,'pageErrors':errors,'completedFirstHunt':v['kills']>0 and v['pack']>0 and not v['fault']})
-  a.close()
+  try:
+   a.goto(url,wait_until='load',timeout=60000)
+   if name!='classic':a.get_by_role('button',name=re.compile(hero)).first.click()
+   else:a.wait_for_function('()=>!!p && live',timeout=30000)
+   a.locator('#starting').wait_for(state='hidden',timeout=30000)
+   a.wait_for_timeout(500);note('fresh hero loaded');shot('spawn')
+   move(-1,850);a.wait_for_timeout(300);note('west road');shot('road')
+   if name=='desktop':a.keyboard.down('j')
+   attack_start=time.monotonic();dodges=0;firstCue=False
+   while time.monotonic()-attack_start<40:
+    v=state(a)
+    if v['fault'] or v['kills']>=1 or not v['active']:break
+    if v['dodgeCue']:
+     if not firstCue:shot('danger');firstCue=True
+     if name=='desktop':a.keyboard.press('Space')
+     else:tapaction(1)
+     dodges+=1
+    elif name!='desktop':tapaction(3)
+    a.wait_for_timeout(100)
+   if name=='desktop':a.keyboard.up('j')
+   v=note('first encounter ended');shot('combat')
+   if v['ground'] and v['active']:
+    for tries in range(6):
+     v=state(a);visible=[q for q in v['visibleLoot'] if 0<q['x']<w and 0<q['y']<h]
+     if visible:
+      if name=='desktop':a.mouse.click(visible[0]['x'],visible[0]['y'])
+      else:a.touchscreen.tap(visible[0]['x'],visible[0]['y'])
+     elif name=='desktop':a.keyboard.press('e')
+     if v['hp']<v['maxhp']*.55:
+      if name=='desktop':a.keyboard.press('q')
+      else:tapaction(0)
+     a.wait_for_timeout(220)
+     if state(a)['pack']>0:break
+   v=note('loot pickup');shot('loot')
+   if not v['active']:
+    results.append({'mode':name,'url':url,'liveBlob':actual,'dodgesRequested':dodges,'events':events,'pageErrors':errors,'completedFirstHunt':False});a.close();continue
+   if name=='desktop':a.keyboard.press('i')
+   else:a.locator('#bag').tap(timeout=3000)
+   a.get_by_role('button',name=re.compile('^Pack')).first.click(timeout=5000);shot('pack')
+   note('pack menu')
+   a.get_by_role('button',name='Hero',exact=True).first.click(timeout=4000)
+   a.get_by_role('button',name='Journey',exact=True).click()
+   a.get_by_role('button',name='Atlas & field guide',exact=True).click();shot('atlas')
+   note('atlas menu')
+   a.get_by_role('button',name='Resume',exact=True).click()
+   for i in range(6):
+    v=state(a)
+    if v['here'] or not v['active']:break
+    move(1 if v['x']<0 else -1,300)
+   a.wait_for_timeout(500);v=note('sanctuary return');shot('return')
+   results.append({'mode':name,'url':url,'liveBlob':actual,'dodgesRequested':dodges,'events':events,'pageErrors':errors,'completedFirstHunt':v['kills']>0 and v['pack']>0 and not v['fault']})
+   a.close()
+  except Exception as exc:
+   print('PLAYTEST_ROUTE_ERROR',name,str(exc)[:1200],flush=True)
+   try:note('interruption');shot('interruption')
+   except Exception:pass
+   results.append({'mode':name,'url':url,'liveBlob':actual,'events':events,'pageErrors':errors,'completedFirstHunt':False,'routeError':str(exc)[:1200],'dodgesRequested':0});a.close()
  b.close()
 (root/'report.json').write_text(json.dumps(results,indent=2))
 canvas=Image.new('RGB',(1560,6*280),'#11171b');d=ImageDraw.Draw(canvas)
