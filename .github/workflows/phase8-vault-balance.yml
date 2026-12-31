@@ -1,0 +1,22 @@
+name: Phase 8 on-level Vault balance
+on:
+  push:
+    branches: [engineering/phase8-vault-balance]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python phase8_vault_balance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godfall-onlevel
+          path: godfall-onlevel.json
