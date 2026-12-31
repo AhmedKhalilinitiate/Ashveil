@@ -52,6 +52,29 @@ with sync_playwright() as pw:
   assert not errors,errors
   a.get_by_role('button',name='Discard capture',exact=True).click();assert a.evaluate('Diagnostics.report()') is None
   a.reload();assert a.evaluate('Diagnostics.report()') is None
+  # Explicitly inject a synthetic frame fault only in this isolated test.
+  a.wait_for_function('()=>!!p&&live',timeout=30000)
+  a.evaluate("pauseOnFault(new Error('synthetic fixture, no capture'))")
+  assert a.locator('#recovery').is_visible() and not a.locator('#recoveryDiagnostics').is_visible()
+  a.reload();a.wait_for_function('()=>!!p&&live',timeout=30000)
+  if not touch:a.keyboard.press('i')
+  else:a.locator('#bag').tap()
+  a.get_by_role('button',name='Settings',exact=True).click()
+  a.get_by_role('button',name='Display & controls',exact=True).click()
+  a.get_by_role('button',name='Device diagnostics',exact=True).click()
+  a.get_by_role('button',name='Start new capture',exact=True).click()
+  a.wait_for_timeout(400)
+  saved=a.evaluate('Object.entries(localStorage).sort()')
+  a.evaluate("pauseOnFault(new Error('synthetic fixture, captured'))")
+  assert a.locator('#recoveryDiagnostics').is_visible()
+  with a.expect_download() as fault_download:a.locator('#recoveryDiagnostics').click()
+  fault=json.loads(fault_download.value.path().read_text())
+  assert fault['status']=='runtime-fault' and fault['runtimeFault'] and fault['frameCount']>0
+  assert a.evaluate('Object.entries(localStorage).sort()')==saved
+  assert not any('synthetic fixture' in str(v) for v in fault.values())
+  assert not net,net
+  a.reload();assert a.evaluate('Diagnostics.report()') is None
+  print('RECOVERY_CAPTURE',page,'synthetic fault with/without capture, direct download, no raw error or storage mutation',flush=True)
   print(page,'actual UI capture/stop/download/touch-or-keyboard/discard/reload/no network/no save mutation',r,flush=True)
   a.close()
  b.close()

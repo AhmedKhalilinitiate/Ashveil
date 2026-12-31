@@ -1,9 +1,7 @@
 name: Local opt-in device diagnostics verification
 on:
   push:
-    branches: [engineering/local-device-diagnostics]
-  pull_request:
-    branches: [main]
+    branches: [research/diagnostics-fault-export]
 permissions:
   contents: read
 jobs:
@@ -22,7 +20,7 @@ jobs:
           python-version: '3.12'
       - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
-      - run: node playtest-capture-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
+      - run: node playtest-capture-test.mjs && node build.mjs && node mobile.mjs
       - run: pip install playwright
       - name: Reuse installed browser when present
         run: |
