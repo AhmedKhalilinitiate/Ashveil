@@ -20,7 +20,10 @@ scene.add(torch)
 const clamp=(v,a,b)=>max(a,min(v,b))
 function elevation(x,z){if(crypt())return 0;
  const ridge=clamp((hypot(x,z)-125)/380,0,1)
- return ridge*(42*sin(x/187)*cos(z/163)-.063*z+18*sin(.013*x+.006*z)+16*cos(z/95))+clamp((-z-260)/450,0,1)*118+clamp((abs(x)-690)/480,0,1)*89
+ const base=ridge*(42*sin(x/187)*cos(z/163)-.063*z+18*sin(.013*x+.006*z)+16*cos(z/95))+clamp((-z-260)/450,0,1)*118+clamp((abs(x)-690)/480,0,1)*89
+ if(z<1010)return base
+ const basin=clamp((330-hypot(x,z-1340))/112,0,1)
+ return base+(-66-base)*basin*basin*(3-2*basin)
 }
 let seed=5273;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 let tex=new T.Texture(rock);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
@@ -46,10 +49,14 @@ floorMesh.material.onBeforeCompile=shader=>{
  float blend=smoothstep(52.,145.,road+edge*160.+sin(p.y*.06)*13.);
  vec3 forest=texture2D(moss,vMapUv*.78).rgb;
  float frost=smoothstep(410.,620.,-p.y),heat=smoothstep(660.,980.,p.x);
- float vegetation=blend*(1.-max(frost,heat));
+ float salt=smoothstep(980.,1180.,p.y);
+ float vegetation=blend*(1.-max(frost,heat))*(1.-salt);
  vec3 stone=diffuseColor.rgb;
  vec3 ice=mix(stone,stone*vec3(1.08,1.18,1.34)+vec3(.035,.055,.075),frost*.52);
  diffuseColor.rgb=mix(mix(ice,stone*vec3(1.19,.87,.67),heat*.43),forest*1.45,vegetation*.84);
+ float pool=sin(.022*p.x+edge*7.)+sin(.039*p.y+.4*sin(.04*p.x));
+ vec3 brine=mix(vec3(.014,.07,.105),vec3(.08,.29,.30),smoothstep(-1.5,1.8,pool));
+ diffuseColor.rgb=mix(diffuseColor.rgb,brine+stone*.49+vec3(.14,.23,.22)*(1.-smoothstep(.01,.09,abs(pool-.48))),salt*.9);
  `)
 }
 // Keep the identical full-resolution plane for picking, but draw bounded tiles so
@@ -74,7 +81,9 @@ for(let y0=0;y0<rows;y0+=chunk)for(let x0=0;x0<cols;x0+=chunk){
 floorMesh.receiveShadow=true
 let batches={},dummy=new T.Object3D,lambert=new T.MeshLambertMaterial({flatShading:true}),fire=new T.MeshBasicMaterial()
 const shapes={stone:new T.DodecahedronGeometry(1),block:new T.BoxGeometry(1,1,1),cone:new T.ConeGeometry(1,1,5),pillar:new T.CylinderGeometry(1,1,1,8),gem:new T.OctahedronGeometry(1),tile:new T.CylinderGeometry(1,1,1,36)}
+let scatterWoods=false
 function part(shape,x,y,z,w,h,d,col,rot=0,tilt=0,hot=false){
+ if(scatterWoods&&z>1030&&abs(x)<1570)return
  let k=shape+(hot?'!':'')+'|'+Math.floor(x/340)+','+Math.floor(z/340)
  dummy.position.set(x,y,z);dummy.rotation.set(0,rot,tilt);dummy.scale.set(w,h,d);dummy.updateMatrix()
  ;(batches[k]??=[]).push([dummy.matrix.clone(),new T.Color(col)])
@@ -113,6 +122,7 @@ for(let j=0;j<32;j++){
 }
 for(let rad of [29,47,97,106]){
  let ring=new T.Mesh(new T.TorusGeometry(rad,1.5,5,60),new T.MeshBasicMaterial({color:0xb79358}));ring.userData.ring=true;ring.rotation.x=PI/2;ring.position.y=5;scene.add(ring)}
+scatterWoods=true
 for(let n=0;n<2850;n++){
  let x=(rand()-.5)*4330,z=(rand()-.5)*3150,y=elevation(x,z)
  if(hypot(x,z)<180||min(abs(z+sin(x/159)*57),abs(x+sin(z/122)*55))<85)continue
@@ -128,6 +138,7 @@ for(let n=0;n<2850;n++){
  let col=rand()<.5?0x777039:0x455932
  for(let j=0;j<4;j++)part('cone',x+rand()*15,y+4,z+rand()*14,2,9+rand()*16,2,col,rand()*5,rand()-.5)
  }}
+scatterWoods=false
 for(let i=0;i<85;i++){
  let x=rand()*2820-1410,z=rand()*1900-950
  if(hypot(x,z)<460||min(abs(x),abs(z))<80)continue
@@ -159,6 +170,33 @@ for(let j=0;j<44;j++){
  part('block',x,1,z,12,3,17,0x584b41,-a,.02)
  if(j%3===0)part('gem',x,3,z,3,4,3,0xffd280,0,0,true)
 }
+// Bronze survey road, tidal crystals and the two broken halves of the meridian.
+for(let i=-40;i<=40;i++){
+ const x=i*44,z=1340+42*sin(x/200)
+ for(let lane of [-1,0,1]){
+  let y=z+lane*37
+  part('block',x,elevation(x,y)-3,y,42,9,35,lane?0x44535a:0x738187,-.18*cos(x/200),0)
+ }
+ if(i%4===0)for(let s of [-1,1]){
+  let u=z+s*(167+sin(i*71)*65)
+  for(let j=-2;j<3;j++){
+   let t=x+j*10,b=u+7*cos(i+j),h=23+20*cos(i+j*2)+14
+   part('gem',t,elevation(t,b)+h*.34,b,10,h,11,j===0?0x80e7d9:0x237d8a,j,.21*j,j===0)
+  }
+ }
+}
+for(let s of [-1,1]){
+ const x=s*212,z=1325,y=elevation(x,z)
+ for(let i=0;i<4;i++)part('block',x,y+6+i*11,z,72-i*10,11,73-i*10,0x293947,.17)
+ part('pillar',x,y+92,z,18,107,18,0x324555,.35)
+ for(let u of [49,55,126,140])part('pillar',x,y+u,z,22,5,22,0xca9753,.35)
+ part('gem',x,y+169,z,11,29,11,0x90f5e1,0,0,true)
+ for(let i=0;i<10;i++){
+  const a=i*.135
+  part('block',x+s*47*sin(a),y+170+47*cos(a),z,8,5,8,0xdeaa62,0,-s*a)
+ }
+}
+
 const tomb=new T.Group()
 const slate=new T.MeshStandardMaterial({color:0x454455,roughness:.78}),gold=new T.MeshStandardMaterial({color:0xc59146,metalness:.4}),stone=new T.MeshStandardMaterial({color:0x232432}),ember=new T.MeshBasicMaterial({color:0xffad42})
 const tombBatches=new Map
