@@ -1,0 +1,301 @@
+weapon,level,night,seed,alive_before,alive_after,kills_before,kills_after,boss_before,boss_after,reached_before,reached_after,harm_before,harm_after,endLevel_before,endLevel_after
+Longsword,1,False,13,True,True,27,27,0,0,7,7,122,122,8,8
+Longsword,1,False,71,True,True,25,25,0,0,6,6,105,105,8,8
+Longsword,1,False,101,True,True,27,27,0,0,7,7,135,135,8,8
+Longsword,1,False,211,True,True,28,28,0,0,6,6,142,142,8,8
+Longsword,1,False,307,True,True,28,28,0,0,7,7,114,114,8,8
+Longsword,1,True,13,True,True,23,23,0,0,6,6,310,310,11,11
+Longsword,1,True,71,True,True,22,22,0,0,5,5,439,439,12,12
+Longsword,1,True,101,True,True,21,21,0,0,5,5,420,420,11,11
+Longsword,1,True,211,True,True,22,22,1,1,5,5,337,337,12,12
+Longsword,1,True,307,True,True,26,26,0,0,6,6,430,430,12,12
+Longsword,5,False,13,True,True,30,30,0,0,7,7,46,46,9,9
+Longsword,5,False,71,True,True,31,31,1,1,7,7,213,213,10,10
+Longsword,5,False,101,True,True,30,30,0,0,7,7,64,64,9,9
+Longsword,5,False,211,True,True,31,31,0,0,8,8,81,81,9,9
+Longsword,5,False,307,True,True,30,30,0,0,8,8,55,55,9,9
+Longsword,5,True,13,True,True,26,26,0,0,6,6,175,175,12,12
+Longsword,5,True,71,True,True,25,25,0,0,6,6,137,137,12,12
+Longsword,5,True,101,True,True,23,23,0,0,5,5,266,266,12,12
+Longsword,5,True,211,True,True,24,24,0,0,6,6,154,154,12,12
+Longsword,5,True,307,True,True,22,22,0,0,5,5,178,178,12,12
+Longsword,10,False,13,True,True,34,34,0,0,8,8,67,67,12,12
+Longsword,10,False,71,True,True,34,34,0,0,8,8,0,0,12,12
+Longsword,10,False,101,True,True,32,32,0,0,8,8,0,0,12,12
+Longsword,10,False,211,True,True,32,32,0,0,8,8,0,0,12,12
+Longsword,10,False,307,True,True,32,32,0,0,8,8,0,0,12,12
+Longsword,10,True,13,True,True,29,29,0,0,7,7,194,194,14,14
+Longsword,10,True,71,True,True,30,30,0,0,8,8,112,112,14,14
+Longsword,10,True,101,True,True,29,29,0,0,7,7,111,111,14,14
+Longsword,10,True,211,True,True,29,29,0,0,6,6,133,133,14,14
+Longsword,10,True,307,True,True,26,26,0,0,6,6,183,183,13,13
+Longsword,25,False,13,True,True,33,33,0,0,8,8,0,0,25,25
+Longsword,25,False,71,True,True,36,36,1,1,8,8,13,13,26,26
+Longsword,25,False,101,True,True,32,32,0,0,8,8,0,0,25,25
+Longsword,25,False,211,True,True,32,32,0,0,8,8,0,0,25,25
+Longsword,25,False,307,True,True,33,33,0,0,8,8,0,0,25,25
+Longsword,25,True,13,True,True,30,30,0,0,8,8,156,156,26,26
+Longsword,25,True,71,True,True,30,30,0,0,8,8,253,253,26,26
+Longsword,25,True,101,True,True,30,30,0,0,8,8,294,294,26,26
+Longsword,25,True,211,True,True,32,32,0,0,8,8,134,134,26,26
+Longsword,25,True,307,True,True,31,31,0,0,8,8,188,188,26,26
+Twin sabers,1,False,13,True,True,28,28,0,0,7,7,101,101,8,8
+Twin sabers,1,False,71,True,True,29,29,0,0,7,7,96,96,9,9
+Twin sabers,1,False,101,True,True,28,28,0,0,7,7,105,105,8,8
+Twin sabers,1,False,211,True,True,28,28,0,0,7,7,63,63,8,8
+Twin sabers,1,False,307,True,True,29,29,0,0,6,6,123,123,9,9
+Twin sabers,1,True,13,True,True,26,26,0,0,6,6,198,198,12,12
+Twin sabers,1,True,71,True,True,20,20,0,0,5,5,475,475,10,10
+Twin sabers,1,True,101,True,True,21,21,0,0,5,5,344,344,11,11
+Twin sabers,1,True,211,True,True,24,24,0,0,6,6,292,292,11,11
+Twin sabers,1,True,307,True,True,25,25,0,0,6,6,451,451,11,11
+Twin sabers,5,False,13,True,True,29,29,0,0,7,7,55,55,9,9
+Twin sabers,5,False,71,True,True,31,31,0,0,7,7,9,9,9,9
+Twin sabers,5,False,101,True,True,30,30,0,0,8,8,28,28,9,9
+Twin sabers,5,False,211,True,True,30,30,0,0,7,7,36,36,9,9
+Twin sabers,5,False,307,True,True,30,30,0,0,7,7,68,68,9,9
+Twin sabers,5,True,13,True,True,25,25,0,0,6,6,243,243,12,12
+Twin sabers,5,True,71,True,True,24,24,0,0,6,6,248,248,12,12
+Twin sabers,5,True,101,True,True,25,25,0,0,6,6,226,226,12,12
+Twin sabers,5,True,211,True,True,25,25,0,0,6,6,178,178,12,12
+Twin sabers,5,True,307,True,True,25,25,0,0,6,6,254,254,12,12
+Twin sabers,10,False,13,True,True,33,33,0,0,8,8,23,23,12,12
+Twin sabers,10,False,71,True,True,35,35,0,0,8,8,30,30,12,12
+Twin sabers,10,False,101,True,True,33,33,0,0,8,8,0,0,12,12
+Twin sabers,10,False,211,True,True,35,35,0,0,8,8,0,0,12,12
+Twin sabers,10,False,307,True,True,31,31,0,0,7,7,20,20,12,12
+Twin sabers,10,True,13,True,True,26,26,0,0,6,6,146,146,13,13
+Twin sabers,10,True,71,True,True,26,26,0,0,6,6,192,192,13,13
+Twin sabers,10,True,101,True,True,27,27,0,0,7,7,208,208,14,14
+Twin sabers,10,True,211,True,True,27,27,0,0,6,6,117,117,14,14
+Twin sabers,10,True,307,True,True,26,26,0,0,6,6,177,177,13,13
+Twin sabers,25,False,13,True,True,32,32,0,0,8,8,0,0,25,25
+Twin sabers,25,False,71,True,True,32,32,0,0,8,8,0,0,25,25
+Twin sabers,25,False,101,True,True,32,32,0,0,7,7,0,0,25,25
+Twin sabers,25,False,211,True,True,33,33,0,0,8,8,0,0,25,25
+Twin sabers,25,False,307,True,True,33,33,0,0,7,7,0,0,25,25
+Twin sabers,25,True,13,True,True,30,30,0,0,7,7,304,304,26,26
+Twin sabers,25,True,71,True,True,29,29,0,0,7,7,229,229,26,26
+Twin sabers,25,True,101,True,True,30,30,0,0,8,8,268,268,26,26
+Twin sabers,25,True,211,True,True,30,30,0,0,7,7,264,264,26,26
+Twin sabers,25,True,307,True,True,29,29,0,0,7,7,345,345,26,26
+Sword and shield,1,False,13,True,True,25,25,0,0,6,6,97,97,8,8
+Sword and shield,1,False,71,True,True,25,25,0,0,6,6,88,88,8,8
+Sword and shield,1,False,101,True,True,26,26,0,0,6,6,123,123,8,8
+Sword and shield,1,False,211,True,True,24,24,0,0,6,6,183,183,8,8
+Sword and shield,1,False,307,True,True,26,26,0,0,6,6,137,137,8,8
+Sword and shield,1,True,13,True,True,23,23,0,0,6,6,320,320,11,11
+Sword and shield,1,True,71,True,True,22,22,1,1,3,3,347,347,12,12
+Sword and shield,1,True,101,True,True,23,23,0,0,6,6,224,224,11,11
+Sword and shield,1,True,211,True,True,21,21,0,0,5,5,156,156,11,11
+Sword and shield,1,True,307,True,True,21,21,0,0,3,3,385,385,11,11
+Sword and shield,5,False,13,True,True,31,31,0,0,7,7,0,0,10,10
+Sword and shield,5,False,71,True,True,32,32,0,0,8,8,0,0,10,10
+Sword and shield,5,False,101,True,True,30,30,0,0,7,7,18,18,9,9
+Sword and shield,5,False,211,True,True,31,31,0,0,7,7,9,9,9,9
+Sword and shield,5,False,307,True,True,32,32,0,0,8,8,36,36,9,9
+Sword and shield,5,True,13,True,True,25,25,1,1,5,5,274,274,13,13
+Sword and shield,5,True,71,True,True,24,24,0,0,5,5,278,278,12,12
+Sword and shield,5,True,101,True,True,22,22,0,0,5,5,208,208,12,12
+Sword and shield,5,True,211,True,True,24,24,0,0,6,6,249,249,12,12
+Sword and shield,5,True,307,True,True,26,26,0,0,6,6,133,133,12,12
+Sword and shield,10,False,13,True,True,33,33,0,0,8,8,0,0,12,12
+Sword and shield,10,False,71,True,True,36,36,1,1,8,8,29,29,12,12
+Sword and shield,10,False,101,True,True,34,34,0,0,8,8,0,0,12,12
+Sword and shield,10,False,211,True,True,36,36,1,1,8,8,29,29,12,12
+Sword and shield,10,False,307,True,True,34,34,1,1,8,8,49,49,12,12
+Sword and shield,10,True,13,True,True,28,28,0,0,6,6,239,239,14,14
+Sword and shield,10,True,71,True,True,27,27,0,0,6,6,95,95,14,14
+Sword and shield,10,True,101,True,True,28,28,0,0,7,7,216,216,14,14
+Sword and shield,10,True,211,True,True,27,27,0,0,6,6,166,166,14,14
+Sword and shield,10,True,307,True,True,27,27,0,0,6,6,166,166,14,14
+Sword and shield,25,False,13,True,True,32,32,0,0,8,8,0,0,25,25
+Sword and shield,25,False,71,True,True,33,33,0,0,8,8,0,0,25,25
+Sword and shield,25,False,101,True,True,33,33,0,0,8,8,0,0,25,25
+Sword and shield,25,False,211,True,True,32,32,0,0,8,8,0,0,25,25
+Sword and shield,25,False,307,True,True,33,33,0,0,8,8,0,0,25,25
+Sword and shield,25,True,13,True,True,29,29,0,0,7,7,40,40,26,26
+Sword and shield,25,True,71,True,True,29,29,0,0,7,7,146,146,26,26
+Sword and shield,25,True,101,True,True,30,30,0,0,7,7,116,116,26,26
+Sword and shield,25,True,211,True,True,32,32,1,1,8,8,234,234,26,26
+Sword and shield,25,True,307,True,True,28,28,0,0,7,7,40,40,26,26
+Ember pistol,1,False,13,True,True,32,32,2,2,1,1,100,100,10,10
+Ember pistol,1,False,71,True,True,31,31,1,1,2,2,72,72,9,9
+Ember pistol,1,False,101,True,True,29,29,2,2,0,0,148,148,10,10
+Ember pistol,1,False,211,True,True,32,32,1,1,2,2,72,72,9,9
+Ember pistol,1,False,307,True,True,31,31,1,1,2,2,63,63,9,9
+Ember pistol,1,True,13,True,True,23,23,0,0,0,0,227,227,11,11
+Ember pistol,1,True,71,True,True,18,18,0,0,0,0,876,876,10,10
+Ember pistol,1,True,101,True,True,24,24,0,0,0,0,216,216,11,11
+Ember pistol,1,True,211,True,True,25,25,1,1,0,0,157,157,11,11
+Ember pistol,1,True,307,True,True,27,27,1,1,0,0,581,581,12,12
+Ember pistol,5,False,13,True,True,36,36,1,1,2,2,244,244,10,10
+Ember pistol,5,False,71,True,True,36,36,1,1,3,3,0,0,10,10
+Ember pistol,5,False,101,True,True,36,36,1,1,5,5,0,0,10,10
+Ember pistol,5,False,211,True,True,37,37,1,1,3,3,45,45,10,10
+Ember pistol,5,False,307,True,True,35,35,1,1,4,4,72,72,10,10
+Ember pistol,5,True,13,True,True,26,26,1,1,0,0,580,580,13,13
+Ember pistol,5,True,71,True,True,30,30,2,2,0,0,161,161,13,13
+Ember pistol,5,True,101,True,True,32,32,1,1,1,1,337,337,13,13
+Ember pistol,5,True,211,True,True,31,31,1,1,3,3,295,295,13,13
+Ember pistol,5,True,307,True,True,32,32,1,1,3,3,117,117,13,13
+Ember pistol,10,False,13,True,True,41,41,2,2,3,3,119,119,13,13
+Ember pistol,10,False,71,True,True,40,40,2,2,3,3,196,196,13,13
+Ember pistol,10,False,101,True,True,39,39,2,2,3,3,158,158,13,13
+Ember pistol,10,False,211,True,True,39,39,2,2,3,3,155,155,13,13
+Ember pistol,10,False,307,True,True,37,37,2,2,5,5,35,35,13,13
+Ember pistol,10,True,13,True,True,35,35,1,1,3,3,84,84,15,15
+Ember pistol,10,True,71,True,True,34,34,1,1,3,3,84,84,15,15
+Ember pistol,10,True,101,True,True,34,34,1,1,3,3,281,281,15,15
+Ember pistol,10,True,211,True,True,35,35,1,1,3,3,41,41,14,14
+Ember pistol,10,True,307,True,True,34,34,1,1,3,3,125,125,15,15
+Ember pistol,25,False,13,True,True,39,39,2,2,4,4,133,133,26,26
+Ember pistol,25,False,71,True,True,46,46,1,1,5,5,86,86,26,26
+Ember pistol,25,False,101,True,True,43,43,2,2,4,4,123,123,26,26
+Ember pistol,25,False,211,True,True,39,39,2,2,4,4,124,124,26,26
+Ember pistol,25,False,307,True,True,43,43,2,2,5,5,175,175,26,26
+Ember pistol,25,True,13,True,True,36,36,1,1,3,3,177,177,26,26
+Ember pistol,25,True,71,True,True,35,35,1,1,4,4,571,571,26,26
+Ember pistol,25,True,101,True,True,35,35,1,1,5,5,208,208,26,26
+Ember pistol,25,True,211,True,True,36,36,1,1,4,4,525,525,26,26
+Ember pistol,25,True,307,True,True,35,35,1,1,4,4,186,186,26,26
+Frost staff,1,False,13,True,True,30,30,1,1,2,2,66,66,9,9
+Frost staff,1,False,71,True,True,30,30,1,1,1,1,108,108,9,9
+Frost staff,1,False,101,True,True,30,30,1,1,2,2,129,129,9,9
+Frost staff,1,False,211,True,True,32,32,2,2,0,0,46,46,10,10
+Frost staff,1,False,307,True,True,29,29,1,1,3,3,139,139,9,9
+Frost staff,1,True,13,True,True,20,20,0,0,0,0,337,337,11,11
+Frost staff,1,True,71,True,True,23,23,1,1,0,0,330,330,11,11
+Frost staff,1,True,101,False,False,15,15,1,1,0,0,819,819,9,9
+Frost staff,1,True,211,True,True,17,17,1,1,0,0,594,594,10,10
+Frost staff,1,True,307,True,True,23,23,1,1,0,0,396,396,11,11
+Frost staff,5,False,13,True,True,39,39,2,2,3,3,117,117,11,11
+Frost staff,5,False,71,True,True,39,39,2,2,3,3,92,92,11,11
+Frost staff,5,False,101,True,True,39,39,2,2,3,3,59,59,11,11
+Frost staff,5,False,211,True,True,38,38,2,2,3,3,95,95,11,11
+Frost staff,5,False,307,True,True,40,40,2,2,3,3,81,81,11,11
+Frost staff,5,True,13,True,True,34,34,1,1,3,3,207,207,14,14
+Frost staff,5,True,71,True,True,36,36,1,1,3,3,199,199,14,14
+Frost staff,5,True,101,True,True,35,35,1,1,3,3,251,251,13,13
+Frost staff,5,True,211,True,True,34,34,1,1,3,3,456,456,14,14
+Frost staff,5,True,307,True,True,33,33,1,1,2,2,286,286,13,13
+Frost staff,10,False,13,True,True,40,40,2,2,5,5,153,153,13,13
+Frost staff,10,False,71,True,True,40,40,2,2,5,5,148,148,13,13
+Frost staff,10,False,101,True,True,40,40,2,2,5,5,133,133,13,13
+Frost staff,10,False,211,True,True,40,40,2,2,5,5,158,158,13,13
+Frost staff,10,False,307,True,True,40,40,2,2,5,5,143,143,13,13
+Frost staff,10,True,13,True,True,35,35,1,1,4,4,272,272,15,15
+Frost staff,10,True,71,True,True,37,37,1,1,3,3,171,171,15,15
+Frost staff,10,True,101,True,True,38,38,1,1,4,4,347,347,15,15
+Frost staff,10,True,211,True,True,36,36,1,1,3,3,192,192,15,15
+Frost staff,10,True,307,True,True,37,37,1,1,3,3,280,280,15,15
+Frost staff,25,False,13,True,True,46,46,1,1,6,6,65,65,26,26
+Frost staff,25,False,71,True,True,48,48,2,2,6,6,65,65,26,26
+Frost staff,25,False,101,True,True,46,46,1,1,6,6,26,26,26,26
+Frost staff,25,False,211,True,True,45,45,2,2,6,6,104,104,26,26
+Frost staff,25,False,307,True,True,44,44,2,2,6,6,26,26,26,26
+Frost staff,25,True,13,True,True,39,39,2,2,5,5,197,197,27,27
+Frost staff,25,True,71,True,True,41,41,2,2,5,5,251,251,27,27
+Frost staff,25,True,101,True,True,40,40,2,2,5,5,479,479,27,27
+Frost staff,25,True,211,True,True,40,40,2,2,5,5,199,199,27,27
+Frost staff,25,True,307,True,True,38,38,2,2,5,5,580,580,27,27
+Twin wands,1,False,13,True,True,26,26,1,1,4,4,151,151,9,9
+Twin wands,1,False,71,True,True,30,30,1,1,3,3,196,196,9,9
+Twin wands,1,False,101,True,True,27,27,1,1,4,4,79,79,9,9
+Twin wands,1,False,211,True,True,25,25,2,2,0,0,270,270,9,9
+Twin wands,1,False,307,True,True,23,23,1,1,2,2,154,154,9,9
+Twin wands,1,True,13,True,True,25,25,1,1,0,0,76,76,11,11
+Twin wands,1,True,71,True,True,23,23,1,1,1,1,282,282,11,11
+Twin wands,1,True,101,True,True,28,28,1,1,0,0,366,366,12,12
+Twin wands,1,True,211,True,True,24,24,1,1,0,0,456,456,12,12
+Twin wands,1,True,307,True,True,19,19,1,1,0,0,393,393,11,11
+Twin wands,5,False,13,True,True,36,36,1,1,5,5,174,174,10,10
+Twin wands,5,False,71,True,True,37,37,1,1,5,5,176,176,10,10
+Twin wands,5,False,101,True,True,37,37,1,1,4,4,102,102,10,10
+Twin wands,5,False,211,True,True,37,37,1,1,4,4,93,93,10,10
+Twin wands,5,False,307,True,True,35,35,1,1,5,5,258,258,10,10
+Twin wands,5,True,13,True,True,33,33,1,1,3,3,621,621,14,14
+Twin wands,5,True,71,True,True,32,32,1,1,3,3,440,440,13,13
+Twin wands,5,True,101,True,True,31,31,1,1,3,3,452,452,13,13
+Twin wands,5,True,211,True,True,33,33,1,1,3,3,365,365,13,13
+Twin wands,5,True,307,True,True,28,28,1,1,3,3,492,492,13,13
+Twin wands,10,False,13,True,True,40,40,2,2,5,5,157,157,13,13
+Twin wands,10,False,71,True,True,38,38,2,2,6,6,107,107,13,13
+Twin wands,10,False,101,True,True,39,39,1,1,5,5,107,107,12,12
+Twin wands,10,False,211,True,True,40,40,1,1,6,6,107,107,12,12
+Twin wands,10,False,307,True,True,38,38,2,2,6,6,106,106,13,13
+Twin wands,10,True,13,True,True,34,34,1,1,4,4,278,278,15,15
+Twin wands,10,True,71,True,True,33,33,1,1,5,5,382,382,15,15
+Twin wands,10,True,101,True,True,33,33,1,1,4,4,601,601,15,15
+Twin wands,10,True,211,True,True,33,33,1,1,5,5,560,560,15,15
+Twin wands,10,True,307,True,True,35,35,1,1,4,4,494,494,15,15
+Twin wands,25,False,13,True,True,40,40,2,2,7,7,99,99,26,26
+Twin wands,25,False,71,True,True,41,41,2,2,7,7,125,125,26,26
+Twin wands,25,False,101,True,True,41,41,2,2,7,7,65,65,26,26
+Twin wands,25,False,211,True,True,40,40,2,2,7,7,112,112,26,26
+Twin wands,25,False,307,True,True,40,40,2,2,6,6,78,78,26,26
+Twin wands,25,True,13,True,True,35,35,1,1,6,6,282,282,26,26
+Twin wands,25,True,71,True,True,36,36,1,1,5,5,358,358,26,26
+Twin wands,25,True,101,True,True,35,35,1,1,5,5,542,542,26,26
+Twin wands,25,True,211,True,True,35,35,1,1,6,6,282,282,26,26
+Twin wands,25,True,307,True,True,36,36,1,1,5,5,313,313,26,26
+Glacial lance,1,False,13,True,True,21,27,0,2,0,0,381,137,8,9
+Glacial lance,1,False,71,True,True,27,26,0,0,0,1,262,197,8,8
+Glacial lance,1,False,101,True,True,21,22,0,1,0,0,303,100,8,9
+Glacial lance,1,False,211,True,True,26,28,0,1,0,0,237,174,8,9
+Glacial lance,1,False,307,True,True,28,23,1,0,0,0,127,144,9,8
+Glacial lance,1,True,13,False,True,7,17,0,0,0,0,412,154,6,10
+Glacial lance,1,True,71,False,True,11,23,0,1,0,0,539,203,7,11
+Glacial lance,1,True,101,True,True,23,23,0,1,0,0,370,367,11,12
+Glacial lance,1,True,211,False,True,7,27,0,1,0,0,412,176,6,11
+Glacial lance,1,True,307,True,True,21,25,0,0,0,0,474,484,11,11
+Glacial lance,5,False,13,True,True,38,36,2,1,2,3,215,60,11,10
+Glacial lance,5,False,71,True,True,39,36,2,1,3,4,113,79,11,10
+Glacial lance,5,False,101,True,True,35,37,2,1,3,3,161,157,11,10
+Glacial lance,5,False,211,True,True,40,38,2,1,3,3,143,76,11,10
+Glacial lance,5,False,307,True,True,40,35,2,1,2,3,96,81,11,10
+Glacial lance,5,True,13,True,True,35,29,2,0,0,0,124,359,14,13
+Glacial lance,5,True,71,True,True,33,27,0,0,0,0,176,447,13,13
+Glacial lance,5,True,101,True,True,32,29,2,0,0,1,68,747,13,13
+Glacial lance,5,True,211,True,True,37,30,1,1,0,2,85,305,13,13
+Glacial lance,5,True,307,True,True,38,26,2,1,0,1,105,561,14,13
+Glacial lance,10,False,13,True,True,42,42,2,1,4,3,73,0,13,12
+Glacial lance,10,False,71,True,True,41,42,3,1,3,4,137,31,13,12
+Glacial lance,10,False,101,True,True,43,42,2,1,4,4,55,63,13,13
+Glacial lance,10,False,211,True,True,42,43,3,1,3,4,147,31,13,13
+Glacial lance,10,False,307,True,True,43,42,2,1,4,5,73,32,13,13
+Glacial lance,10,True,13,True,True,38,35,2,1,3,3,0,89,15,15
+Glacial lance,10,True,71,True,True,40,30,2,0,3,2,0,275,15,14
+Glacial lance,10,True,101,True,True,36,36,2,1,3,3,70,82,15,15
+Glacial lance,10,True,211,True,True,41,35,2,1,3,3,0,197,15,15
+Glacial lance,10,True,307,True,True,40,31,2,0,2,3,171,206,15,14
+Glacial lance,25,False,13,True,True,47,47,1,1,5,5,0,0,26,26
+Glacial lance,25,False,71,True,True,47,48,1,1,5,5,0,0,26,26
+Glacial lance,25,False,101,True,True,47,47,1,1,5,5,0,0,26,26
+Glacial lance,25,False,211,True,True,47,47,1,1,5,5,0,0,26,26
+Glacial lance,25,False,307,True,True,47,47,1,1,5,5,0,0,26,26
+Glacial lance,25,True,13,True,True,42,41,2,1,3,5,114,0,27,26
+Glacial lance,25,True,71,True,True,45,41,2,1,4,4,0,0,27,26
+Glacial lance,25,True,101,True,True,43,40,3,1,2,4,0,0,27,26
+Glacial lance,25,True,211,True,True,43,40,2,1,3,5,0,0,27,26
+Glacial lance,25,True,307,True,True,45,41,3,1,3,5,112,0,27,26
+Glacial lance,1,True,23,False,True,7,23,0,2,0,0,412,312,6,12
+Glacial lance,1,True,37,False,True,9,26,0,1,0,1,518,582,7,12
+Glacial lance,1,True,59,False,True,8,25,0,0,0,0,412,328,6,11
+Glacial lance,1,True,83,False,True,12,19,0,0,0,0,564,253,8,10
+Glacial lance,1,True,139,False,True,7,23,0,0,0,0,412,334,6,11
+Glacial lance,1,True,167,False,True,9,21,0,0,0,1,518,591,7,11
+Glacial lance,1,True,229,False,True,8,25,0,0,0,0,412,573,6,11
+Glacial lance,1,True,311,False,True,12,25,0,0,0,0,564,155,8,11
+Glacial lance,1,True,353,False,True,7,25,0,0,0,0,412,286,6,11
+Glacial lance,1,True,419,False,True,10,25,0,1,0,0,603,308,7,12
+Glacial lance,1,True,463,False,True,7,26,0,0,0,0,412,85,6,11
+Glacial lance,1,True,521,False,True,7,26,0,0,0,0,412,139,6,11
+Glacial lance,1,True,659,True,True,14,25,0,0,0,0,738,217,10,11
+Glacial lance,1,True,743,False,True,7,29,0,1,0,0,412,110,6,12
+Glacial lance,1,True,827,False,True,7,25,0,1,0,0,412,166,6,12
+Glacial lance,1,True,967,False,True,7,25,0,1,0,0,412,101,6,12
+Glacial lance,1,True,1009,False,True,7,24,0,0,0,0,412,216,6,11
+Glacial lance,1,True,1201,True,True,15,21,0,0,0,0,903,349,10,10
+Glacial lance,1,True,1301,False,True,7,22,0,1,0,0,412,282,6,11
+Glacial lance,1,True,1409,False,True,8,28,0,1,0,0,412,429,6,12

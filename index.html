@@ -6058,7 +6058,7 @@ const arsenals=[
  ],[
  ['Frost staff','Shard',330,.52,1,'Chill targets. Every third shot splits into three at mastery rank one.'],
  ['Twin wands','Flicker',282,.335,.68,'Fast alternating bolts. The third cast restores eight mana on hit.'],
- ['Glacial lance','Skewer',384,.77,1.32,'Drive a spear of ice through up to three enemies in a line.']
+ ['Glacial lance','Skewer',384,.77,1.32,'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.']
  ]]
 const stance=()=>arsenals[p.k][p.style],gun=()=>!p.k&&p.style===3,twins=()=>p.style===1,buckler=()=>!p.k&&p.style===2
 function crest(k,i){
@@ -6119,7 +6119,14 @@ function shotArt(){
    let l=s.lance?.074:s.bullet?.035:.028
    g.beginPath();g.moveTo(...place(s.x-s.dx*l,s.y-s.dy*l,view3()?52:29));g.lineTo(x,y);g.stroke()
   }
-  glow(x,y,s.bullet?17:28,col+'b3');circle(x,y,s.lance?6:3,'#fff')
+  glow(x,y,s.bullet?17:28,col+'b3');if(!s.lance){circle(x,y,3,'#fff');continue}
+  const [tx,ty]=place(s.x-s.dx*.03,s.y-s.dy*.03,view3()?52:29)
+  g.save();g.translate(x,y);g.rotate(atan2(y-ty,x-tx))
+  g.globalCompositeOperation='source-over'
+  g.beginPath();g.moveTo(9,0);g.lineTo(-12,5);g.lineTo(-26,0);g.lineTo(-12,-5);g.closePath()
+  g.fillStyle='#2685c5';g.fill();g.lineWidth=1;g.strokeStyle='#a9faff';g.stroke()
+  g.beginPath();g.moveTo(9,0);g.lineTo(-12,-5);g.lineTo(-21,0)
+  g.fillStyle='#ecffff';g.fill();g.restore()
  }
  g.restore()
 }
@@ -6765,7 +6772,7 @@ function strike(){
 function act(i){
  if(!live||cd[i]>0)return
  if(i===0){if(!p.flask||p.hp>=life())return;if(Diagnostics.active())Diagnostics.accept(i,performance.now());p.flask--;p.hp=min(life(),p.hp+life()*.55);cd[i]=p.night&&!duel?6:2;effect(p,60,'#85ffa0');beep(600);return}
- if(i===1){if(Diagnostics.active())Diagnostics.accept(i,performance.now());evade={x:p.x,y:p.y,time};buffer=null;swing=0;direction=speed>.1?atan2(vy,vx):face;remember("rolls",{x:cos(direction),y:sin(direction)});dash=.235;shield=.38;cd[1]=(p.charm===1?1.25:1.65)*(learned(4)?.75:1)*(unique(2)?.5:1);if(learned(5)){if(p.k)p.mp=min(100,p.mp+18);else p.hp=min(life(),p.hp+8)}target=null;queued=null;effect(p,48,'#a7dfff');beep(235);return}
+ if(i===1){if(Diagnostics.active())Diagnostics.accept(i,performance.now());evade={x:p.x,y:p.y,time};buffer=null;swing=0;direction=FrostStep.landing()?.angle??(speed>.1?atan2(vy,vx):face);remember("rolls",{x:cos(direction),y:sin(direction)});dash=.235;shield=.38;cd[1]=(p.charm===1?1.25:1.65)*(learned(4)?.75:1)*(unique(2)?.5:1);if(learned(5)){if(p.k)p.mp=min(100,p.mp+18);else p.hp=min(life(),p.hp+8)}target=null;queued=null;effect(p,48,'#a7dfff');beep(235);return}
  if(queued||dash>0||swing>.17||i===3&&buffer?.i===2&&cd[2]<=0&&p.mp>=spellCost())return
  let m=target?.hp>0&&!(target.arrival>0)?target:mobs.filter(m=>m.hp>0&&!(m.arrival>0)&&dist(m)<range()+45&&!obstruction(p,m)).sort((a,b)=>dist(a)-dist(b))[0]
  if(i===2){buffer=null;let cost=spellCost();if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
@@ -6858,6 +6865,83 @@ function openingRoad(){
 // An unprovoked pack circles while its partner is committed to a strike.
 // Home and identity checks exclude crypt, trial and wilderness creatures.
 function westPack(m){return m.home&&m.type===5&&m.id>=1&&m.id<=5&&p.vale&&!duel&&!crypt()}
+// Frostweaver footwork on the surface. No changes to attack or evade clocks.
+const FrostStep=(()=>{
+ const reach=.235*590
+ function threat(){
+  let best=null
+  for(let m of mobs){
+   if((!m.cast&&!m.bolt)||m.hp<=0||m.arrival>0||obstruction(m,p))continue
+   for(let a of [m.cast,m.bolt]){
+    if(!a||a.blocked||a.t<=0||a.t>.62||best&&best.a.t<=a.t)continue
+    for(let z of a.spots||[a])if(dist(z)<z.r&&dist(z)>=(z.inner||0)){best={a,m,z};break}
+   }
+  }
+  return best
+ }
+ function landing(){
+  if(!p.k||p.style!==2||!p.vale||duel||crypt()||cd[1]>0||dash>0)return
+  if(mobs.some(e=>e.type===4&&e.hp>0&&dist(e)<500))return
+  let x=joy[0]+(keys.d||0)-(keys.a||0),y=joy[1]+(keys.s||0)-(keys.w||0)
+  if(hypot(x,y)>=.12)return {angle:atan2(y,x),manual:true}
+  if(steering||speed>.1)return
+  let danger=threat()
+  // An expired witch warning can leave a live pool underfoot.
+  if(!danger){
+   let pool=fields.find(f=>f.t>0&&dist(f)<f.r)
+   if(!pool)return
+   danger={m:pool}
+  }
+  let away=atan2(p.y-danger.m.y,p.x-danger.m.x),best=null
+  for(let offset of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6]){
+   let angle=away+offset*M.PI/6,q={x:p.x+cos(angle)*reach,y:p.y+sin(angle)*reach}
+   if(q.x< -1490||q.x>1490||q.y< -1060||q.y>1030||obstruction(p,q,36)||barriers().some(([x,y])=>hypot(q.x-x,q.y-y)<36))continue
+   if(fields.some(f=>f.t>0&&dist(f,q)<f.r+8))continue
+   // Stay within firing distance when possible. Otherwise holding attack
+   // can immediately pull the caster back through the pool they just left.
+   let score=-M.abs(offset)*4
+   if(danger.m.hp>0){
+    score-=max(0,dist(q,danger.m)-(range()-20))
+    if(obstruction(q,danger.m))score-=70
+   }
+   for(let e of mobs){
+    if(e.hp<=0||e.arrival>0)continue
+    let d=dist(e,q)
+    score-=max(0,166-d)
+    for(let a of [e.cast,e.bolt]){
+     if(!a||a.blocked||a.t>1.2)continue
+     for(let z of a.spots||[a])if(dist(z,q)<z.r+8&&dist(z,q)>=max(0,(z.inner||0)-8))score=-Infinity
+    }
+   }
+   if(Number.isFinite(score)&&(!best||score>best.score))best={...q,angle,score}
+  }
+  return best
+ }
+ function paint(){
+  const q=landing()
+  if(!q||q.manual)return
+  const [x,y]=place(q.x,q.y,3),[u,v]=place(p.x,p.y,3)
+  g.save()
+  g.translate(x,y)
+  g.rotate(atan2(y-v,x-u))
+  const length=hypot(y-v,x-u)
+  g.beginPath()
+  for(let t of [.36,.58]){
+   let d=-length*t
+   g.moveTo(d-4,-4);g.lineTo(d+1,0);g.lineTo(d-4,4)
+  }
+  g.moveTo(-13,0);g.lineTo(0,-8);g.lineTo(13,0);g.lineTo(0,8);g.closePath()
+  g.fillStyle='#062d43bd';g.fill()
+  g.lineJoin='round'
+  g.strokeStyle='#071321';g.lineWidth=4;g.stroke()
+  g.strokeStyle='#73f3ff';g.lineWidth=1.7;g.stroke()
+  g.beginPath();g.moveTo(8,0);g.lineTo(-4,-4);g.lineTo(-2,0);g.lineTo(-4,4)
+  g.fillStyle='#eeffff';g.fill()
+  g.restore()
+ }
+ return {landing,paint}
+})()
+
 function closingThreat(){
  if(!p.vale||duel||crypt()||cd[1]>0||dash>0)return null
  for(let m of mobs){
@@ -6882,6 +6966,7 @@ function firstHunt(){
  if(wolf.cast){
   const key=touch?skills[p.k][1]:'Space'
   let hint=dist(wolf.cast)>=wolf.cast.r?'Stay outside the ring.':cd[1]>0?'Move out of the ring.':wolf.cast.t<=.21?key+' now for a counter!':'Use '+key+' when the teeth close.'
+  if(wolf.cast.t>.21&&FrostStep.landing()?.x!==undefined)hint=key+' to the blue diamond. Steer to aim.'
   return {title:'Read the attack',hint,point:wolf}
  }
  if(dist(wolf)<180)return {title:'Hunt the Briar Wolf',hint:touch?'Tap the wolf or hold your attack.':'Click the wolf or hold J to attack.',point:wolf};
@@ -7433,7 +7518,7 @@ if(steering){
  let [ax,ay]=place(p.x,p.y),ang=atan2(steering.y-ay,steering.x-ax)
  g.save();g.translate(ax,ay);g.rotate(ang);g.translate(38,0);g.strokeStyle='#ffdd90';g.lineWidth=2;g.beginPath();g.moveTo(-5,-5);g.lineTo(1,0);g.lineTo(-5,5);g.stroke();g.restore()
 }
-Resonance.paint();warnings();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt();moonArt()
+Resonance.paint();warnings();FrostStep.paint();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt();moonArt()
 if(time-lastUI>.085){lastUI=time;hudText()}else dodgeCue()
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.
