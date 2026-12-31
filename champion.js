@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {facePanels,chestPanels,shoulderPanels,mantleShape} from './hero-form.mjs'
 const {PI,sin,cos,min,max,acos,atan2,hypot}=Math
 export function champion(mage,armor,weapon,focusTier,style,relic=false){
  const vertices=[],indices=[],colors=[],bones=[],skin=[],weight=[],surface=[],geo=new T.BufferGeometry()
@@ -13,6 +14,10 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  function vertex(b,x,y,z,col,second=b,mix=0){
   const v=new T.Vector3(x,y,z);b.localToWorld(v);vertices.push(...v.toArray());const metal=col===gold||col===steel||col===iron,crystal=col===gem;const patina=.94+.045*cos(x*.9+y*.63+z*.37)+.015*sin(z*1.9);colors.push(...new T.Color(col).multiplyScalar(crystal?1:patina).toArray());surface.push(crystal?.24:metal?.48:.9,metal?.63:crystal?.12:.04)
   skin.push(b.idx,second.idx,0,0);weight.push(1-mix,mix,0,0)
+ }
+ const tones={gold,gem,dark,iron,steel,silk,leather};
+ function panelSet(b,panels){
+  for(const {tone,v} of panels){let base=vertices.length/3;for(const [x,y,z] of v)vertex(b,x,y,z,tones[tone]);for(let i=1;i<v.length-1;i++)indices.push(base,base+i,base+i+1)}
  }
  function plate(b,color,rings,n=14){
   let base=vertices.length/3
@@ -47,24 +52,22 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
   plate(chest,gold,[[h,10.3+j*.8,7.1+j*.5,0,0,-2],[h+.52,10.4+j*.8,7.2+j*.5,0,0,-2]])
  }
  plate(chest,mage?silk:steel,[[11,12.7,9,0,0,-2],[16,14,9],[20,13,7],[23,6,5]])
+ panelSet(chest,chestPanels(mage))
  plate(pelvis,leather,[[-1,10.5,7],[4,10,7]])
  for(let h of [-1,3])plate(pelvis,gold,[[h,10.6,7.2],[h+.62,10.6,7.2]])
  oval(pelvis,gold,0,1,7,2.5,2,1)
  plate(chest,silk,[[19,12,7],[22,11,8],[26,8,7]])
  plate(neck,dark,[[-2,5],[8,6]])
  plate(neck,mage?silk:iron,[[0,7,6,0,-1],[9,7.6,8],[13,5.9,6.5],[15,2,3,0,-1]])
- if(mage)plate(neck,silk,[[8,8,9,0,-1],[13,7,8,0,-2],[16,3,5,0,-5],[17,.5,1,0,-10]])
+ if(mage)plate(neck,silk,[[8,8.6,9,0,-1],[13,8,8,0,-2],[18,4,5,0,-5],[22,.5,1,0,-9]])
  else{
   plate(neck,steel,[[8,7.9,8.25],[11,7.3,8],[14,5,6],[15.5,1,3]])
   rod(neck,gold,[0,6,8.3],[0,14,5.4],.82,.54)
   rod(neck,silk,[0,15,1],[0,17,-9],2,1.8);rod(neck,silk,[0,17,-9],[0,9,-18],1.9,.3)
  }
- oval(neck,dark,0,5,6.6,5,5,1.55)
+ panelSet(neck,facePanels(mage))
  for(let s of [-1,1]){
-  rod(neck,gem,[s,6.5,8.2],[4.5*s,7.25,7.7],.48,.27)
-  rod(neck,gold,[0,8,8.35],[s*6,9.5,6],.6,.48)
   plate(neck,mage?silk:steel,[[-1,1.4,2,s*4,5],[5,2.4,3,s*5.1,4.7],[9,2,2.2,s*5.6,4.4]])
-  for(let i=0;i<3;i++)rod(chest,gold,[s*(12-i),18-i*2,4.7+i],[0,13-i*2,9.15],.65,.46)
   const thigh=bone(pelvis,5.4*s),shin=bone(thigh,0,-23),foot=bone(shin,0,-23),
    upper=bone(chest,13*s,18),arm=bone(upper,0,-15),hand=bone(arm,0,-14)
   limbs.push({thigh,shin,foot,upper,arm,hand,s})
@@ -86,6 +89,7 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
    plate(upper,j===2?steel:iron,[[y,6.7,7,s],[y+3,6.1,6.3],[y+6,3.1,4]])
    plate(upper,gold,[[y,6.8,7.2,s],[y+.85,6.8,7.2,s]])
   }
+  panelSet(upper,shoulderPanels(mage,s));
   // Rarity changes the silhouette, not only the trim tint.
   if(armor>=2){
    plate(upper,steel,[[2,5.5,5.8,s*1.5],[6,8.2,7,s*2.4],[10,3.5,4,s*3]])
@@ -106,7 +110,7 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
   oval(hand,leather,0,-1,0,3.4,4.4,3.7)
   for(let j=0;j<3;j++)oval(hand,iron,s*2.3,j*1.7-3,1,1.4,1,2.5)
  }
- oval(chest,gold,0,14,9,2.8,4,1);oval(chest,gem,0,14,10,1.7,2.6,.8)
+
  const dual=style===1,guard=!mage&&style===2,pistol=!mage&&style===3,lance=mage&&style===2
  const grip=bone(limbs[1].hand),off=dual||guard?bone(limbs[0].hand):null
  if(guard){
@@ -160,9 +164,9 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  // Skin the mantle across the upper and lower joints.
  let base=vertices.length/3
  for(let j=0;j<=16;j++)for(let i=0;i<=20;i++){
-  let u=i/10-1,t=j/16,h=-(mage?62:55)*t
-  vertex(cape,u*(11+9*t),h+t*t*(2*cos(i*1.8)+4*u*u),-10*t+1.2*cos(u*12)-1.2*u*u,
-    i===0||i===20||j===15||j===3+Math.round(4*(1-Math.abs(u)))?gold:silk,tail,min(1,max(0,(t-.24)*2.3)))
+  let u=i/10-1,t=j/16,shape=mantleShape(mage,u,t)
+  vertex(cape,u*shape.width,shape.hem+t*t*2*cos(i*1.8),-10*t+1.5*cos(u*12)-1.2*u*u,
+    shape.stripe?gold:silk,tail,min(1,max(0,(t-.24)*2.3)))
   if(i&&j){let k=base+j*21+i;indices.push(k-22,k-21,k,k-22,k,k-1)}
  }
  geo.setIndex(indices)
