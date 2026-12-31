@@ -46,6 +46,8 @@ jobs:
             echo "::endgroup::"
           done
       - name: Late-game balance sample (diagnostic only)
+        env:
+          ASH_TEST_LEGACY: '1' # Historical tuning comparison isolates later resonance
         run: |
           git show 08a361e1535571dc2944ce4271e34512ae9ce79c:index.html >/tmp/phase7-before.html
           python phase7_balance.py /tmp/phase7-before.html | tee /tmp/before.txt

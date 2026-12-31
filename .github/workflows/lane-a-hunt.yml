@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -27,3 +28,10 @@ jobs:
       - run: python resonance_test.py
       - run: python phase7_first_hunt_test.py
       - run: python focus_test.py && python mobile_test.py
+      - name: Active combat parity against the PR base (56, 112 and 84 rows)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          ASH_TEST_LEGACY: '0'
+        run: |
+          git show "$BASE:index.html" > /tmp/lane-a-base.html
+          python lane_a_parity.py /tmp/lane-a-base.html

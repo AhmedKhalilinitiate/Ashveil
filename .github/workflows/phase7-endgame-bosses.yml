@@ -50,6 +50,8 @@ jobs:
             echo "::endgroup::"
           done
       - name: Rank and rematch payout comparator
+        env:
+          ASH_TEST_LEGACY: '1' # Historical tuning comparison isolates later resonance
         run: |
           git show 78ef7d5cfbb0e61299780082c95484e8069e4cc2:index.html >/tmp/before-balance.html
           python phase7_rank_sim.py /tmp/before-balance.html | tee /tmp/ranks-before.txt
