@@ -1,0 +1,6 @@
+# Combined Godfall and resonance integration
+- Base production combat: 2c563c9. Initial combined merge: 91f3fda; independent tests at 1e49204 verified both engine renderer paths, ward, 42 guardian fights and save/reward gates. Atlas source at 208a50b verified real desktop/mobile screenshots and 42 guardian fights.
+- Historical balance comparators run with ASH_TEST_LEGACY=1 in their Playwright fixture only. They retain every original equality and absolute threshold. The product always runs active resonance.
+- Additional combined gate uses active resonance and compares current main against combined branch exactly for all 112 rank and 84 echo matrix rows (wins, clean, gold, XP and payout). Keeps absolute rank5 and rank8 reactive clear floors and all echo clears. Timings are diagnostic.
+- Prior observed active rank5 reactive/attack-only: 35/34 of 35; rank8: 35/32. These meet the old reactive floor but separation is not yet strong. Treat action-depth/balance improvements as future lane A work, not as solved by this branch.
+- No save schema changes from atlas redesign. Do not merge over active primary lane. Reconcile latest shared branch and main if either advances, regenerate from merged sources, run exact-head checks and verify Pages. Physical device/human game feel gates remain open.
