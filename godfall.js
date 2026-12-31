@@ -1,4 +1,5 @@
 const inAbyss=()=>!!p&&p.room>=9&&p.room<=11&&!duel
+const abyssExitNear=()=>inAbyss()&&dist({x:0,y:-214})<106
 const abyssNear=()=>!!p&&p.vale&&!crypt()&&!duel&&dist(AbyssRules.ENTRY)<92
 function abyssFind(){
  if(!p.abyss&&p.vale&&!crypt()&&!duel&&dist(AbyssRules.ENTRY)<145){p.abyss=AbyssRules.freshAbyss();if(save())say('A concealed stair ◆ The Godfall Vault')}
@@ -49,7 +50,7 @@ function abyssMenu(){
  else{
   body='<p>Three guardians hold the last spark of the first gods. Each defeated guardian remains cleared even if you retreat.</p>'+AbyssRules.BOSSES.map((v,i)=>'<div class="item"><b>'+(q.cleared>i?'✓ ':i===stage?'◆ ':'◇ ')+v.name+'</b><p>'+v.hall+' · Recommended level '+v.level+' · '+v.hint+'</p></div>').join('');
   if(inside){
-   body+=clearRoom()?(stage===2?'<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>':'<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>'):'<p>Watch the marked attacks. Each guardian’s ward breaks after its signature attacks resolve. A failed guardian resets; earlier victories are retained.</p>';
+   body+=clearRoom()?(!abyssExitNear()?'<p>The seal is broken. Walk north to the illuminated '+(stage===2?'divine cache':'lower stair')+'; open the guide again when nearby.</p>':stage===2?'<p>The final seal is broken. Claim your God-tier weapon. A full pack holds the cache safely.</p><button onclick="claimAbyss()">Claim relic and return</button>':'<p>The lower stair is open.</p><button onclick="deeperAbyss()">Descend to the next guardian</button>'):'<p>Watch the marked attacks. Each guardian’s ward breaks after its signature attacks resolve. A failed guardian resets; earlier victories are retained.</p>';
    body+='<button onclick="exitAbyss()">Return to entrance</button>';
   }else if(abyssNear())body+='<button '+(p.l<5?'disabled':'')+' onclick="enterAbyss()">'+(p.l<5?'Requires level 5':q.cleared?'Resume descent':'Enter hidden vault')+'</button>';
   else body+='<p>Return to the hidden entrance marked on the atlas.</p>';
@@ -62,7 +63,7 @@ function enterAbyss(){
  relocate(AbyssRules.BOSSES[p.room-9].hall)
 }
 function deeperAbyss(){
- if(!inAbyss()||p.room>=11||!clearRoom()||!save())return;
+ if(!inAbyss()||p.room>=11||!clearRoom()||!abyssExitNear()||!save())return;
  p.room++;p.fallen=0;p.x=0;p.y=209;p.hp=life();p.flask=3;cd[0]=0;relocate(AbyssRules.BOSSES[p.room-9].hall)
 }
 function exitAbyss(){
@@ -71,7 +72,7 @@ function exitAbyss(){
  ;[p.x,p.y,p.vale]=p.origin;p.room=p.fallen=0;p.origin=null;relocate('Godfall entrance ◆ Progress retained')
 }
 function claimAbyss(){
- if(!inAbyss()||p.room!==11||!clearRoom()||p.abyss.claimed||p.abyss.cleared!==3||!save())return false;
+ if(!inAbyss()||p.room!==11||!clearRoom()||!abyssExitNear()||p.abyss.claimed||p.abyss.cleared!==3||!save())return false;
  if(p.pack.length>=24){show('<h2>Divine cache held</h2><p>Free one pack slot. Your reward remains secure.</p><button onclick="inventory()">Pack</button><button onclick="abyssMenu()">Back</button>');return false}
  let before=copyHeroData(p);p.pack.unshift(AbyssRules.godItem(p.k));p.abyss.claimed=true;[p.x,p.y,p.vale]=p.origin;p.room=p.fallen=0;p.origin=null;
  if(!save()){p=before;slots[p.k]=copyHeroData(before);say('Claim paused · save failed');return false}
@@ -109,6 +110,23 @@ function abyssArt(){
  }
  if(inAbyss()){
   let [u,v]=place(0,-237,12);outline(0,-214,45,clearRoom()?'#8bffd1':'#b17d52',null);
+  if(clearRoom()){
+   outline(0,-214,78,'#e5bf7b',null);
+   const face=(pts,fill,stroke='#34231a')=>{g.beginPath();pts.forEach(([x,y,h],i)=>{let v=place(x,y,h);if(i)g.lineTo(...v);else g.moveTo(...v)});g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=2;g.stroke()};
+   g.save();
+   if(p.room===11){
+    // Projected brass-bound relic coffer; visual marker is part of the real interaction.
+    face([[-27,-228,0],[27,-228,0],[27,-228,24],[-27,-228,24]],'#645136');
+    face([[-27,-200,0],[27,-200,0],[27,-200,24],[-27,-200,24]],'#80623d');
+    face([[27,-228,0],[27,-200,0],[27,-200,24],[27,-228,24]],'#42352a');
+    face([[-27,-228,24],[27,-228,24],[27,-200,24],[-27,-200,24]],'#d1aa57');
+    for(let x of [-18,18])face([[x-3,-228,25],[x+3,-228,25],[x+3,-200,25],[x-3,-200,25]],'#f3d58c');
+    let [a,b]=place(0,-200,14);g.fillStyle='#fff4a9';g.beginPath();g.arc(a,b,4,0,M.PI*2);g.fill();
+   }else{
+    for(let j=0;j<4;j++){let y=-202-j*8;face([[-28,y,2],[28,y,2],[28,y-8,5],[-28,y-8,5]],j%2?'#867357':'#b39a69')}
+   }
+   g.restore()
+  }
   g.save();g.textAlign='center';g.fillStyle='#f5d9a4';g.font='bold 14px Georgia';g.fillText(clearRoom()?(p.room===11?'◆ Divine cache':'◆ Lower stair'):'Sealed passage',u,v-8);g.restore()
  }
 }
