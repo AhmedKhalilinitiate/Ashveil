@@ -1,0 +1,46 @@
+name: Godfall cave visual proof
+on:
+  push:
+    branches: [engineering/phase8-godfall-visual-proof]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          from io import BytesIO
+          import base64
+          canvas=Image.new('RGB',(840,740),'#11151b');d=ImageDraw.Draw(canvas)
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
+            a=b.new_page(viewport={'width':900,'height':700})
+            a.add_init_script('window.requestAnimationFrame=()=>{}')
+            a.goto(Path('index.html').resolve().as_uri())
+            a.evaluate('start(0);sound=false;p.l=14;p.hp=life();p.x=cx=-650;p.y=cy=820;abyssFind();atlasMenu()')
+            a.wait_for_timeout(150)
+            im=Image.open(BytesIO(a.screenshot())).convert('RGB').resize((410,319))
+            canvas.paste(im,(5,35));d.text((5,15),'World atlas / discovered secret',fill='#f5e0a0')
+            a.evaluate('resume();enterAbyss();world();draw()')
+            for i in range(3):
+              a.evaluate(f'p.room={9+i};p.abyss.cleared={i};p.fallen=0;p.x=cx=0;p.y=cy=95;mobs=[];world();mobs[0].arrival=0;mobs[0].facing=Math.PI/2;time=5;cameraIndex=1;resize();draw()')
+              a.evaluate('Z=1.8;draw();draw()')
+              assert a.evaluate('!!view3()&&!runtimeFault')
+              im=Image.open(BytesIO(a.screenshot())).convert('RGB').resize((410,319))
+              x=((i+1)%2)*420+5;y=((i+1)//2)*370+35
+              canvas.paste(im,(x,y));d.text((x,y-20),['Vhal / Stonebound','Ilyr / Hollow Warden','Aethrion / Unmaking'][i],fill='#f5e0a0')
+            a.close();b.close()
+          f=BytesIO();canvas.save(f,format='JPEG',quality=68,optimize=True)
+          s=base64.b64encode(f.getvalue()).decode()
+          for i in range(0,len(s),4000):print('GODFALL_B64:'+s[i:i+4000])
+          PY
