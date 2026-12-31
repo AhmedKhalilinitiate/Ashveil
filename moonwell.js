@@ -76,8 +76,23 @@ function moonArt(){
  for(let v of sites){
   if(dist(v)>245)continue;
   let i=moonSpec.stones.indexOf(v),done=i>=0&&q&&i<q.step,here=dist(v)<100;
+  // Project original low stonework into both renderers; no new collisions or WebGL meshes.
+  const face=(pts,fill,stroke='#213b36')=>{g.beginPath();pts.forEach(([dx,dy,h],j)=>{let a=place(v.x+dx,v.y+dy,h);if(j)g.lineTo(...a);else g.moveTo(...a)});g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=1.2;g.stroke()};
+  g.save()
+  if(v.id==='shrine'){
+   let water=[];for(let j=0;j<20;j++){let a=j*M.PI/10;water.push([cos(a)*26,sin(a)*26,2])}
+   face(water,'#234e50','#75b4ab');
+   for(let j=0;j<12;j++){let a=j*M.PI/6,b=a+.45,c=36,r=27;face([[cos(a)*r,sin(a)*r,5],[cos(a)*c,sin(a)*c,8],[cos(b)*c,sin(b)*c,8],[cos(b)*r,sin(b)*r,5]],j%2?'#737c64':'#9a9d7e')}
+   for(let j=0;j<3;j++){let y=30+j*7;face([[-16,y,1],[16,y,1],[16,y+7,3],[-16,y+7,3]],'#747d69')}
+   if(!reduced){let r=8+5*sin(time*.8);outline(v.x,v.y,r,'#81d6ca',null,0,M.PI*2,3)}
+  }else{
+   face([[-14,-11,0],[14,-11,0],[14,11,0],[-14,11,0]],'#566655');
+   face([[-12,8,0],[12,8,0],[12,8,18],[-12,8,18]],'#71816b');
+   face([[-12,-8,18],[12,-8,18],[12,8,18],[-12,8,18]],done?'#a1bd81':'#9b9d82')
+  }
+  g.restore();
   outline(v.x,v.y,v.id==='shrine'?40:26,done?'#89d9a4':'#8bd6c6','#163b3590');
-  let [x,y]=place(v.x,v.y,9),z=max(.7,min(1.4,Z));
+  let [x,y]=place(v.x,v.y,v.id==='shrine'?9:21),z=max(.7,min(1.4,Z));
   g.save();g.translate(x,y);g.scale(z,z);g.strokeStyle=done?'#e1ffb8':'#d5fff1';g.lineWidth=2;g.beginPath();
   if(v.id==='shrine'){g.arc(0,0,12,0,M.PI*2);g.moveTo(-9,0);g.lineTo(9,0);g.moveTo(0,-9);g.lineTo(0,9)}
   else if(v.id==='root'){g.moveTo(0,-11);g.lineTo(0,8);g.moveTo(0,-1);g.lineTo(-8,8);g.moveTo(0,-1);g.lineTo(8,8)}

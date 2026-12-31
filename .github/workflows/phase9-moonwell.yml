@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -24,7 +26,11 @@ jobs:
         run: |
           CHROME=$(command -v google-chrome || command -v chromium || true)
           if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; "$CHROME" --version; else python -m playwright install --with-deps chromium; fi
-      - run: python phase9_moonwell_test.py && python phase8_godfall_test.py && python save_test.py
+      - run: python phase9_moonwell_test.py && python phase9_moonwell_ambient.py && python phase8_godfall_test.py && python save_test.py
+      - name: Matched Moonwell overlay frame cost
+        run: |
+          git show f982135015578d66bcc07327501664960c3149ee:index.html >/tmp/moon-before.html
+          python phase9_moonwell_profile.py /tmp/moon-before.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
