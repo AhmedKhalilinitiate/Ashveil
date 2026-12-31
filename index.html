@@ -54,6 +54,8 @@ article button{touch-action:pan-y;margin:4px;padding:10px}h2{font-weight:400;mar
 #actions button:nth-child(2){background:radial-gradient(at 50% 0,#505961,#101720 78%)}
 #actions button:nth-child(3){background:radial-gradient(at 50% 0,#9b4114,#351316 78%)}
 #actions.ice button:nth-child(n+3){background:radial-gradient(at 50% 0,#206a91,#0c1c34 78%);color:#acfcff}
+#actions button.resonant{border-color:#ffe6ac;box-shadow:0 0 14px #ff712f,inset 0 0 18px #ff681bb3}
+#actions.ice button.resonant{border-color:#eaffff;box-shadow:0 0 14px #51ceff,inset 0 0 18px #3199d7}
 #actions button.primed{border-color:#64ffdf;box-shadow:0 0 12px #55ffc9,inset 0 0 19px #23ae87}
 #actions i{font:600 10px Arial;letter-spacing:.03em;display:block}
 #actions button:active{transform:scale(.94)}
@@ -3998,6 +4000,7 @@ sound=audioLevel>0
 function beep(f){if(!sound||!audio||!audioLevel)return;let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.22,t+.18);v.gain.value=.13*audioLevel;v.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(v).connect(audio.destination);o.start();o.stop(t+.21)}
 let evade=null,riposte=0,fallenBodies=[],embers=[],wince=0,buffer=null,stutter=0,noise=null,lastImpact=-1
 function clearCombat(){
+ Resonance.reset()
  resetTrail()
  wounds=0;bleedUntil=0;craftWardUntil=0
  assisted=null
@@ -4270,6 +4273,156 @@ function motion(beat,k,style,area=false){
 
 return {profileKey,profile,motion}
 })();
+// Combat-local state. Only the main projectile or direct weapon contact can mark.
+const Resonance=(()=>{
+ let marks=new WeakMap(),burst=null,taught=false
+ const label=()=>p.k?'Shatter':'Sunder'
+ const color=()=>p.k?'#7deaff':'#ff923e'
+ const alive=m=>m&&m.hp>0&&!(m.arrival>0)
+ function reset(){marks=new WeakMap();burst=null}
+ function mark(m,counter){
+  if(!alive(m))return
+  const old=marks.get(m)
+  if(old?.ready&&old.until>time)return
+  const ready=counter||old?.until>time
+  marks.set(m,{ready,until:time+(ready?4:2.8)})
+  if(ready&&!taught&&cd[2]<=0){
+   taught=true
+   say((matchMedia('(pointer: coarse)').matches?'Tap ':'K · ')+label()+(p.k?' to chain frost':' to strike in a line'))
+  }
+ }
+ function anchor(){
+  let best=null,d=430
+  for(const m of mobs){
+   const a=marks.get(m)
+   if(!a?.ready||a.until<=time||!alive(m))continue
+   const r=dist(m)
+   if(r>=430||obstruction(p,m))continue
+   if(m===target)return m
+   if(!best||m===focus||best!==focus&&r<d){best=m;d=r}
+  }
+  return best
+ }
+ function route(root){
+  let group=[root]
+  if(p.k){
+   while(group.length<4){
+    let prev=group[group.length-1],next=null,r=176
+    for(const m of mobs){
+     if(!alive(m)||group.includes(m)||dist(m,prev)>=r||obstruction(prev,m))continue
+     r=dist(m,prev);next=m
+    }
+    if(!next)break
+    group.push(next)
+   }
+  }else{
+   let a=atan2(root.y-p.y,root.x-p.x),x=cos(a),y=sin(a)
+   for(let m of mobs){
+    if(!alive(m)||m===root)continue
+    let dx=m.x-p.x,dy=m.y-p.y,t=dx*x+dy*y
+    if(t>0&&t<=460&&M.abs(dx*y-dy*x)<=44&&!obstruction(p,m))group.push(m)
+   }
+   group=[root,...group.slice(1).sort((a,b)=>dist(a)-dist(b)).slice(0,4)]
+  }
+  return group
+ }
+ const snapshot=m=>({x:m.x,y:m.y})
+ function points(group){
+  if(p.k)return [snapshot(p),...group.map(snapshot)]
+  let a=atan2(group[0].y-p.y,group[0].x-p.x)
+  let end={x:p.x+460*cos(a),y:p.y+460*sin(a)}
+  let wall=obstruction(p,end)
+  if(wall){
+   let reach=max(0,dist(wall)-24)
+   end={x:p.x+reach*cos(a),y:p.y+reach*sin(a)}
+  }
+  return [snapshot(p),end]
+ }
+ function release(){
+  let m=anchor()
+  if(!m)return []
+  let group=route(m)
+  marks.delete(m)
+  burst={path:points(group),at:time,targets:group.map(snapshot)}
+  effect(p,0,color(),.62,label()+(group.length>1?' ×'+group.length:''))
+  soundFx(p.k?3200:720,p.k?640:46,.38,.42)
+  return group
+ }
+ // Project world geometry each frame so the effect stays attached while strafing.
+ function paint(){
+  let root=anchor(),ready=cd[2]<=0&&p.mp>=spellCost(),tint=color()
+  g.save()
+  g.lineJoin='round';g.lineCap='round'
+  function line(pts,width,c){
+   g.beginPath();g.moveTo(...pts[0])
+   for(let i=1;i<pts.length;i++)g.lineTo(...pts[i])
+   g.lineWidth=width;g.strokeStyle=c;g.stroke()
+  }
+  if(root&&ready){
+   g.globalAlpha=.91;g.setLineDash([7,5])
+   line(points(route(root)).map(v=>place(v.x,v.y,5)),1.9,tint)
+   g.setLineDash([]);g.globalAlpha=1
+  }
+  for(const m of mobs){
+   let a=marks.get(m)
+   if(!alive(m)||!a||a.until<=time)continue
+   const [x,y]=place(m.x,m.y,7),r=m===root?14:10
+   g.save();g.translate(x,y+13)
+   g.globalAlpha=a.ready?1:.67
+   const glyph=[[0,-r],[r*.68,0],[0,r],[-r*.68,0],[0,-r]]
+   line(glyph,4,'#1c1014');g.fillStyle='#100f19';g.fill()
+   line(glyph,1.6,tint)
+   if(a.ready){
+    line([[0,-6],[4,0],[0,6],[-4,0],[0,-6]],1,'#fff7d1');g.fillStyle=m===root?'#fff9dd':tint;g.fill()
+    g.beginPath();g.arc(0,0,r+3,-1.57,-1.57+6.28*(a.until-time)/4);g.strokeStyle=tint;g.stroke()
+   }
+   g.restore()
+  }
+  if(burst&&time-burst.at<.47){
+   let q=(time-burst.at)/.47
+   g.globalAlpha=1-q*q
+   g.globalCompositeOperation='lighter'
+   let path=burst.path.map(v=>place(v.x,v.y,p.k?29:8))
+   for(let i=1;i<path.length;i++){
+    let [x,y]=path[i-1],[u,v]=path[i],dx=u-x,dy=v-y,len=max(1,hypot(dx,dy)),spine=[[x,y]]
+    for(let j=1;j<12;j++){
+     let offset=sin(j*j*2.31+i*3.3)*(p.k?11:3)*(reduced?.35:1)
+     spine.push([x+dx*j/12-dy/len*offset,y+dy*j/12+dx/len*offset])
+    }
+    spine.push([u,v])
+    if(!reduced){
+     for(let j=1;j<12;j++){
+      let [a,b]=spine[j],side=j%2?-1:1
+      if(p.k&&j%3===1){
+       let w=side*(9+j)*sin(q*3.14)
+       line([[a,b],[a-dy/len*w,b+dx/len*w],[a-dy/len*w*1.5+dx/len*9,b+dx/len*w*1.5+dy/len*9]],1.3,tint+'c0')
+      }else if(!p.k){
+       let h=(15+17*sin(j*13.4)**2)*sin(q*3.14)
+       g.fillStyle='#ff6d2366';g.beginPath();g.moveTo(a-9,b+2)
+       g.quadraticCurveTo(a+side*12,b-h*.37,a+side*9,b-h)
+       g.lineTo(a+8,b+2);g.fill()
+       line([[a,b-q*44],[a+side*4,b-q*44-6]],1.6,'#ffb53f')
+      }
+     }
+    }
+    if(!reduced){line(spine,32*(1-q)+2,tint+'30');line(spine,14*(1-q)+2,tint+'88')}
+    line(spine,4*(1-q)+1,tint);line(spine,1.6,'#fff6cb')
+   }
+   for(let v of burst.targets){
+    let [x,y]=place(v.x,v.y,6)
+    for(let j=-1;j<=1;j++){
+     let h=(j===0?59:42-9*M.abs(j))*sin(M.PI*(.12+q*.86))
+     g.beginPath();g.moveTo(x+j*6-4,y);g.lineTo(x+j*15,y-h);g.lineTo(x+j*6+5,y-3)
+     g.fillStyle=tint+'80';g.fill();g.strokeStyle='#fff5ce';g.lineWidth=1;g.stroke()
+    }
+   }
+  }
+  g.restore()
+ }
+ return {mark,reset,anchor,release,paint,label,route}
+})()
+function spellCost(){return (p.rune===2?15:30)+(p.dawns?currentSpell().cost:0)}
+
 const HeroForm=(()=>{
 // Original class-specific design language shared by the skinned and Classic renderers.
 // Panels use x/lateral, y/height, z/forward in local bone space.
@@ -5551,7 +5704,7 @@ panel.addEventListener('keydown',e=>{
 })
 function audioSettings(){show('<h2>Audio settings</h2><p>Sound cues help identify enemy attacks. Choose a comfortable volume; visual warnings remain available.</p>'+[0,.25,.5,.75,1].map(v=>'<button aria-pressed="'+(v===audioLevel)+'" onclick="setAudioLevel('+v+')">'+(v===0?'Mute':Math.round(v*100)+'%')+'</button>').join('')+'<button onclick="menu()">Back</button><button onclick="resume()">Resume</button>')}
 function setAudioLevel(v){audioLevel=v;sound=v>0;try{localStorage.setItem('ashAudio',String(v))}catch{};audioSettings();if(sound)beep(440)}
-function help(){show('<h2>How to play</h2><p><b>Start here:</b> choose your weapon in Hero → Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Recover missed items in Hero → Pack → Lost loot. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
+function help(){show('<h2>How to play</h2><p><b>Break the seal</b> · Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero → Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Recover missed items in Hero → Pack → Lost loot. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
 const life=()=> (p.k?100:150)+12*(p.l-1)+20*p.t[1]+6*p.gear[1]+9*bonus(1),power=()=> (p.k?17:25)+3*p.l+4*p.gear[0]+5*p.t[0]+3*rank()+2*p.trials+3*bonus(0),need=()=>50+p.l*20,points=()=>p.l-1-p.t.reduce((a,b)=>a+b,0),cost=i=>20+10*p.gear[i]
 let menuPage='character'
 function menuCard(label,detail,action){return '<div class="pause-card"><button onclick="'+action+'">'+label+'</button><p>'+detail+'</p></div>'}
@@ -5655,7 +5808,7 @@ function projectiles(dt){
   let m=mobs.find(e=>e.hp>0&&!(e.arrival>0)&&!s.touched.includes(e)&&dist(e,s)<30)
   if(!m)continue
   s.touched.push(m)
-  hit(m,power()*(learned(0)?1.2:1)*(s.split?.55:1)*(s.surge?2:1)*s.scale,s.surge,s.contactKind)
+  hit(m,power()*(learned(0)?1.2:1)*(s.split?.55:1)*(s.surge?2:1)*s.scale,s.surge,s.contactKind,!s.split,s.surge)
   if(s.mana)p.mp=min(100,p.mp+s.mana)
   effect(m,s.bullet?20:32,s.bullet?'#ffbc67':'#8defff')
   if(--s.pierce<=0)s.t=0
@@ -6265,6 +6418,9 @@ function strike(){
  if(q.area){
  let s=p.dawns?currentSpell():null,radius=(rank()>=3?230:196)+(learned(3)?55:0)+(s?.radius||0)
  let targets=mobs.filter(e=>e.hp>0&&!(e.arrival>0)&&dist(e)<radius&&!obstruction(p,e))
+ let linked=Resonance.release()
+ let local=new Set(targets)
+ for(let e of linked)if(!local.has(e))targets.push(e)
  let lit=s&&targets.length>0
  if(lit){
  let tint=pathsOfLight[p.light][2];p.hp=min(life(),p.hp+life()*s.heal)
@@ -6272,7 +6428,9 @@ function strike(){
  if(s.ward)craftWardUntil=time+s.ward
  effect(p,0,tint,.84,s.name);effect(p,105,tint,.54)
  }
- effect(p,radius,color,.5);for(let e of targets){hit(e,power()*2.3*(lit?s.damage:1)*(learned(2)?1.35:1),false,CombatArt.profileKey(p.k,p.style,true));if(p.k)e.slow=3}return}
+ effect(p,radius,color,.5);for(let e of targets){let scale=local.has(e)?2.3:0
+ if(linked.includes(e))scale+=(e===linked[0]?1.25:.85)+(local.has(e)?0:1)
+ hit(e,power()*scale*(lit?s.damage:1)*(learned(2)?1.35:1),false,CombatArt.profileKey(p.k,p.style,true));if(p.k)e.slow=3}return}
  let angle=q.angle
  if(p.k||gun()){if(q.enemy?.hp>0)angle=atan2(q.enemy.y-p.y,q.enemy.x-p.x)
  launch(angle,surge)
@@ -6287,7 +6445,7 @@ function strike(){
  let spin=surge||unique(0)||(twins()||rank()>=1)&&combo%3===0;effect(p,spin?144:112,color,.24);if(!spin)fx.at(-1).arc=angle
  for(let e of mobs)if(e.hp>0&&!obstruction(p,e)&&(spin?dist(e)<144:dist(e)<112&&cos(atan2(e.y-p.y,e.x-p.x)-angle)>-.2)){
  let bash=buckler()&&combo%3===0
- hit(e,power()*stance()[4]*(!p.k&&p.style===0&&relicBound()?1.08:1)*(learned(0)?1.2:1)*(combo%3===0?1.45:1)*(surge?2:1),surge||bash)
+ hit(e,power()*stance()[4]*(!p.k&&p.style===0&&relicBound()?1.08:1)*(learned(0)?1.2:1)*(combo%3===0?1.45:1)*(surge?2:1),surge||bash,undefined,true,surge)
  if(bash&&e.hp>0&&e.type!==4&&e.arrival<=0){e.cast=null;e.guard=0;e.wait=max(e.wait,.8);e.stun=time+.44;effect(e,29,'#fff1bc',.25)}
  }
  }}
@@ -6297,7 +6455,7 @@ function act(i){
  if(i===1){evade={x:p.x,y:p.y,time};buffer=null;swing=0;direction=speed>.1?atan2(vy,vx):face;remember("rolls",{x:cos(direction),y:sin(direction)});dash=.235;shield=.38;cd[1]=(p.charm===1?1.25:1.65)*(learned(4)?.75:1)*(unique(2)?.5:1);if(learned(5)){if(p.k)p.mp=min(100,p.mp+18);else p.hp=min(life(),p.hp+8)}target=null;queued=null;effect(p,48,'#a7dfff');beep(235);return}
  if(queued||dash>0||swing>.17)return
  let m=target?.hp>0&&!(target.arrival>0)?target:mobs.filter(m=>m.hp>0&&!(m.arrival>0)&&dist(m)<range()+45&&!obstruction(p,m)).sort((a,b)=>dist(a)-dist(b))[0]
- if(i===2){let cost=(p.rune===2?15:30)+(p.dawns?currentSpell().cost:0);if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
+ if(i===2){let cost=spellCost();if(p.mp<cost)return;p.mp-=cost;cd[2]=3.2;special=.42;beep(143)}
  else{if(m&&dist(m)<range()+45){face=atan2(m.y-p.y,m.x-p.x);focus=m}
  cd[3]=max(twins()?.26:.29,stance()[3]*(!p.k&&p.style===1&&relicBound()?.92:1)/(1+p.t[2]*.12))+(gun()&&combo%3===2?(relicBound()?.55:.7):0);if(!gun())soundFx(...CombatArt.profile(CombatArt.profileKey(p.k,p.style)).wind)}
  remember("moves",{skill:i});swing=ATTACK_DURATION;if(i===3)combo++;queued={enemy:m,angle:face,area:i===2}
@@ -6434,11 +6592,12 @@ function hudText(){
  if(opening)goal.innerHTML='<small>First hunt · Sunfall</small><b>'+opening.title+'</b><span>'+opening.hint+'</span>'+(gun()?'<span>Rounds '+(combo>0&&combo%3===0&&cd[3]>0?'Reloading':'◆'.repeat(3-combo%3)+'◇'.repeat(combo%3))+'</span>':'')
  jobtext.textContent=jobs.some((_,i)=>ready(i))?'◆ Forge now':p.charm?jobs[p.charm-1][3]:'Contracts'
  bag.textContent='☰ Hero'+(points()+unspent()?' +'+(points()+unspent()):'')
- ;[...actions.children].forEach((b,i)=>{b.classList.toggle("primed",i===3&&riposte>0);b.style.opacity=cd[i]>0?.62:1;b.lastChild.textContent=cd[i]>.1?(i===3&&gun()&&combo%3===0?'Reload':cd[i].toFixed(1)):(i===3?(riposte?'Counter':stance()[1]):skills[p.k][i])+(i?'':' '+p.flask)})
+ let empowered=Resonance.anchor()&&cd[2]<=0&&p.mp>=spellCost()
+ ;[...actions.children].forEach((b,i)=>{b.classList.toggle("primed",i===3&&riposte>0);b.classList.toggle("resonant",i===2&&!!empowered);b.style.opacity=cd[i]>0?.62:1;b.lastChild.textContent=cd[i]>.1?(i===3&&gun()&&combo%3===0?'Reload':cd[i].toFixed(1)):(i===3?(riposte?'Counter':stance()[1]):i===2&&empowered?Resonance.label():skills[p.k][i])+(i?'':' '+p.flask)})
 }
 function bar2(v,m,col,s){return '<div class=bar style="background:linear-gradient(90deg,'+col+' '+100*v/m+'%,#050609db 0)">'+s+'</div>'}
 function effect(a,r,color,t=.35,label=''){fx.push({x:a.x,y:a.y,r,color,t,max:t,label})}
-function hit(m,amount,counter=false,kind){if(m.hp<=0||m.arrival>0)return
+function hit(m,amount,counter=false,kind,weapon=false,perfect=false){if(m.hp<=0||m.arrival>0)return
  if(counter&&m.type===2&&m.guard>time){m.guard=0;m.cast=null;m.wait=1.25;effect(m,46,'#96eaff',.4,'Guard broken')}
  let crit=random()<.16+.04*aff(0),n=M.round(amount*(learned(1)&&(p.k?m.slow>0:m.hp<m.max*.35)?1.5:1)*(m.guard>time?.32:1)*(p.charm===4?1.18:1)*(crit?1.8:1)*(p.rune===1?1.35:1));if(onTrail()&&!m.echo&&!(p.trail.resolved&(p.trail.second?2:1))&&mobs.filter(e=>e.hp>0).length===1&&n>=m.hp){
   if(!(m.sealedUntil>time)){effect(m,0,'#ffca82',.55,'Storm ward');m.sealedUntil=time+.7}
@@ -6453,7 +6612,7 @@ function hit(m,amount,counter=false,kind){if(m.hp<=0||m.arrival>0)return
   if(!(m.sealedUntil>time)){effect(m,0,'#f9d99e',.65,'Seal ward · Read the next attack');m.sealedUntil=time+.8}
   n=m.hp-1;if(n<=0)return
  }
- m.hp-=n;impact(m,crit,kind);m.aggro=time+5;focus=m;m.hit=.12;if(p.k)m.slow=1.4;p.hp=min(life(),p.hp+(p.rune===0?3:0)+2*aff(1))
+ m.hp-=n;if(weapon&&n>0)Resonance.mark(m,perfect);impact(m,crit,kind);m.aggro=time+5;focus=m;m.hit=.12;if(p.k)m.slow=1.4;p.hp=min(life(),p.hp+(p.rune===0?3:0)+2*aff(1))
 effect(m,0,crit?'#ffce54':'#fff',.55,n+(crit?'!':''))
 if(m.hp>0)return
 if(inAbyss()&&m.abyss){abyssVictory(m);return}
@@ -6918,7 +7077,7 @@ if(steering){
  let [ax,ay]=place(p.x,p.y),ang=atan2(steering.y-ay,steering.x-ax)
  g.save();g.translate(ax,ay);g.rotate(ang);g.translate(38,0);g.strokeStyle='#ffdd90';g.lineWidth=2;g.beginPath();g.moveTo(-5,-5);g.lineTo(1,0);g.lineTo(-5,5);g.stroke();g.restore()
 }
-warnings();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt()
+Resonance.paint();warnings();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt()
 if(time-lastUI>.085){lastUI=time;hudText()}
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.

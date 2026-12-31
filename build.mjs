@@ -14,5 +14,5 @@ const abyss = "const AbyssRules=(()=>{\n"+read('godfall-rules.js')+"\nreturn {EN
 const html = source.replace(/\b(ART|SMITHART|SPRITES|GROUND|VALETEX|MASTERART|MOSSTEX|BEASTART)\b/g, key => {
  if(!assets[key]?.startsWith('data:image/webp;base64,')) throw Error('Missing '+key)
  return assets[key]
-}).replace('ENGINEJS',()=>engine).replace('TRAILRULES',()=>read('frontier.js')).replace('STARRULES',()=>read('observatory.js')).replace('ARCHIVERULES',()=>archive).replace('CRAFTINGRULES',()=>crafting).replace('BRIARART',()=>briar).replace('COMBATART',()=>combat).replace('HEROFORM',()=>heroForm).replace('ABYSSRULES',()=>abyss).replace('ABYSSRUNTIME',()=>read('godfall.js'))
+}).replace('ENGINEJS',()=>engine).replace('TRAILRULES',()=>read('frontier.js')).replace('STARRULES',()=>read('observatory.js')).replace('ARCHIVERULES',()=>archive).replace('CRAFTINGRULES',()=>crafting).replace('BRIARART',()=>briar).replace('RESONANCECODE',()=>read('resonance.js')).replace('COMBATART',()=>combat).replace('HEROFORM',()=>heroForm).replace('ABYSSRULES',()=>abyss).replace('ABYSSRUNTIME',()=>read('godfall.js'))
 writeFileSync('index.html',html)
