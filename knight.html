@@ -368,6 +368,7 @@ function soundFx(freq, end, decay, volume, pan = 0) {
 }
 function impact(m, critical, kind2 = CombatArt.profileKey(p.k, p.style)) {
   let angle = atan2(m.y - p.y, m.x - p.x), look = CombatArt.profile(kind2);
+  if (!reduced) m.contact = { at: time, x: m.x, y: m.y, z: m.type === 5 ? 22 : 45, angle, critical, kind: kind2 };
   for (let j = 0; j < (reduced ? 2 : critical ? 15 : 8) && embers.length < 110; j++) {
     let a = angle + sin(j * 132 + time) * 1.73, u = (74 + 95 * random()) * (critical && !reduced ? 1.28 : 1);
     embers.push({ x: m.x, y: m.y, z: m.type === 5 ? 22 : 51, vx: u * cos(a), vy: u * sin(a), vz: 80 + 150 * random(), t: 0.23 + 0.23 * random(), color: look.color, core: look.core, length: look.length, width: look.width, shape: look.shape });
@@ -447,7 +448,52 @@ function dodgeCue() {
   if (prompt && button.lastChild.textContent !== "NOW") button.lastChild.textContent = "NOW";
   else if (!prompt && button.lastChild.textContent === "NOW") button.lastChild.textContent = skills[p.k][1];
 }
+function contactArt() {
+  if (reduced) return;
+  for (const m of mobs) {
+    let edge2 = function(a, len, width) {
+      g.save();
+      g.rotate(a);
+      g.beginPath();
+      g.moveTo(-len * 0.5, 0);
+      g.lineTo(0, -width);
+      g.lineTo(len * (0.65 + t), 0);
+      g.lineTo(0, width);
+      g.closePath();
+      g.fillStyle = look.core;
+      g.fill();
+      g.restore();
+    };
+    var edge = edge2;
+    const c2 = m.contact;
+    if (!c2 || time - c2.at >= 0.15) continue;
+    const t = (time - c2.at) / 0.15, [x, y] = place(c2.x, c2.y, c2.z);
+    if (x < -70 || x > W + 70 || y < -70 || y > H + 70) continue;
+    const [u, v] = place(c2.x + cos(c2.angle) * 24, c2.y + sin(c2.angle) * 24, c2.z);
+    const look = CombatArt.profile(c2.kind), r = clamp(hypot(u - x, v - y), 13, 31) * (c2.critical ? 1.3 : 1);
+    g.save();
+    g.translate(x, y);
+    g.rotate(atan2(v - y, u - x));
+    g.globalAlpha = (1 - t) ** 2;
+    glow(0, 0, r, look.color + "88");
+    if (c2.kind === "shield" || look.shape === "ring") {
+      g.strokeStyle = look.core;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(0, 0, r * (0.34 + t), -1.45, 1.45);
+      g.stroke();
+    } else if (look.shape === "shard") {
+      for (let j = -1; j <= 1; j++) edge2(j * 0.68, r * (j ? 0.72 : 1.36), 2.3);
+    } else if (c2.kind === "pistol") edge2(0, r * 1.65, 1.7);
+    else {
+      edge2(0.96, r * 1.45, 2.1);
+      if (c2.kind === "twins") edge2(-0.96, r * 1.35, 1.8);
+    }
+    g.restore();
+  }
+}
 function battlePaint() {
+  contactArt();
   g.save();
   if (!reduced && wince > 0) {
     let tint = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, hypot(W, H) * 0.5);
@@ -4504,6 +4550,25 @@ function saltSpawn() {
     }
   });
 }
+function breakerCast(x, y, angle, second) {
+  const duration = second ? 0.84 : 1.16;
+  const spots = Array.from({ length: 7 }, (_, i) => ({
+    x: x + cos(angle) * (i - 3) * 48,
+    y: y + sin(angle) * (i - 3) * 48,
+    r: 39
+  }));
+  return {
+    x,
+    y,
+    angle,
+    spots,
+    second,
+    breaker: true,
+    duration,
+    t: duration,
+    label: second ? "Return wave \xB7 Move off line" : "Crosscurrent \xB7 Step aside"
+  };
+}
 function tideFight(m, dt) {
   m.hit -= dt;
   m.slow -= dt;
@@ -4512,6 +4577,24 @@ function tideFight(m, dt) {
     let a = m.cast;
     steer(m, 0, 0, 0, dt);
     if ((a.t -= dt) > 0) return;
+    if (a.breaker) {
+      const attempt = evade;
+      dodgeTest(m, a.spots);
+      if (attempt && !evade) m.breakerCounter = true;
+      if (a.spots.some((z) => dist(z) < z.r)) damage(23 * m.force, m);
+      for (const z of a.spots) effect(z, z.r, "#80dbea", 0.26);
+      if (!a.second) {
+        m.cast = breakerCast(a.x, a.y, a.angle + M.PI / 2, true);
+        soundFx(370, 190, 0.2, 0.14);
+      } else {
+        m.cast = null;
+        m.wait = 2.55;
+        m.openUntil = time + 1.65;
+        if (m.breakerCounter) Resonance.mark(m, true);
+        m.breakerCounter = false;
+      }
+      return;
+    }
     dodgeTest(m, [a]);
     const d = dist(a);
     if (d < a.r && d >= (a.inner || 0)) damage((a.inner ? 25 : 31) * m.force, m);
@@ -4530,6 +4613,15 @@ function tideFight(m, dt) {
     return;
   }
   if (m.wait <= 0 && dist(m) < 345) {
+    if (m.hp < m.max * 0.5 && !m.lastBreaker) {
+      m.lastBreaker = true;
+      m.breakerCounter = false;
+      m.cast = breakerCast(p.x, p.y, atan2(p.y - m.y, p.x - m.x), false);
+      soundFx(165, 380, 0.36, 0.17);
+      steer(m, 0, 0, 0, dt);
+      return;
+    }
+    m.lastBreaker = false;
     const duration = m.hp < m.max * 0.5 ? 1.04 : 1.3;
     m.cast = { x: p.x, y: p.y, r: 155, inner: 69, duration, t: duration, label: "High tide \xB7 Hold the eye" };
     soundFx(230, 520, 0.22, 0.18);
@@ -4577,9 +4669,50 @@ function saltClassic() {
   circle(0, meridianY, 193, "#192935e0");
   g.restore();
 }
+function breakerArt(a) {
+  const r = a.spots[0].r, cut = M.acos(dist(a.spots[0], a.spots[1]) / (2 * r));
+  const urgency = clamp(1 - a.t / a.duration, 0, 1);
+  g.save();
+  g.lineJoin = "round";
+  g.beginPath();
+  function arc(i, from, to) {
+    const z = a.spots[i];
+    for (let n = 0; n <= 12; n++) {
+      const theta = a.angle + from + (to - from) * n / 12;
+      g.lineTo(...place(z.x + cos(theta) * r, z.y + sin(theta) * r, 3));
+    }
+  }
+  arc(0, cut, 2 * M.PI - cut);
+  for (let i = 1; i < 6; i++) arc(i, M.PI + cut, 2 * M.PI - cut);
+  arc(6, M.PI + cut, 3 * M.PI - cut);
+  for (let i = 5; i > 0; i--) arc(i, cut, M.PI - cut);
+  g.closePath();
+  g.fillStyle = a.second ? "#c02a345a" : "#e84a1b44";
+  g.fill();
+  g.lineWidth = 4;
+  g.strokeStyle = "#390e19cc";
+  g.stroke();
+  g.lineWidth = 2;
+  g.strokeStyle = urgency > 0.75 ? "#fff3c4" : "#ff9663";
+  g.stroke();
+  const dx = cos(a.angle), dy = sin(a.angle);
+  for (const z of [a.spots[1], a.spots[3], a.spots[5]]) for (const sign of [-1, 1]) {
+    g.beginPath();
+    for (const j of [-1, 0, 1]) {
+      const d = sign * ((reduced ? 17 : 10 + urgency * 11) + (j ? 0 : 9));
+      g.lineTo(...place(z.x + j * 9 * dx - d * dy, z.y + j * 9 * dy + d * dx, 4));
+    }
+    g.strokeStyle = "#ffe5bc";
+    g.stroke();
+  }
+  g.restore();
+}
 function saltArt() {
-  var _a;
-  if (!p.vale || duel || crypt() || p.y < 740 || M.abs(p.x) > 850) return;
+  var _a, _b;
+  if (!p.vale || duel || crypt()) return;
+  if (p.y < 740 || M.abs(p.x) > 850) return;
+  const tide = mobs.find((e) => e.tidekeeper && e.hp > 0);
+  if ((_a = tide == null ? void 0 : tide.cast) == null ? void 0 : _a.breaker) breakerArt(tide.cast);
   g.save();
   g.lineWidth = 1.6;
   for (let r of [56, 62, 119, 172, 180]) outline(0, meridianY, r, r === 172 ? "#7bded6" : "#b89860bc", null, 0, 2 * M.PI, 3);
@@ -4591,7 +4724,7 @@ function saltArt() {
     g.fillStyle = major ? "#bb9c60a6" : "#b4e3d59a";
     g.fill();
   }
-  const m = mobs.find((e) => e.tidekeeper && e.hp > 0);
+  const m = tide;
   if (m && dist(m) < 430) {
     const [x, y] = place(m.x, m.y, 143);
     if (y > -170 && y < H + 130) {
@@ -4599,8 +4732,21 @@ function saltArt() {
       g.font = "bold 13px Georgia";
       g.strokeStyle = "#08121b";
       g.lineWidth = 4;
-      let label = ((_a = m.cast) == null ? void 0 : _a.label) || "Vesper \xB7 Tidekeeper";
-      const u = clamp(x, 99, W - 99), v = clamp(y, H > 490 ? 110 : 101, H - 120);
+      let label = ((_b = m.cast) == null ? void 0 : _b.label) || "Vesper \xB7 Tidekeeper";
+      const u = clamp(x, 99, W - 99);
+      const top = W > 750 ? 110 : H < 470 ? 138 : 207;
+      const v = clamp(y, top, max(top, H - 120));
+      if (m.cast || m.openUntil > time) {
+        const f = m.cast ? 1 - m.cast.t / m.cast.duration : (m.openUntil - time) / 1.65;
+        if (!m.cast) label = "Next weapon hit +50%";
+        const w = min(196, W - 12), left = clamp(u, w / 2 + 5, W - w / 2 - 5) - w / 2;
+        g.fillStyle = "#070f18ed";
+        g.fillRect(left, v - 16, w, 25);
+        g.fillStyle = "#54483f";
+        g.fillRect(left + 4, v + 4, w - 8, 3);
+        g.fillStyle = m.cast ? "#ffb472" : "#80fbea";
+        g.fillRect(left + 4, v + 4, (w - 8) * clamp(f, 0, 1), 3);
+      }
       g.strokeText(label, u, v);
       g.fillStyle = m.cast ? "#fff1b9" : "#a5fff5";
       g.fillText(label, u, v);
@@ -5146,7 +5292,7 @@ function overlay() {
     g.textAlign = "center";
     g.fillStyle = "#ffeacc";
     g.font = focus.elite && W < 470 ? "12px Georgia" : "14px Georgia";
-    g.fillText(((_a = focus.cast) == null ? void 0 : _a.label) && !duel ? focus.cast.label : (duel ? masters[duel.style] : focus.divine ? focus.divine : focus.abyss ? focus.name : focus.type === 4 && focus.hp < focus.max * 0.5 ? "Enraged" : focus.tidekeeper ? "Vesper" : (focus.elite ? "Stormbound " : "") + titles[focus.type]) + "  \xB7  Lv " + (focus.level + 1) + "  \xB7  " + M.ceil(focus.hp) + " HP", W / 2, y2 + 18);
+    g.fillText(((_a = focus.cast) == null ? void 0 : _a.label) && !duel && !focus.tidekeeper ? focus.cast.label : (duel ? masters[duel.style] : focus.divine ? focus.divine : focus.abyss ? focus.name : focus.type === 4 && focus.hp < focus.max * 0.5 ? "Enraged" : focus.tidekeeper ? "Vesper" : (focus.elite ? "Stormbound " : "") + titles[focus.type]) + "  \xB7  Lv " + (focus.level + 1) + "  \xB7  " + M.ceil(focus.hp) + " HP", W / 2, y2 + 18);
     g.textAlign = "left";
   }
   let d = null, closest = Infinity;
@@ -5423,6 +5569,12 @@ function hit(m, amount, counter = false, kind2, weapon = false, perfect = false)
     }
     n = m.hp - 1;
     if (n <= 0) return;
+  }
+  if (m.tidekeeper && m.openUntil > time && weapon && n > 0) {
+    n = M.round(n * 1.5);
+    m.openUntil = 0;
+    effect(m, 46, "#8bfceb", 0.32, "Tide broken");
+    soundFx(670, 116, 0.23, 0.19);
   }
   m.hp -= n;
   if (weapon && n > 0) Resonance.mark(m, perfect);
@@ -6201,7 +6353,7 @@ function scene3() {
   }
   for (let a of fields) outline(a.x, a.y, a.r, "#b6e55f", "#8ce21655");
   if (target) outline(target.x, target.y, 18, "#ffd880");
-  for (let m of arr) if (m.cast && !m.vael && !m.cast.eclipse && !huntFoe(m)) for (let z of m.cast.spots || [m.cast]) {
+  for (let m of arr) if (m.cast && !m.cast.breaker && !m.vael && !m.cast.eclipse && !huntFoe(m)) for (let z of m.cast.spots || [m.cast]) {
     let { x, y, r, inner = 0 } = z;
     outline(x, y, r, "#ff8762", "#ff251536", 0, 6.283, 3, inner);
     outline(x, y, inner + (r - inner) * (1 - m.cast.t / m.cast.duration), "#ffc783");
@@ -6456,7 +6608,7 @@ function draw() {
       for (let a of fields) circle(a.x, a.y, a.r, "#8bdd2477");
     }
     if (target) circle(target.x, target.y, 15, "#ffdf99", false);
-    for (let m of mobs) if (m.hp > 0 && m.cast && !m.vael && !m.cast.eclipse && !huntFoe(m)) danger(m.cast);
+    for (let m of mobs) if (m.hp > 0 && m.cast && !m.vael && !m.cast.eclipse && !huntFoe(m) && !m.cast.breaker) danger(m.cast);
     for (let m of fallenBodies) if (huntFoe(m) || regionalFoe(m) || m.divine) {
       g.save();
       g.translate(m.x, m.y);
