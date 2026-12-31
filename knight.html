@@ -114,6 +114,23 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
 #orders.first-hunt-link{top:181px}
 @media(max-height:520px){#orders.first-hunt-link{top:10px}}
 @media(max-width:440px) and (min-height:521px){#orders.first-hunt-link{top:181px}}
+#goal.first-hunt{top:96px;left:12px;width:min(235px,61vw);border:1px solid #a7895266;border-left:3px solid #edc181;background:linear-gradient(110deg,#100f10f5,#151318cf);text-shadow:none}
+#goal.first-hunt b{font-size:15px;margin:2px 0 4px}
+#goal.first-hunt span{font-size:13px;color:#faf0dd}
+#goal.first-hunt small{color:#ebc381;letter-spacing:.14em}
+#orders.first-hunt-link{top:207px}
+#actions button.evade-now{outline:3px solid #fff4cd;outline-offset:3px;background:#68421d}
+#actions button.evade-now i{color:#fff;font-weight:bold;letter-spacing:1px}
+#actions button:focus-visible,#bag:focus-visible,#orders:focus-visible{outline:3px solid #b6efff;outline-offset:3px}
+#hud.opening #notice{font:600 14px Georgia;top:auto;bottom:calc(50% - 114px);pointer-events:none}
+#hud.opening #notice:empty{display:none}
+@media(max-height:560px){
+ #goal.first-hunt{width:min(215px,32vw);padding:6px 8px;top:95px}
+ #goal.first-hunt span{font-size:12px}
+ #hud.opening #notice{top:7px;bottom:auto;left:37%;width:39%;font-size:13px}
+}
+@media(max-width:360px){#goal.first-hunt{left:8px;padding:7px;width:62vw}#orders.first-hunt-link{top:213px}}
+@media(max-width:600px) and (max-height:440px){#goal.first-hunt small{display:none}#goal.first-hunt{top:94px;width:37vw}#goal.first-hunt b{font-size:13px}}
 </style>
 <section id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><article><h2 id="recoveryTitle">Game paused safely</h2><p>A frame could not complete. Autosave is stopped to protect your last saved hero.</p><p id="recoverDetail">No saved data was cleared.</p><button onclick="safeBackup()">Download last saved hero</button><button onclick="safeReload()">Retry in Classic mode</button><button onclick="location.reload()">Reload this version</button></article></section><div id="starting" role="status" style="position:fixed;inset:0;background:#10151f;color:#ffdda3;z-index:1000;display:grid;place-content:center;padding:24px">
 <h2>Cinder Knight</h2><span id="stage">Opening Sunfall…</span><noscript>JavaScript is disabled. Enable it to play.</noscript></div>
@@ -131,7 +148,7 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
  setTimeout(function(){if(!box.hidden&&!box.querySelector('button'))problem('Still waiting for the first frame')},12000)
 })()
 </script><canvas id=depth></canvas><canvas id=c></canvas>
-<div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
+<div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=huntSpeech role="status" aria-atomic="true" style="position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden"></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
 <div id=home><button type="button" class="portrait" aria-label="Choose the knight portrait" onclick="openHero(0)"></button><button type="button" class="portrait" aria-label="Choose the mage portrait" onclick="openHero(1)"></button><h1>ASHVEIL</h1><div class=cap>━━ ◆ &nbsp; First Light &nbsp; ◆ ━━</div><div id=classes></div><div><button class=link onclick="file.click()">Import save</button> ◆ <button class=link onclick="vault()">Save vault</button> ◆ <button class=link onclick="help()">How to play</button></div></div>
 <div id=modal hidden><article id=panel role="dialog" aria-modal="true" aria-label="Ashveil menu" tabindex="-1"></article></div>
 <input type=file id=file hidden accept=".json,application/json">
@@ -175,6 +192,10 @@ function clearCombat() {
 let reduced = true;
 try {
   reduced = localStorage.getItem("ashReduced") !== "0";
+} catch {
+}
+try {
+  if (localStorage.getItem("ashReduced") === null && matchMedia("(prefers-reduced-motion: reduce)").matches) reduced = true;
 } catch {
 }
 function toggleEffects() {
@@ -307,8 +328,20 @@ function command(i) {
     pressAttack();
     if (assisted && assisted === target) return;
   }
-  if (i > 1 && (queued || swing >= 0.17 || dash > 0 || cd[i] > 0 && cd[i] < 0.17)) buffer = { i, until: time + 0.18 };
-  else act(i);
+  if (i > 1 && (queued || swing >= 0.17 || dash > 0 || cd[i] > 0 && cd[i] < 0.17)) {
+    if (i === 2 || (buffer == null ? void 0 : buffer.i) !== 2) buffer = { i, until: time + (i === 2 ? 0.27 : 0.18) };
+  } else act(i);
+}
+function dodgeCue() {
+  let button = actions.children[1];
+  if (!button) return;
+  let prompt = !!closingThreat();
+  if (button.classList.contains("evade-now") !== prompt) {
+    button.classList.toggle("evade-now", prompt);
+    button.setAttribute("aria-label", skills[p.k][1] + (prompt ? " now" : ""));
+  }
+  if (prompt && button.lastChild.textContent !== "NOW") button.lastChild.textContent = "NOW";
+  else if (!prompt && button.lastChild.textContent === "NOW") button.lastChild.textContent = skills[p.k][1];
 }
 function battlePaint() {
   g.save();
@@ -781,9 +814,9 @@ const HeroForm = /* @__PURE__ */ (() => {
 const AbyssRules = /* @__PURE__ */ (() => {
   const ENTRY = { x: -650, y: 820 };
   const BOSSES = [
-    { name: "Vhal, the Stonebound", hall: "Barrow of the First Seal", hp: 310, damage: 25, level: 5, wait: 1.15, gold: 65, xp: 105, hint: "Leave the marked circle." },
-    { name: "Ilyr, the Hollow Warden", hall: "The Hollow Stair", hp: 490, damage: 34, level: 8, wait: 0.92, gold: 95, xp: 155, hint: "Stand inside the safe center when the ring forms." },
-    { name: "Aethrion, the Unmaking", hall: "Throne Beneath the Ash", hp: 760, damage: 43, level: 11, wait: 0.76, gold: 145, xp: 240, hint: "Read each attack: circle, inner sanctuary, cross." }
+    { name: "Vhal, the Stonebound", hall: "Barrow of the First Seal", hp: 1250, damage: 25, level: 5, wait: 1.15, gold: 65, xp: 105, hint: "Leave the marked circle." },
+    { name: "Ilyr, the Hollow Warden", hall: "The Hollow Stair", hp: 2650, damage: 36, level: 8, wait: 0.92, gold: 95, xp: 155, hint: "Stand inside the safe center when the ring forms." },
+    { name: "Aethrion, the Unmaking", hall: "Throne Beneath the Ash", hp: 5200, damage: 48, level: 11, wait: 0.76, gold: 145, xp: 240, hint: "Read each attack: circle, inner sanctuary, cross." }
   ];
   function freshAbyss() {
     return { v: 1, cleared: 0, claimed: false };
@@ -3974,9 +4007,10 @@ function act(i) {
     beep(235);
     return;
   }
-  if (queued || dash > 0 || swing > 0.17) return;
+  if (queued || dash > 0 || swing > 0.17 || i === 3 && (buffer == null ? void 0 : buffer.i) === 2 && cd[2] <= 0 && p.mp >= spellCost()) return;
   let m = (target == null ? void 0 : target.hp) > 0 && !(target.arrival > 0) ? target : mobs.filter((m2) => m2.hp > 0 && !(m2.arrival > 0) && dist(m2) < range() + 45 && !obstruction(p, m2)).sort((a, b) => dist(a) - dist(b))[0];
   if (i === 2) {
+    buffer = null;
     let cost2 = spellCost();
     if (p.mp < cost2) return;
     p.mp -= cost2;
@@ -4174,7 +4208,7 @@ function overlay() {
     g.fill();
     g.restore();
   }
-  if (focus && focus.hp > 0 && (duel || dist(focus) < 480)) {
+  if (focus && focus.hp > 0 && (duel || dist(focus) < 480) && !hud.classList.contains("opening")) {
     let width = min(focus.elite ? 315 : 260, W * 0.69), x2 = W / 2 - width / 2, y2 = W > 750 ? 20 : 155;
     if (H < 470) y2 = 85;
     if (crypt() && H < 470) y2 = W >= 750 ? 20 : 124;
@@ -4208,6 +4242,20 @@ function overlay() {
     g.restore();
   }
 }
+function openingRoad() {
+  return p.vale && !duel && !crypt() && !p.boss && p.kills <= 1 && p.l <= 2 && !p.night && p.x >= -300 && p.x <= 60 && p.y >= -180 && p.y <= 100;
+}
+function westPack(m) {
+  return m.home && m.type === 5 && m.id >= 1 && m.id <= 5 && p.vale && !duel && !crypt();
+}
+function closingThreat() {
+  if (!p.vale || duel || crypt() || cd[1] > 0 || dash > 0) return null;
+  for (let m of mobs) {
+    let a = m.cast;
+    if (m.hp > 0 && huntFoe(m) && a && !a.blocked && a.t > 0 && a.t <= 0.21 && (a.spots || [a]).some((z) => dist(z) < z.r) && !obstruction(m, p)) return m;
+  }
+  return null;
+}
 function firstHunt() {
   if (!p.vale || duel || crypt() || p.boss || p.kills > 1 || p.l > 2 || p.night) return null;
   let touch = matchMedia("(pointer: coarse)").matches;
@@ -4220,13 +4268,17 @@ function firstHunt() {
   let wolf = mobs.find((m) => m.id === 0 && m.hp > 0);
   if (!wolf) return { title: "Follow the old road", hint: "Leave the sanctuary toward the west.", point: { x: -185, y: -97 } };
   if (riposte > 0) return { title: "Counter now", hint: "Your next strike deals double damage.", point: wolf };
-  if (wolf.cast) return { title: "Read the attack", hint: touch ? "Use " + skills[p.k][1] + " as the ring closes." : "Press Space as the ring closes.", point: wolf };
+  if (wolf.cast) {
+    const key2 = touch ? skills[p.k][1] : "Space";
+    let hint = dist(wolf.cast) >= wolf.cast.r ? "Stay outside the ring." : cd[1] > 0 ? "Move out of the ring." : wolf.cast.t <= 0.21 ? key2 + " now for a counter!" : "Use " + key2 + " when the teeth close.";
+    return { title: "Read the attack", hint, point: wolf };
+  }
   if (dist(wolf) < 180) return { title: "Hunt the Briar Wolf", hint: touch ? "Tap the wolf or hold your attack." : "Click the wolf or hold J to attack.", point: wolf };
   return { title: "Follow the old road", hint: touch ? "Use the stick or tap the ground." : "Use WASD or click the ground.", point: wolf };
 }
 function firstHuntMarker() {
   let beat = firstHunt();
-  if (!beat || !beat.point) return;
+  if (!beat || !beat.point || beat.point.cast || beat.point.a) return;
   let [x, y] = place(beat.point.x, beat.point.y, 5), edge = x < 36 || x > W - 36 || y < 100 || y > H - 130;
   x = clamp(x, 26, W - 26);
   y = clamp(y, 110, H - 140);
@@ -4290,11 +4342,15 @@ function hudText() {
   if (p.night && !duel) goal.innerHTML += wounds ? '<br><b style="color:#ff9771">Wounds +' + 25 * wounds + "% \xB7 " + M.ceil(bleedUntil - time) + "s</b>" : "<br>\u25C6 Nightfall";
   if (duel) goal.innerHTML = "Trial " + duel.n + "<br>" + (((_a = focus == null ? void 0 : focus.cast) == null ? void 0 : _a.label) || "Watch the ground");
   let opening = firstHunt();
+  hud.classList.toggle("opening", !!opening);
   goal.classList.toggle("first-hunt", !!opening);
   orders.classList.toggle("first-hunt-link", !!opening);
   if (opening) goal.innerHTML = "<small>First hunt \xB7 Sunfall</small><b>" + opening.title + "</b><span>" + opening.hint + "</span>" + (gun() ? "<span>Rounds " + (combo > 0 && combo % 3 === 0 && cd[3] > 0 ? "Reloading" : "\u25C6".repeat(3 - combo % 3) + "\u25C7".repeat(combo % 3)) + "</span>" : "");
   jobtext.textContent = jobs.some((_, i) => ready(i)) ? "\u25C6 Forge now" : p.charm ? jobs[p.charm - 1][3] : "Contracts";
   bag.textContent = "\u2630 Hero" + (points() + unspent() ? " +" + (points() + unspent()) : "");
+  const instruction = opening ? opening.title + ". " + opening.hint : "";
+  const speech = document.getElementById("huntSpeech");
+  if (speech.textContent !== instruction) speech.textContent = instruction;
   let empowered = Resonance.anchor() && cd[2] <= 0 && p.mp >= spellCost();
   [...actions.children].forEach((b, i) => {
     b.classList.toggle("primed", i === 3 && riposte > 0);
@@ -4302,6 +4358,7 @@ function hudText() {
     b.style.opacity = cd[i] > 0 ? 0.62 : 1;
     b.lastChild.textContent = cd[i] > 0.1 ? i === 3 && gun() && combo % 3 === 0 ? "Reload" : cd[i].toFixed(1) : (i === 3 ? riposte ? "Counter" : stance()[1] : i === 2 && empowered ? Resonance.label() : skills[p.k][i]) + (i ? "" : " " + p.flask);
   });
+  dodgeCue();
 }
 function bar2(v, m, col, s) {
   return '<div class=bar style="background:linear-gradient(90deg,' + col + " " + 100 * v / m + '%,#050609db 0)">' + s + "</div>";
@@ -4571,6 +4628,10 @@ function foe(m, dt) {
   let wolf = m.type === 5, iron = m.type === 2;
   m.leapWait -= dt;
   m.blockWait -= dt;
+  if (m.home && m.id !== 0 && openingRoad() && !(m.aggro > time) && !m.cast && d > 92) {
+    steer(m, m.home.x - m.x, m.home.y - m.y, 85, dt);
+    return;
+  }
   if (!m.trial && (here() && !(m.aggro > time) || m.home && d > 345 && !(m.aggro > time) && !m.cast)) {
     m.cast = null;
     m.guard = 0;
@@ -4619,11 +4680,17 @@ function foe(m, dt) {
   } else if (m.trial && m.wait <= 0) {
     m.rush = null;
     plan(m);
+  } else if (wolf && d < 236 && d > 48 && westPack(m) && mobs.some((other) => other !== m && other.hp > 0 && westPack(other) && (other.cast || time - other.landed < 0.36) && dist(other) < 255)) {
+    const side = m.id % 2 ? 1 : -1, radial = clamp((d - 138) / 60, -1, 1);
+    v = m.slow > 0 ? 52 : 96;
+    x = x * radial - side * y;
+    y = y * radial + side * (p.x - m.x);
   } else if (wolf && d > 78 && d < 206 && m.leapWait <= 0 && !obstruction(m, p, 32)) {
     let z = { x: p.x + vx * 0.17, y: p.y + vy * 0.17 };
     collide(z, 35);
     if (obstruction(m, z, 32)) z = { x: p.x, y: p.y };
-    m.cast = { ...z, r: 57, t: 0.72, duration: 0.72, leap: true, label: "Pounce \xB7 Sidestep" };
+    let windup = m.id === 0 && m.home && openingRoad() && !p.kills ? 0.96 : 0.72;
+    m.cast = { ...z, r: 57, t: windup, duration: windup, leap: true, label: "Pounce \xB7 Sidestep" };
     m.leapWait = 3.5;
   } else if (iron && m.blockWait <= 0 && d < 168 && m.wait <= 0 && !obstruction(m, p, 32)) {
     m.guard = time + 0.68;
@@ -4711,6 +4778,27 @@ function warnings() {
       }
     }
     if (a.leap || a.bash) {
+      if (p.vale && !duel && !crypt()) {
+        const closing = a.t <= 0.21, gap = clamp((a.t - 0.21) / (a.duration - 0.21), 0, 1);
+        for (let s of [-1, 1]) {
+          let [tx, ty] = place(a.x + s * (a.r + 7 + gap * 39), a.y, 4);
+          g.save();
+          g.translate(tx, ty);
+          g.scale(s, 1);
+          g.beginPath();
+          g.moveTo(-5, 0);
+          g.lineTo(10, -10);
+          g.lineTo(6, 0);
+          g.lineTo(10, 10);
+          g.closePath();
+          g.strokeStyle = "#2c110b";
+          g.lineWidth = 3;
+          g.stroke();
+          g.fillStyle = closing ? "#fff3b0" : "#ff7645";
+          g.fill();
+          g.restore();
+        }
+      }
       let [x, y] = place(m.x, m.y, 4), [u, v] = place(a.x, a.y, 4), angle = atan2(v - y, u - x), d = hypot(v - y, u - x);
       g.save();
       g.translate(x, y);
@@ -5455,7 +5543,7 @@ function draw() {
   if (time - lastUI > 0.085) {
     lastUI = time;
     hudText();
-  }
+  } else dodgeCue();
 }
 const FRAME_MAX = 0.5, STEP_MAX = 0.02;
 let frameDropped = 0, runtimeFault = false;
