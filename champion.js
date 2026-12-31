@@ -191,27 +191,30 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  const talisman=new T.Mesh(new T.OctahedronGeometry(4),new T.MeshBasicMaterial({color:gem}))
  talisman.visible=!!focusTier;body.add(talisman)
  const ease=x=>(x=min(1,max(0,x)),x*x*(3-2*x))
- let poseClock=0,poseStride=stride,blendRun=0
+ let poseClock=0,poseStride=stride,blendRun=0,bank=0
  function pose(){
   const delta=max(0,min(.12,max(time-poseClock,Math.abs(stride-poseStride)/12.88)));poseClock=time;poseStride=stride;blendRun+=(speed-blendRun)*(1-Math.exp(-delta*18))
+  // Lean into direction changes with damped shoulders and a delayed cape.
+  const lateral=(sin(heading)*vx-cos(heading)*vy)/205
+  bank+=(max(-1,min(1,lateral))-bank)*(1-Math.exp(-delta*12))
   const beat=weaponBeat(swing),a=beat.phase,motion=CombatArt.motion(beat,p.k,p.style,special>0),
     slash=motion.twist,force=motion.reach,sign=combo%2?1:-1,
     run=blendRun,t=stride,step=cos(t)*run,roll=dash>0&&!mage?1-dash/.235:0,tuck=sin(PI*roll),
     pitch=.055+.24*run+.25*motion.weight+.46*tuck-.19*motion.recoil,twist=-step*.22+sign*slash*(mage?.24:.56),
     h=48-run*(2+1.65*cos(2*t))-motion.weight*4-10*tuck
   pelvis.position.set(1.25*step,h,motion.lead*.73-motion.recoil*5);pelvis.rotation.y=-step*.11
-  chest.rotation.set(pitch,twist,.035*step+.05*slash);chest.position.y=5+.43*sin(3*time)
-  neck.rotation.set(-pitch*.65+.045*sin(2*time),-.72*twist,.04*step)
-  cape.rotation.set(.12+.08*sin(time*4)+run*.24,-twist*.45,-.1*step)
+  chest.rotation.set(pitch,twist,.035*step+.05*slash-.16*bank);chest.position.y=5+.43*sin(3*time)
+  neck.rotation.set(-pitch*.65+.045*sin(2*time),-.72*twist,.04*step+.09*bank)
+  cape.rotation.set(.12+.08*sin(time*4)+run*.24,-twist*.45+.22*bank,-.1*step)
   tail.rotation.set(.18+.19*sin(6*time)+.14*run,.14*cos(4*time),.09*sin(5*time))
   for(let {s,thigh,shin,foot,upper,arm,hand} of limbs){
-   let u=(t/(2*PI)+(s<0?.5:0))%1,k=max(0,(u-.52)/.48),lift=sin(k*PI)*run,
-    travel=(u<.52?22-44*u/.52:-22+44*ease(k))*run,
+   let u=(t/(2*PI)+(s<0?.5:0))%1,k=max(0,(u-.42)/.58),lift=sin(k*PI)*run,
+    travel=(u<.42?21-100*u:-21+42*ease(k))*run,
     forward=run>.03?(cos(heading)*vx+sin(heading)*vy)/(hypot(vx,vy)||1):1,
     across=run>.03?(sin(heading)*vx-cos(heading)*vy)/(hypot(vx,vy)||1):0,
     z=travel*forward+(5+motion.brace*8)*s*(1-run)-10*tuck,
     len=h-4.8-14*lift-7*tuck,bend=acos(min(.998,hypot(z,len)/46)),angle=atan2(-z,len)
-   thigh.rotation.set(angle-bend,0,s*.05+across*travel*.013);shin.rotation.x=2*bend;foot.rotation.set(-angle-bend+.62*lift+.17*sin(PI*min(1,u/.52))*run,s*.09,-across*travel*.013)
+   thigh.rotation.set(angle-bend,0,s*.05+across*travel*.013);shin.rotation.x=2*bend;foot.rotation.set(-angle-bend+.62*lift+.17*sin(PI*min(1,u/.42))*run,s*.09,-across*travel*.013)
    let reach=dual?(s===sign?force:.1*force):s>0?force:guard?.53+motion.brace*.35:mage?force*.87:0
    upper.rotation.set(.19+s*.58*step-.94*reach-.55*tuck,0,s*(.19+.23*force))
    arm.rotation.x=-.76-.21*run-.36*reach-.65*tuck
