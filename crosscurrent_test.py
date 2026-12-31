@@ -23,6 +23,15 @@ with sync_playwright() as pw:
    assert j('v.wait=0;tideFight(v,.02);v.cast.inner===69')
    assert j('v.cast=null;v.wait=0;p.x=0;p.y=1440;tideFight(v,.02);evade={x:p.x,y:p.y,time};p.x=70;p.y+=65;tideFight(v,1.17);tideFight(v,.85);Resonance.anchor()===v&&p.hp===hp0')
    assert j('v.cast=breakerCast(p.x,p.y,0,false);shield=0;tideFight(v,1.17);p.hp<hp0')
+   # Spells leave the opening intact. One weapon hit consumes it.
+   j('v.hp=500;v.openUntil=time+1.65;hit(v,20);draw()')
+   assert j('v.hp===480&&v.openUntil>time')
+   assert j('hit(v,20,false,undefined,true);draw();v.hp===450&&v.openUntil===0')
+   assert j('hit(v,20,false,undefined,true);v.hp===430')
+   assert j('v.openUntil=time;hit(v,20,false,undefined,true);v.hp===410')
+   j("""()=>{for(const kind of ['sword','twins','shield','pistol','staff','wands','lance']){
+    impact(v,true,kind);draw()
+   }reduced=true;draw()}""")
    assert not errors,errors
    print('PASS',page,k)
    a.close()
