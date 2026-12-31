@@ -6058,7 +6058,7 @@ const arsenals=[
  ],[
  ['Frost staff','Shard',330,.52,1,'Chill targets. Every third shot splits into three at mastery rank one.'],
  ['Twin wands','Flicker',282,.335,.68,'Fast alternating bolts. The third cast restores eight mana on hit.'],
- ['Glacial lance','Skewer',384,.77,1.32,'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.']
+ ['Glacial lance','Skewer',384,.77,1.32,'Drive a spear of ice through up to three enemies in a line.']
  ]]
 const stance=()=>arsenals[p.k][p.style],gun=()=>!p.k&&p.style===3,twins=()=>p.style===1,buckler=()=>!p.k&&p.style===2
 function crest(k,i){
@@ -6073,7 +6073,7 @@ function crest(k,i){
 }
 function armory(){
  if(!p||duel)return
- show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+desc+'</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
+ show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+(p.k&&i===2?'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.':desc)+'</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
 }
 function stylePick(i){
  if(duel||!arsenals[p.k][i])return
