@@ -1,0 +1,49 @@
+name: Isolated hero visual proof
+on:
+  push:
+    branches: [engineering/phase7-hero-visual-proof]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: |
+          git fetch --depth=1 origin 016189d996ce30d8cc552c3976ffe010a10c3c61
+          git show 016189d996ce30d8cc552c3976ffe010a10c3c61:index.html >/tmp/hero-before.html
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          from io import BytesIO
+          import base64
+          canvas=Image.new('RGB',(840,740),'#11151b')
+          draw=ImageDraw.Draw(canvas)
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
+            for k in [0,1]:
+              for n,path in enumerate(['/tmp/hero-before.html','index.html']):
+                a=b.new_page(viewport={'width':900,'height':700})
+                a.add_init_script('window.requestAnimationFrame=()=>{}')
+                a.goto(Path(path).resolve().as_uri())
+                a.evaluate(f'if(!p)start({k});sound=false;world=()=>{{}};mobs=[];p.x=cx=0;p.y=cy=0;time=5;heading=face=Math.PI/2;cameraIndex=2;resize();hud.hidden=true;draw()')
+                a.wait_for_timeout(250)
+                a.evaluate('Z=3.2;draw();draw()')
+                assert a.evaluate('!!view3()&&!runtimeFault')
+                im=Image.open(BytesIO(a.screenshot())).convert('RGB').crop((240,20,660,350)).resize((400,314))
+                x=n*420+10;y=k*370+40
+                canvas.paste(im,(x,y));draw.text((x,y-20),('Cinder Knight' if k==0 else 'Frostweaver')+' / '+('before' if n==0 else 'candidate'),fill='#f3e4ba')
+                a.close()
+            b.close()
+          data=BytesIO();canvas.save(data,format='JPEG',quality=70,optimize=True)
+          print('HERO_CONTACT_SHEET_BEGIN')
+          s=base64.b64encode(data.getvalue()).decode()
+          for i in range(0,len(s),4000):print('HERO_B64:'+s[i:i+4000])
+          print('HERO_CONTACT_SHEET_END')
+          PY
