@@ -30,8 +30,12 @@ jobs:
         run: |
           git show 84be7ad1ecd2363adb06724560d0bee5b2936073:index.html >/tmp/economy-before.html
           python economy_reward_contract.py /tmp/economy-before.html
-      - name: Same initial and held-out seeded routes
-        run: ECONOMY_SEEDS=13,71,101,211,307 ECONOMY_LABEL=release-candidate python economy_pacing_audit.py
+      - name: Deterministic repeat and controlled current baseline vs candidate
+        run: |
+          ECONOMY_PAGE=/tmp/economy-before.html ECONOMY_SEEDS=13,13 ECONOMY_ASSERT_REPEAT=1 ECONOMY_LABEL=repeat-baseline ECONOMY_OUT=repeat-baseline.json python economy_pacing_audit.py
+          ECONOMY_SEEDS=13,13 ECONOMY_ASSERT_REPEAT=1 ECONOMY_LABEL=repeat-candidate ECONOMY_OUT=repeat-candidate.json python economy_pacing_audit.py
+          ECONOMY_PAGE=/tmp/economy-before.html ECONOMY_SEEDS=13,71,101,211,307 ECONOMY_LABEL=controlled-baseline ECONOMY_OUT=economy-baseline.json python economy_pacing_audit.py
+          ECONOMY_SEEDS=13,71,101,211,307 ECONOMY_LABEL=controlled-candidate ECONOMY_OUT=economy-candidate.json python economy_pacing_audit.py
       - run: python phase9_moonwell_ambient.py && python save_test.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -40,4 +44,7 @@ jobs:
           path: |
             index.html
             knight.html
-            economy-proof.json
+            repeat-baseline.json
+            repeat-candidate.json
+            economy-baseline.json
+            economy-candidate.json

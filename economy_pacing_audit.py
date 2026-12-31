@@ -10,14 +10,14 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  for k,styles in [(0,4),(1,3)]:
   a=b.new_page(viewport={'width':844,'height':390})
-  a.add_init_script("window.requestAnimationFrame=()=>{};window.setSimSeed=n=>{let s=n;Math.random=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)}")
+  a.add_init_script("window.requestAnimationFrame=()=>{};let simSeed=13;Math.random=()=>((simSeed=Math.imul(simSeed,1664525)+1013904223>>>0)/4294967296);window.setSimSeed=n=>{simSeed=n}")
   a.goto(Path(page).resolve().as_uri())
   for style in range(styles):
    for level in [1,5,10,25]:
     for night in [False,True]:
      for seed in seeds:
       r=a.evaluate("""({k,style,level,night,seed})=>{
-       setSimSeed(seed);save=()=>true;slots[k]=fresh(k);start(k);sound=false;time=0;p.l=level;p.x=cx=0;p.y=cy=0;p.seed=seed;p.boss=0;p.skill=(level-1)*3;p.style=style;p.night=night;p.vale=true;p.rest=0;
+       sound=false;time=0;setSimSeed(seed);save=()=>true;slots[k]=fresh(k);start(k);time=0;p.l=level;p.x=cx=0;p.y=cy=0;p.seed=seed;p.boss=0;p.skill=(level-1)*3;p.style=style;p.night=night;p.vale=true;p.rest=0;
        let spent=level-1;p.t=[Math.floor(spent*.45),Math.floor(spent*.35),0];p.t[2]=spent-p.t[0]-p.t[1];
        p.gear=[Math.floor((level-1)/5),Math.floor((level-1)/7),Math.floor((level-1)/8)];
        p.worn=level>=5?[[0,level>=10?2:0,Math.floor(level/3),0],[1,level>=10?2:0,Math.floor(level/4),3],null]:[null,null,null];
@@ -47,6 +47,14 @@ with sync_playwright() as pw:
   a.close()
  b.close()
 assert len(out)==56*len(seeds),len(out)
+if os.getenv('ECONOMY_ASSERT_REPEAT')=='1':
+ seen={}
+ for row in out:
+  key=(row['k'],row['style'],row['level'],row['night'],row['seed'])
+  if key in seen:assert seen[key]==row,('nondeterministic repeat',seen[key],row)
+  else:seen[key]=row
+ assert len(seen)==56,'repeat fixture requires one duplicated seed'
+ print('DETERMINISTIC_REPEAT',label,len(out),'cases, identical paired repeats',flush=True)
 Path(output).write_text(json.dumps(out,indent=2))
 for lv in [1,5,10,25]:
  for night in [False,True]:
