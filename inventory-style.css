@@ -1,0 +1,82 @@
+/* Inventory presentation: compact visual slots, explicit comparison and one action panel. */
+#panel.inventory-shell{box-sizing:border-box;width:min(820px,96vw);max-height:94dvh;padding:0;text-align:left;overflow:auto;background:linear-gradient(140deg,#232126,#12151d 55%,#0b1017);border:1px solid #a58454;box-shadow:0 16px 62px #000b}
+.inventory-screen{padding:14px 17px;color:#e7dfd2;font:14px/1.35 Arial,sans-serif}
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;padding-bottom:10px;border-bottom:1px solid #5e4b36}
+.inv-header small{font:700 10px Arial;letter-spacing:.14em;color:#e1bc77}
+.inv-header h2{font:400 27px Georgia;letter-spacing:.035em;margin:2px 0;color:#fff0cd}
+.inv-save{font-size:11px;color:#b9bdba;margin:0}
+.inv-nav,.inv-detail-actions,.inv-utility{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.inventory-screen button{min-height:44px;min-width:44px;margin:0;touch-action:manipulation;font:600 13px Arial}
+.inv-nav button{padding:8px 12px;background:#20242d;border-color:#71604a}
+.inv-nav button:last-child,.inv-equip{background:linear-gradient(#a8793e,#6f4727);color:#fff3d8;border-color:#e6b777}
+.inv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.inv-stats div{padding:8px 10px;border:1px solid #544838;background:#11151d;border-radius:4px}
+.inv-stats small,.inv-slot small,.inv-compare small{display:block;color:#c7c1b5;font:12px/1.3 Arial}
+.inv-stats b{display:block;font:600 19px Georgia;color:#f5d9a0;overflow-wrap:anywhere}
+.inv-equipped{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.inventory-screen .inv-slot{box-sizing:border-box;width:auto;max-height:none;min-width:0;margin:0;overflow:visible;box-shadow:none;border:1px solid #64533e;border-top:2px solid var(--tone);border-radius:5px;background:linear-gradient(145deg,#262631,#11151d 70%);padding:9px;color:#e9e2d7;font-size:12px;text-align:left}
+.inv-slot-top{display:flex;align-items:center;gap:5px;min-width:0}
+.inv-icon{display:block;width:38px;height:38px;flex:none;color:var(--tone);filter:drop-shadow(0 2px 3px #0008)}
+.inv-slot-top strong,.inv-slot-name{display:block;color:var(--tone);overflow-wrap:anywhere}
+.inv-slot-name{font-size:13px;margin-top:4px;line-height:1.25}
+.inv-slot span,.inv-slot small{display:block;margin-top:3px;overflow-wrap:anywhere}
+.inv-slot details{font-size:11px;margin-top:4px}
+.inv-slot details p{margin:4px 0;color:#f2d2a0}
+.inv-temper{margin-top:6px!important;width:100%;padding:5px 4px;font-size:11px!important;background:#30271f}
+.inv-utility{margin:12px 0;justify-content:space-between}
+.inv-utility button{padding:7px 12px;background:#242730;border-color:#675845}
+.inv-utility details{font-size:12px;flex:1;min-width:110px;color:#c6c3bd}
+.inv-utility details p{margin:5px 0;line-height:1.45}
+.inventory-screen summary{cursor:pointer;color:#e6c68d;min-height:44px;display:flex;align-items:center}
+.inventory-screen summary:before{content:'▸';margin-right:5px}
+.inventory-screen details[open]>summary:before{content:'▾'}
+.inv-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.74fr);gap:12px;align-items:start}
+.inv-pack{min-width:0;grid-column:1}
+.inv-pack h3,.inv-detail h3{font:600 17px Georgia;margin:0 0 8px;color:#fff0cd}
+.inv-pack h3 span{color:#b9b6b0;font:12px Arial;margin-left:4px}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;min-width:0}
+.inventory-screen .inv-tile{display:grid;justify-items:center;align-content:center;gap:0;box-sizing:border-box;min-width:0;width:100%;min-height:76px;padding:4px 2px;border-radius:4px;border:1px solid #5b5349;border-bottom:3px solid var(--tone);background:radial-gradient(ellipse at 50% 15%,#393644,#181c25 73%);color:var(--tone);overflow:hidden}
+.inv-tile .inv-icon{width:38px;height:38px}
+.inv-tile small{display:block;font:600 10px/1.1 Arial;letter-spacing:.015em;text-transform:none;color:var(--tone);white-space:normal;overflow-wrap:anywhere}
+.inv-tile span{font:700 12px Arial;color:#f2ead9}
+.inv-tile[aria-pressed=true]{border:2px solid #ffe4ae;border-bottom:3px solid var(--tone);background:radial-gradient(ellipse at 50% 15%,#62523a,#26212b 78%);box-shadow:inset 0 0 0 1px #b59152,0 0 8px #d5b67b45}
+.inventory-screen button:focus,.inventory-screen summary:focus{outline:2px solid #fff0bd;outline-offset:2px}
+.inv-detail{grid-column:2;min-width:0;background:linear-gradient(165deg,#29242b,#111620);border:1px solid #806745;border-radius:5px;padding:12px;overflow-wrap:anywhere}
+.inv-detail-head{display:flex;gap:8px;align-items:center;color:var(--tone)}
+.inv-detail-head .inv-icon{width:48px;height:48px}
+.inv-detail-head small{font-size:11px;color:var(--tone)}
+.inv-detail-head h3{color:var(--tone);margin:2px 0;font-size:17px}
+.inv-detail-head b{font-size:14px;color:#f5e1bd}
+.inv-perk{margin:6px 0;color:#e2ded2}
+.inv-special{margin:6px 0;color:#ffe0a0;font-size:12px}
+.inv-compare{display:grid;gap:3px;background:#10141c;border:1px solid #49433a;padding:8px;margin:9px 0;border-radius:4px;font-size:12px}
+.inv-compare strong{color:#e8dcc0}.inv-compare span{color:#c3c2bb}
+.inv-delta{display:block;font-size:14px;margin:2px 0;color:#e8e0d0}.inv-delta.up{color:#9be5ae}.inv-delta.down{color:#ffad9e}
+.inv-detail-actions button{flex:1;padding:9px 6px}
+.inv-detail-actions button:disabled{opacity:.62}
+.inv-empty{color:#bcb7ae;font-size:12px}
+@media(max-width:570px){.inventory-screen{padding:12px}.inv-header h2{font-size:24px}.inv-stats div{padding:6px 8px}.inventory-screen .inv-slot{padding:7px}.inv-icon{width:32px;height:32px}.inv-slot-top{gap:3px}.inv-slot-top small{font-size:10px}.inv-slot-top strong{font-size:11px}.inv-slot-name{font-size:12px}.inv-body{grid-template-columns:1fr;gap:9px}.inv-detail{grid-column:1;grid-row:1;padding:10px}.inv-pack{grid-column:1;grid-row:2}.inv-grid{grid-template-columns:repeat(auto-fill,minmax(65px,1fr))}.inventory-screen .inv-tile{min-height:70px}.inv-utility{margin:9px 0}.inv-utility details{flex-basis:100%;min-width:0}.inventory-screen summary{min-height:44px}}
+@media(max-height:470px) and (min-width:670px){.inventory-screen{padding:10px 14px}.inv-header{padding-bottom:6px}.inv-header h2{font-size:23px}.inv-stats{margin:6px 0}.inv-stats div{padding:5px 8px}.inventory-screen .inv-slot{padding:6px}.inv-slot-top .inv-icon{width:30px;height:30px}.inv-utility{margin:7px 0}.inventory-screen .inv-tile{min-height:64px}.inv-tile .inv-icon{width:30px;height:30px}.inv-detail{padding:9px}}
+
+/* Compact screens put the useful pack grid first, not a stacked equipment wall. */
+.inventory-screen small{letter-spacing:0;text-transform:none}
+.inv-header small{letter-spacing:.12em}
+.inv-tabs{display:none}
+.inv-tabs button[aria-pressed=true]{background:linear-gradient(#674f32,#352b23);border-color:#e2b875;color:#fff0c8}
+@media(max-width:570px),(max-height:470px){
+ .inv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}
+ .inv-tabs button{padding:7px 10px;background:#1c2029;border-color:#66533e}
+ .inventory-screen[data-inventory-tab=pack] .inv-equipped{display:none}
+ .inventory-screen[data-inventory-tab=equipped] .inv-body{display:none}
+ .inv-utility{margin:7px 0}
+ .inv-utility details{flex:1;min-width:66px;font-size:12px}
+ .inv-grid{max-height:260px;max-height:min(33dvh,260px);overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 3px;scrollbar-width:thin}
+ .inv-tile small{font-size:11px!important}
+}
+@media(max-width:570px){
+ .inv-header{padding-bottom:6px}.inv-stats{margin:6px 0}.inv-stats div{padding:5px 8px}.inv-stats b{font-size:17px}
+ .inv-equipped{grid-template-columns:1fr;gap:7px}.inventory-screen .inv-slot{padding:9px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:9px}.inv-slot-top{grid-column:1/-1}.inv-slot-name{grid-column:1/-1;font-size:14px}.inv-slot span,.inv-slot small,.inv-slot details{grid-column:1/-1}.inv-temper{grid-column:1/-1;width:auto;justify-self:start;padding:7px 13px!important}
+ .inv-pack{grid-column:1;grid-row:1}.inv-detail{grid-column:1;grid-row:2}.inv-detail-head h3{font-size:16px}.inv-compare small{font-size:11px}
+ .inv-utility details{flex-basis:auto}
+}
+@media(max-height:470px) and (min-width:670px){.inv-grid{max-height:165px;max-height:min(42dvh,165px)}.inv-detail{max-height:210px;overflow:auto}.inv-tabs{margin:5px 0}.inv-utility{margin:5px 0}}

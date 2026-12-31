@@ -18,6 +18,11 @@ i,p{display:block;font:14px/1.5 Arial;color:#d3cabe;margin:6px 0}
 .link{border:none;background:none;font:14px Arial;text-decoration:underline;text-underline-offset:4px}
 #hud{pointer-events:none;text-shadow:1px 1px 4px #000}
 #hud button{pointer-events:auto}
+#northHunt{position:absolute;right:12px;width:102px;min-height:46px;padding:5px 3px;background:linear-gradient(#3e2921,#170f11);border:1px solid #d9ae67;color:#ffe4ad;box-shadow:0 2px 7px #0009}
+#northHunt small{display:block;font:9px Arial;letter-spacing:1.3px}
+#northHunt b{display:block;font: bold 16px Georgia}
+#northHunt.following{background:#511e1d}
+#northHunt:focus-visible{outline:3px solid #b6efff}
 #info,#bag,#goal,#actions,#stick,#notice{position:absolute}
 #info{top:12px;left:12px;background:#0b0d12ca;border:1px solid #876746;padding:9px;width:min(235px,58vw);text-align:left}
 #bag{right:12px;top:12px}
@@ -131,6 +136,89 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
 }
 @media(max-width:360px){#goal.first-hunt{left:8px;padding:7px;width:62vw}#orders.first-hunt-link{top:213px}}
 @media(max-width:600px) and (max-height:440px){#goal.first-hunt small{display:none}#goal.first-hunt{top:94px;width:37vw}#goal.first-hunt b{font-size:13px}}
+/* Inventory presentation: compact visual slots, explicit comparison and one action panel. */
+#panel.inventory-shell{box-sizing:border-box;width:min(820px,96vw);max-height:94dvh;padding:0;text-align:left;overflow:auto;background:linear-gradient(140deg,#232126,#12151d 55%,#0b1017);border:1px solid #a58454;box-shadow:0 16px 62px #000b}
+.inventory-screen{padding:14px 17px;color:#e7dfd2;font:14px/1.35 Arial,sans-serif}
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;padding-bottom:10px;border-bottom:1px solid #5e4b36}
+.inv-header small{font:700 10px Arial;letter-spacing:.14em;color:#e1bc77}
+.inv-header h2{font:400 27px Georgia;letter-spacing:.035em;margin:2px 0;color:#fff0cd}
+.inv-save{font-size:11px;color:#b9bdba;margin:0}
+.inv-nav,.inv-detail-actions,.inv-utility{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.inventory-screen button{min-height:44px;min-width:44px;margin:0;touch-action:manipulation;font:600 13px Arial}
+.inv-nav button{padding:8px 12px;background:#20242d;border-color:#71604a}
+.inv-nav button:last-child,.inv-equip{background:linear-gradient(#a8793e,#6f4727);color:#fff3d8;border-color:#e6b777}
+.inv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.inv-stats div{padding:8px 10px;border:1px solid #544838;background:#11151d;border-radius:4px}
+.inv-stats small,.inv-slot small,.inv-compare small{display:block;color:#c7c1b5;font:12px/1.3 Arial}
+.inv-stats b{display:block;font:600 19px Georgia;color:#f5d9a0;overflow-wrap:anywhere}
+.inv-equipped{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.inventory-screen .inv-slot{box-sizing:border-box;width:auto;max-height:none;min-width:0;margin:0;overflow:visible;box-shadow:none;border:1px solid #64533e;border-top:2px solid var(--tone);border-radius:5px;background:linear-gradient(145deg,#262631,#11151d 70%);padding:9px;color:#e9e2d7;font-size:12px;text-align:left}
+.inv-slot-top{display:flex;align-items:center;gap:5px;min-width:0}
+.inv-icon{display:block;width:38px;height:38px;flex:none;color:var(--tone);filter:drop-shadow(0 2px 3px #0008)}
+.inv-slot-top strong,.inv-slot-name{display:block;color:var(--tone);overflow-wrap:anywhere}
+.inv-slot-name{font-size:13px;margin-top:4px;line-height:1.25}
+.inv-slot span,.inv-slot small{display:block;margin-top:3px;overflow-wrap:anywhere}
+.inv-slot details{font-size:11px;margin-top:4px}
+.inv-slot details p{margin:4px 0;color:#f2d2a0}
+.inv-temper{margin-top:6px!important;width:100%;padding:5px 4px;font-size:11px!important;background:#30271f}
+.inv-utility{margin:12px 0;justify-content:space-between}
+.inv-utility button{padding:7px 12px;background:#242730;border-color:#675845}
+.inv-utility details{font-size:12px;flex:1;min-width:110px;color:#c6c3bd}
+.inv-utility details p{margin:5px 0;line-height:1.45}
+.inventory-screen summary{cursor:pointer;color:#e6c68d;min-height:44px;display:flex;align-items:center}
+.inventory-screen summary:before{content:'▸';margin-right:5px}
+.inventory-screen details[open]>summary:before{content:'▾'}
+.inv-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.74fr);gap:12px;align-items:start}
+.inv-pack{min-width:0;grid-column:1}
+.inv-pack h3,.inv-detail h3{font:600 17px Georgia;margin:0 0 8px;color:#fff0cd}
+.inv-pack h3 span{color:#b9b6b0;font:12px Arial;margin-left:4px}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;min-width:0}
+.inventory-screen .inv-tile{display:grid;justify-items:center;align-content:center;gap:0;box-sizing:border-box;min-width:0;width:100%;min-height:76px;padding:4px 2px;border-radius:4px;border:1px solid #5b5349;border-bottom:3px solid var(--tone);background:radial-gradient(ellipse at 50% 15%,#393644,#181c25 73%);color:var(--tone);overflow:hidden}
+.inv-tile .inv-icon{width:38px;height:38px}
+.inv-tile small{display:block;font:600 10px/1.1 Arial;letter-spacing:.015em;text-transform:none;color:var(--tone);white-space:normal;overflow-wrap:anywhere}
+.inv-tile span{font:700 12px Arial;color:#f2ead9}
+.inv-tile[aria-pressed=true]{border:2px solid #ffe4ae;border-bottom:3px solid var(--tone);background:radial-gradient(ellipse at 50% 15%,#62523a,#26212b 78%);box-shadow:inset 0 0 0 1px #b59152,0 0 8px #d5b67b45}
+.inventory-screen button:focus,.inventory-screen summary:focus{outline:2px solid #fff0bd;outline-offset:2px}
+.inv-detail{grid-column:2;min-width:0;background:linear-gradient(165deg,#29242b,#111620);border:1px solid #806745;border-radius:5px;padding:12px;overflow-wrap:anywhere}
+.inv-detail-head{display:flex;gap:8px;align-items:center;color:var(--tone)}
+.inv-detail-head .inv-icon{width:48px;height:48px}
+.inv-detail-head small{font-size:11px;color:var(--tone)}
+.inv-detail-head h3{color:var(--tone);margin:2px 0;font-size:17px}
+.inv-detail-head b{font-size:14px;color:#f5e1bd}
+.inv-perk{margin:6px 0;color:#e2ded2}
+.inv-special{margin:6px 0;color:#ffe0a0;font-size:12px}
+.inv-compare{display:grid;gap:3px;background:#10141c;border:1px solid #49433a;padding:8px;margin:9px 0;border-radius:4px;font-size:12px}
+.inv-compare strong{color:#e8dcc0}.inv-compare span{color:#c3c2bb}
+.inv-delta{display:block;font-size:14px;margin:2px 0;color:#e8e0d0}.inv-delta.up{color:#9be5ae}.inv-delta.down{color:#ffad9e}
+.inv-detail-actions button{flex:1;padding:9px 6px}
+.inv-detail-actions button:disabled{opacity:.62}
+.inv-empty{color:#bcb7ae;font-size:12px}
+@media(max-width:570px){.inventory-screen{padding:12px}.inv-header h2{font-size:24px}.inv-stats div{padding:6px 8px}.inventory-screen .inv-slot{padding:7px}.inv-icon{width:32px;height:32px}.inv-slot-top{gap:3px}.inv-slot-top small{font-size:10px}.inv-slot-top strong{font-size:11px}.inv-slot-name{font-size:12px}.inv-body{grid-template-columns:1fr;gap:9px}.inv-detail{grid-column:1;grid-row:1;padding:10px}.inv-pack{grid-column:1;grid-row:2}.inv-grid{grid-template-columns:repeat(auto-fill,minmax(65px,1fr))}.inventory-screen .inv-tile{min-height:70px}.inv-utility{margin:9px 0}.inv-utility details{flex-basis:100%;min-width:0}.inventory-screen summary{min-height:44px}}
+@media(max-height:470px) and (min-width:670px){.inventory-screen{padding:10px 14px}.inv-header{padding-bottom:6px}.inv-header h2{font-size:23px}.inv-stats{margin:6px 0}.inv-stats div{padding:5px 8px}.inventory-screen .inv-slot{padding:6px}.inv-slot-top .inv-icon{width:30px;height:30px}.inv-utility{margin:7px 0}.inventory-screen .inv-tile{min-height:64px}.inv-tile .inv-icon{width:30px;height:30px}.inv-detail{padding:9px}}
+
+/* Compact screens put the useful pack grid first, not a stacked equipment wall. */
+.inventory-screen small{letter-spacing:0;text-transform:none}
+.inv-header small{letter-spacing:.12em}
+.inv-tabs{display:none}
+.inv-tabs button[aria-pressed=true]{background:linear-gradient(#674f32,#352b23);border-color:#e2b875;color:#fff0c8}
+@media(max-width:570px),(max-height:470px){
+ .inv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}
+ .inv-tabs button{padding:7px 10px;background:#1c2029;border-color:#66533e}
+ .inventory-screen[data-inventory-tab=pack] .inv-equipped{display:none}
+ .inventory-screen[data-inventory-tab=equipped] .inv-body{display:none}
+ .inv-utility{margin:7px 0}
+ .inv-utility details{flex:1;min-width:66px;font-size:12px}
+ .inv-grid{max-height:260px;max-height:min(33dvh,260px);overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 3px;scrollbar-width:thin}
+ .inv-tile small{font-size:11px!important}
+}
+@media(max-width:570px){
+ .inv-header{padding-bottom:6px}.inv-stats{margin:6px 0}.inv-stats div{padding:5px 8px}.inv-stats b{font-size:17px}
+ .inv-equipped{grid-template-columns:1fr;gap:7px}.inventory-screen .inv-slot{padding:9px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:9px}.inv-slot-top{grid-column:1/-1}.inv-slot-name{grid-column:1/-1;font-size:14px}.inv-slot span,.inv-slot small,.inv-slot details{grid-column:1/-1}.inv-temper{grid-column:1/-1;width:auto;justify-self:start;padding:7px 13px!important}
+ .inv-pack{grid-column:1;grid-row:1}.inv-detail{grid-column:1;grid-row:2}.inv-detail-head h3{font-size:16px}.inv-compare small{font-size:11px}
+ .inv-utility details{flex-basis:auto}
+}
+@media(max-height:470px) and (min-width:670px){.inv-grid{max-height:165px;max-height:min(42dvh,165px)}.inv-detail{max-height:210px;overflow:auto}.inv-tabs{margin:5px 0}.inv-utility{margin:5px 0}}
+
 </style>
 <section id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><article><h2 id="recoveryTitle">Game paused safely</h2><p>A frame could not complete. Autosave is stopped to protect your last saved hero.</p><p id="recoverDetail">No saved data was cleared.</p><button onclick="safeBackup()">Download last saved hero</button><button id="recoveryDiagnostics" hidden onclick="diagnosticsDownload()">Download device capture</button><button onclick="safeReload()">Retry in Classic mode</button><button onclick="location.reload()">Reload this version</button></article></section><div id="starting" role="status" style="position:fixed;inset:0;background:#10151f;color:#ffdda3;z-index:1000;display:grid;place-content:center;padding:24px">
 <h2>Cinder Knight</h2><span id="stage">Opening Sunfall…</span><noscript>JavaScript is disabled. Enable it to play.</noscript></div>
@@ -148,7 +236,7 @@ article button,.mainlinks button{min-height:44px;min-width:44px}
  setTimeout(function(){if(!box.hidden&&!box.querySelector('button'))problem('Still waiting for the first frame')},12000)
 })()
 </script><canvas id=depth></canvas><canvas id=c></canvas>
-<div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><div id=huntSpeech role="status" aria-atomic="true" style="position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden"></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
+<div id=warning hidden>Autosave paused. Export your hero before leaving or switching tabs.</div><div id=hud hidden><button id=gateBtn hidden onclick="descent()">Crypt</button><button id=trialBtn hidden onclick="challenge()">Trial</button><button id=orders onclick="contracts()"><span id=smithPic></span><span>Veyra<i id=jobtext>Contracts</i></span></button><div id=xpLine></div><div id=info></div><button id=bag onclick="menu()">☰ &nbsp; Hero</button><div id=goal></div><button id="northHunt" hidden aria-keyshortcuts="G"><small>NORTH GATE</small><b>Pursue</b></button><div id=huntSpeech role="status" aria-atomic="true" style="position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden"></div><div id=notice></div><div id=stick><div id=knob></div></div><div id=actions></div></div>
 <div id=home><button type="button" class="portrait" aria-label="Choose the knight portrait" onclick="openHero(0)"></button><button type="button" class="portrait" aria-label="Choose the mage portrait" onclick="openHero(1)"></button><h1>ASHVEIL</h1><div class=cap>━━ ◆ &nbsp; First Light &nbsp; ◆ ━━</div><div id=classes></div><div><button class=link onclick="file.click()">Import save</button> ◆ <button class=link onclick="vault()">Save vault</button> ◆ <button class=link onclick="help()">How to play</button></div></div>
 <div id=modal hidden><article id=panel role="dialog" aria-modal="true" aria-label="Ashveil menu" tabindex="-1"></article></div>
 <input type=file id=file hidden accept=".json,application/json">
@@ -2786,6 +2874,7 @@ function dropItem(quality) {
   return itemName(a);
 }
 function equipAt(i) {
+  if (!Number.isInteger(i) || !p.pack[i]) return;
   let a = p.pack.splice(i, 1)[0], old = p.worn[a[0]];
   p.worn[a[0]] = a;
   if (old) p.pack.unshift(old);
@@ -2810,10 +2899,72 @@ function sellAt(i) {
   p.pack.splice(i, 1);
   inventory();
 }
+let invPick = 0, invHero = null, invTab = "pack";
+function inventoryIcon(i) {
+  const shape = i === 0 ? p.k ? '<path d="M32 5 43 15 32 27 21 15z" fill="currentColor"/><path d="M32 27v31M25 31h14M28 54h8" stroke="#ead2a1" stroke-width="4" stroke-linecap="round"/><path d="M32 8v15M25 15h14" stroke="#fff0ce" stroke-width="1.5"/>' : '<path d="M32 4 39 14 35 42h-6L25 14z" fill="currentColor"/><path d="M32 10v30" stroke="#fff0ce" stroke-width="2"/><path d="M20 40h24l-5 6H25z" fill="#d5a25c"/><path d="M29 45h6v12h-6z" fill="#8a5d39"/><path d="M25 57h14v4H25z" fill="#d5a25c"/>' : i === 1 ? '<path d="M23 7 12 13 5 26 15 33 19 26 18 56h28l-1-30 4 7 10-7-7-13-11-6-9 7z" fill="currentColor" stroke="#201b18" stroke-width="2"/><path d="M23 9 32 14 41 9M20 29l12 6 12-6M20 41l12 6 12-6M32 14v42" fill="none" stroke="#f0d6ad" stroke-width="2"/>' : '<path d="M32 4 48 18 54 37 32 60 10 37 16 18z" fill="currentColor" stroke="#241d19" stroke-width="2"/><path d="M32 4 24 24 10 37M32 4l8 20 14 13M24 24l8 36 8-36M16 18l8 6h16l8-6" fill="none" stroke="#fff0ce" stroke-width="2"/><path d="M32 13 39 25 32 36 25 25z" fill="#fff1cd" opacity=".65"/>';
+  return '<svg class="inv-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + shape + "</svg>";
+}
+const inventoryStat = (a) => a[2] * [3, 9, 1][a[0]];
+const inventorySpecial = (a) => a[1] === 5 ? "God-tier \u25C6 Perfect evade restores 8% life & 10 mana" : a[1] === 4 ? "Unique \u25C6 " + gift(a[0]) : "";
+function inventoryDetail(i) {
+  let a = p.pack[i];
+  if (!a) return "<h3>Choose an item</h3><p>Your pack is empty. Hunt enemies and collect their glowing loot labels.</p>";
+  let old = p.worn[a[0]], delta = inventoryStat(a) - (old ? inventoryStat(old) : 0), change = delta === 0 ? "Same base bonus" : (delta > 0 ? "+" : "") + delta + " " + labels[a[0]] + " vs equipped";
+  const special2 = inventorySpecial(a), oldSpecial = old ? inventorySpecial(old) : "";
+  return '<div class="inv-detail-head" style="--tone:' + dyes[a[1]] + '">' + inventoryIcon(a[0]) + "<div><small>" + rarity[a[1]] + " \xB7 " + kind(a[0]) + "</small><h3>" + itemName(a) + "</h3><b>+" + inventoryStat(a) + " " + labels[a[0]] + '</b></div></div><p class="inv-perk">' + perks[a[3]] + "</p>" + (special2 ? '<p class="inv-special">' + special2 + "</p>" : "") + '<div class="inv-compare"><small>Currently equipped</small><strong>' + (old ? itemName(old) : "Empty " + kind(a[0]) + " slot") + "</strong>" + (old ? "<span>+" + inventoryStat(old) + " " + labels[old[0]] + " \xB7 " + perks[old[3]] + "</span>" : "") + (oldSpecial ? "<span>" + oldSpecial + "</span>" : "") + '<b class="inv-delta ' + (delta > 0 ? "up" : delta < 0 ? "down" : "even") + '">' + change + '</b><small>Base bonus only; perks and relic effects differ.</small></div><div class="inv-detail-actions"><button class="inv-equip" onclick="equipAt(' + i + ')">Equip</button><button ' + (a[1] === 5 ? "disabled" : "") + ' onclick="sellAt(' + i + ')">' + (a[1] === 5 ? "Soulbound" : "Sell \xB7 " + worth(a)) + "</button></div>";
+}
+function selectInventory(i, reveal = false) {
+  if (!p.pack[i] || !Number.isInteger(i)) return;
+  invPick = i;
+  const detail = document.getElementById("inv-detail");
+  if (detail) detail.innerHTML = inventoryDetail(i);
+  panel.querySelectorAll("[data-pack-index]").forEach((b) => {
+    const chosen = Number(b.dataset.packIndex) === i;
+    b.setAttribute("aria-pressed", String(chosen));
+    b.tabIndex = chosen ? 0 : -1;
+  });
+  if (reveal && detail && matchMedia("(max-width:570px)").matches) {
+    const a = detail.getBoundingClientRect(), b = panel.getBoundingClientRect();
+    if (a.top < b.top || a.bottom > b.bottom) detail.scrollIntoView({ block: "nearest", behavior: "auto" });
+  }
+}
+function inventoryKey(e, i) {
+  var _a;
+  const grid = document.getElementById("inv-grid");
+  if (!grid || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
+  let n = e.key === "Home" ? 0 : e.key === "End" ? p.pack.length - 1 : i + ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key] || 0);
+  n = clamp(n, 0, p.pack.length - 1);
+  selectInventory(n);
+  (_a = grid.querySelector('[data-pack-index="' + n + '"]')) == null ? void 0 : _a.focus();
+}
+function inventoryTab(name) {
+  if (name !== "pack" && name !== "equipped") return;
+  invTab = name;
+  const screen = panel.querySelector(".inventory-screen");
+  if (!screen) return;
+  screen.dataset.inventoryTab = name;
+  screen.querySelectorAll("[data-inv-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.invTab === name)));
+  panel.scrollTop = 0;
+}
 function inventory() {
-  save();
-  let line = (a, i) => '<b style="color:' + dyes[a[1]] + '">' + itemName(a) + "</b><i>+" + a[2] * [3, 9, 1][a[0]] + " " + labels[a[0]] + " \xB7 " + perks[a[3]] + (a[1] === 5 ? " \xB7 God-tier \u25C6 Perfect evade restores 8% life & 10 mana" : a[1] === 4 ? " \xB7 Unique \u25C6 " + gift(a[0]) : "") + (i == null ? "" : " \xB7 " + ((a[2] - bonus(a[0])) * [3, 9, 1][a[0]] >= 0 ? "+" : "") + (a[2] - bonus(a[0])) * [3, 9, 1][a[0]] + " vs equipped") + "</i>";
-  show("<small>" + p.gold + " gold \xB7 " + power() + " damage \xB7 " + life() + " life</small><h2>Equipment</h2>" + (craftReady() ? '<button onclick="craftMenu()">Seal Forge \xB7 Salvage and bind</button>' : "") + '<button onclick="lost()">Lost loot \xB7 ' + p.floorLoot.length + "</button>" + p.worn.map((a, i) => '<div class="item">' + (a ? line(a) + (a[1] < 3 ? '<button onclick="temper(' + i + ')" ' + (p.gold < 70 * a[1] + 10 * a[2] ? "disabled" : "") + ">Temper \xB7 " + (70 * a[1] + 10 * a[2]) + " gold</button>" : "") : "\u25C7 " + kind(i) + " \xB7 Empty") + "</div>").join("") + '<button onclick="menu()">Hero</button><button onclick="resume()">Resume</button><hr>Pack \xB7 ' + p.pack.length + "/24<p>Temper adds two ranks and raises rarity. Tap labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches.</p>" + p.pack.map((a, i) => '<div class="item">' + line(a, i) + '<button onclick="equipAt(' + i + ')">Equip</button><button ' + (a[1] === 5 ? "disabled" : "") + ' onclick="sellAt(' + i + ')">' + (a[1] === 5 ? "Soulbound" : "Sell \xB7 " + worth(a)) + "</button></div>").join(""));
+  const saved = save();
+  if (modal.hidden || !panel.querySelector(".inventory-screen")) invTab = "pack";
+  if (invHero !== p) {
+    invHero = p;
+    invPick = 0;
+    invTab = "pack";
+  }
+  invPick = p.pack.length ? clamp(invPick, 0, p.pack.length - 1) : 0;
+  const slots2 = p.worn.map((a, i) => {
+    let special2 = a ? inventorySpecial(a) : "", tone = a ? dyes[a[1]] : "#77756c";
+    const cost2 = a ? 70 * a[1] + 10 * a[2] : 0;
+    return '<article class="inv-slot" style="--tone:' + tone + '"><div class="inv-slot-top">' + inventoryIcon(i) + "<div><small>" + kind(i) + "</small><strong>" + (a ? rarity[a[1]] : "Empty") + "</strong></div></div>" + (a ? '<b class="inv-slot-name">' + itemName(a) + "</b><span>+" + inventoryStat(a) + " " + labels[i] + "</span><small>" + perks[a[3]] + "</small>" + (special2 ? "<details><summary>Special effect</summary><p>" + special2 + "</p></details>" : "") + (a[1] < 3 ? '<button class="inv-temper" onclick="temper(' + i + ')" ' + (p.gold < cost2 ? "disabled" : "") + ">Temper \xB7 " + cost2 + " gold</button>" : "") : '<span class="inv-empty">No item equipped</span>') + "</article>";
+  }).join("");
+  const tiles = p.pack.map((a, i) => '<button class="inv-tile" data-pack-index="' + i + '" aria-pressed="' + (i === invPick) + '" tabindex="' + (i === invPick ? 0 : -1) + '" aria-label="Select ' + itemName(a) + ", +" + inventoryStat(a) + " " + labels[a[0]] + ", item " + (i + 1) + " of " + p.pack.length + '" title="' + itemName(a) + '" style="--tone:' + dyes[a[1]] + '" onclick="selectInventory(' + i + ',true)" onkeydown="inventoryKey(event,' + i + ')">' + inventoryIcon(a[0]) + "<small>" + rarity[a[1]] + "</small><span>+" + inventoryStat(a) + "</span></button>").join("");
+  show('<section class="inventory-screen" data-inventory-tab="' + invTab + '"><header class="inv-header"><div><small>ASHVEIL \xB7 HERO</small><h2>Equipment</h2><p class="inv-save">' + (saved ? "Saved in this browser" : "Save paused \xB7 export your hero") + '</p></div><nav class="inv-nav" aria-label="Inventory navigation"><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button></nav></header><div class="inv-stats"><div><small>Gold</small><b>' + p.gold + "</b></div><div><small>Damage</small><b>" + power() + "</b></div><div><small>Life</small><b>" + life() + '</b></div></div><nav class="inv-tabs" aria-label="Inventory sections"><button data-inv-tab="pack" aria-pressed="' + (invTab === "pack") + `" onclick="inventoryTab('pack')">Pack \xB7 ` + p.pack.length + '/24</button><button data-inv-tab="equipped" aria-pressed="' + (invTab === "equipped") + `" onclick="inventoryTab('equipped')">Equipped</button></nav><div class="inv-equipped" aria-label="Equipped items">` + slots2 + '</div><div class="inv-utility">' + (craftReady() ? '<button onclick="craftMenu()">Seal Forge \xB7 Salvage and bind</button>' : "") + '<button onclick="lost()">Lost loot \xB7 ' + p.floorLoot.length + '</button><details><summary aria-label="Inventory help">Help</summary><p>Temper adds two ranks and raises rarity. Tap loot labels to collect. Missed items stay in Lost loot. Full packs hold chamber caches. Select a pack item to compare, equip or sell; arrow keys move between items.</p></details></div><div class="inv-body"><section class="inv-pack" aria-labelledby="inv-pack-title"><h3 id="inv-pack-title">Pack <span>' + p.pack.length + '/24</span></h3><div id="inv-grid" class="inv-grid" role="group" aria-label="Pack items. Arrow keys select; Tab moves to item actions">' + (tiles || '<p class="inv-empty">No items in pack.</p>') + '</div></section><section id="inv-detail" class="inv-detail" role="region" aria-label="Selected item comparison" aria-live="polite">' + inventoryDetail(invPick) + "</section></div></section>");
 }
 const disciplines = [
   [["Keen edge", "+20% basic attack damage"], ["Execution", "+50% against foes below 35% life"], ["Firebrand", "Inferno deals 35% more damage"], ["Wildfire", "Inferno also hits a wider area"], ["Iron stride", "Roll recharges 25% faster"], ["Second wind", "Roll restores 8 life"]],
@@ -3179,6 +3330,7 @@ function show(s) {
   reset();
   panel.innerHTML = s;
   panel.classList.toggle("pause-shell", s.startsWith('<section class="pause-root">'));
+  panel.classList.toggle("inventory-shell", s.startsWith('<section class="inventory-screen"'));
   modal.hidden = false;
   panel.scrollTop = 0;
   panel.setAttribute("aria-label", ((_a = panel.querySelector("h2")) == null ? void 0 : _a.textContent) || "Ashveil menu");
@@ -3186,7 +3338,7 @@ function show(s) {
 }
 panel.addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
-  const els = [...panel.querySelectorAll("button:not(:disabled),a[href],input:not(:disabled)")].filter((x) => !x.hidden);
+  const els = [...panel.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),summary')].filter((x) => !x.hidden && x.getClientRects().length);
   if (!els.length) {
     e.preventDefault();
     return;
@@ -3509,6 +3661,10 @@ onkeydown = (e) => {
     return;
   }
   if (live) {
+    if (k === "g") {
+      GateHunt.toggle();
+      return;
+    }
     if (k === "b" && !duel) {
       armory();
       return;
@@ -4485,7 +4641,108 @@ function act(i) {
   if (i === 3) combo++;
   queued = { enemy: m, angle: face, area: i === 2 };
 }
+const GateHunt = (() => {
+  const button = document.getElementById("northHunt");
+  function king() {
+    if (!(p == null ? void 0 : p.vale) || duel || crypt() || p.hunt < 8) return;
+    return mobs.find((m) => m.id === "king" && m.hp > 0);
+  }
+  function dormant(m) {
+    return (m == null ? void 0 : m.id) === "king" && m.arrival === 1.65 && dist(m) > 290;
+  }
+  function toggle() {
+    const m = king();
+    if (!live || !dormant(m)) return;
+    assisted = steering = null;
+    target = (target == null ? void 0 : target.gateOrder) ? null : { x: m.x, y: m.y, gateOrder: m };
+    if (target) say("North Gate \xB7 Steer or dodge to stop");
+    else notice.textContent = "";
+    update();
+  }
+  function update() {
+    const m = king();
+    button.hidden = !dormant(m);
+    if (button.hidden) return;
+    const going = (target == null ? void 0 : target.gateOrder) === m;
+    button.classList.toggle("following", going);
+    button.setAttribute("aria-label", going ? "Stop walking to the North Gate" : "Walk to the North Gate");
+    button.querySelector("b").textContent = going ? "Stop" : "Pursue";
+    button.style.top = (H > 460 ? 158 : 60) + (gateBtn.hidden ? 0 : 52) + "px";
+  }
+  function advance() {
+    if (!(target == null ? void 0 : target.gateOrder)) return;
+    if (king() !== target.gateOrder) {
+      target = null;
+      return;
+    }
+    if (!dormant(target.gateOrder)) {
+      target = null;
+      say("The Crownless rises");
+    }
+  }
+  function map(m, sx, sy) {
+    if (!m) return;
+    g.save();
+    g.strokeStyle = "#ffe198";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(p.x * sx, p.y * sy);
+    g.lineTo(m.x * sx, m.y * sy);
+    g.setLineDash([3, 3]);
+    g.stroke();
+    g.setLineDash([]);
+    g.translate(m.x * sx, m.y * sy);
+    g.beginPath();
+    g.moveTo(-5, 4);
+    g.lineTo(-7, -4);
+    g.lineTo(-3, -1);
+    g.lineTo(0, -7);
+    g.lineTo(3, -1);
+    g.lineTo(7, -4);
+    g.lineTo(5, 4);
+    g.closePath();
+    g.fillStyle = "#551923";
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+  function draw2() {
+    const m = king();
+    if (!m) return;
+    if (dormant(m) && (target == null ? void 0 : target.gateOrder) === m) {
+      const next = route(p, m), a = atan2(next.y - p.y, next.x - p.x);
+      g.save();
+      g.lineJoin = "round";
+      for (let i = 0; i < 3; i++) {
+        let d = 62 + i * 23 + (reduced ? 0 : time * 40 % 23);
+        g.beginPath();
+        for (let side of [-1, 0, 1]) {
+          let r = d + (side ? 0 : 10);
+          let pt = place(p.x + cos(a) * r - side * 10 * sin(a), p.y + sin(a) * r + side * 10 * cos(a), 4);
+          if (side === -1) g.moveTo(...pt);
+          else g.lineTo(...pt);
+        }
+        g.strokeStyle = "#201315";
+        g.lineWidth = 4;
+        g.stroke();
+        g.strokeStyle = "#ffdb80";
+        g.lineWidth = 2;
+        g.stroke();
+      }
+      g.restore();
+    }
+    if (m.arrival > 0 && !dormant(m)) {
+      g.save();
+      g.lineWidth = 3;
+      outline(m.x, m.y, 88, "#ffe39a", null, -M.PI / 2, -M.PI / 2 + M.PI * 2 * (1 - m.arrival / 1.65));
+      g.restore();
+    }
+  }
+  button.onclick = toggle;
+  return { toggle, update, advance, king, dormant, map, draw: draw2 };
+})();
 function move(dt) {
+  GateHunt.advance();
   let x = joy[0] + (keys.d || 0), y = joy[1] + (keys.s || 0);
   x -= keys.a || 0;
   y -= keys.w || 0;
@@ -4501,8 +4758,8 @@ function move(dt) {
   let amount = min(1, hypot(x, y));
   if (target) {
     let d = dist(target);
-    if (target.hp && target.arrival > 0 && d < range()) face = atan2(target.y - p.y, target.x - p.x);
-    else if (target.hp && d < range() - 9 && !obstruction(p, target)) {
+    if (target.hp && target.arrival > 0 && !GateHunt.dormant(target) && d < range()) face = atan2(target.y - p.y, target.x - p.x);
+    else if (target.hp && !GateHunt.dormant(target) && d < range() - 9 && !obstruction(p, target)) {
       focus = target;
       act(3);
     } else if (d < 5) target = null;
@@ -4652,6 +4909,7 @@ function overlay() {
     g.translate(x + w / 2, y + h / 2);
     let sx = w / 3e3, sy = h / 2120;
     for (let m of mobs) if (m.hp > 0) circle(m.x * sx, m.y * sy, m.type === 4 ? 3 : 1.4, m.type === 4 ? "#ffcc48" : m.type > 5 ? "#ff965a" : "#ea7164");
+    GateHunt.map(GateHunt.king(), sx, sy);
     g.translate(p.x * sx, p.y * sy);
     circle(0, 0, 6, "#87faff65");
     g.rotate(heading);
@@ -4860,7 +5118,7 @@ function hudText() {
   gateBtn.style.top = crypt() ? "64px" : "";
   info.innerHTML = names[p.k] + " \u25C6 Lv " + p.l + bar2(p.hp, life(), "#a5252b", M.ceil(p.hp) + " / " + life() + " HP") + bar2(p.mp, 100, "#215a93", floor(p.mp) + " mana");
   xpLine.innerHTML = bar2(p.xp, need(), "#92611d", "Lv " + p.l + "   \u25C6   " + p.xp + " / " + need() + " XP   \u25C6   " + (p.k ? "Frost" : "Blade") + " " + rank() + "  (" + p.skill % 12 + "/12)");
-  goal.innerHTML = (p.vale ? biome() : regions[zone()]) + "<br>\u25C6 " + (p.hunt >= 8 ? p.vale ? "Boss at north gate" : "Slay the Crownless" : "Hunt " + p.hunt + " / 8") + (chain > 0 && streak > 1 ? "<br>Chain \xD7" + streak + " \xB7 +" + (streak - 1) * 10 + "% XP" : "") + (here() ? "<br>Sanctuary \xB7 Healing" : "");
+  goal.innerHTML = (p.vale ? biome() : regions[zone()]) + "<br>\u25C6 " + (p.hunt >= 8 ? p.vale ? GateHunt.dormant(GateHunt.king()) ? (target == null ? void 0 : target.gateOrder) ? "Approaching the gate" : "North Gate \xB7 Pursue" : "The Crownless" : "Slay the Crownless" : "Hunt " + p.hunt + " / 8") + (chain > 0 && streak > 1 ? "<br>Chain \xD7" + streak + " \xB7 +" + (streak - 1) * 10 + "% XP" : "") + (here() ? "<br>Sanctuary \xB7 Healing" : "");
   trialBtn.hidden = !!duel || crypt() || p.l < threshold();
   trialBtn.textContent = "\u2694 Trial \xB7 Lv " + threshold();
   let entrance = !duel && p.vale && hypot(p.x, p.y + 940) < 150;
@@ -4898,6 +5156,7 @@ function hudText() {
   if (opening) goal.innerHTML = "<small>First hunt \xB7 Sunfall</small><b>" + opening.title + "</b><span>" + opening.hint + "</span>" + (gun() ? "<span>Rounds " + (combo > 0 && combo % 3 === 0 && cd[3] > 0 ? "Reloading" : "\u25C6".repeat(3 - combo % 3) + "\u25C7".repeat(combo % 3)) + "</span>" : "");
   jobtext.textContent = jobs.some((_, i) => ready(i)) ? "\u25C6 Forge now" : p.charm ? jobs[p.charm - 1][3] : "Contracts";
   bag.textContent = "\u2630 Hero" + (points() + unspent() ? " +" + (points() + unspent()) : "");
+  GateHunt.update();
   const instruction = opening ? opening.title + ". " + opening.hint : "";
   const speech = document.getElementById("huntSpeech");
   if (speech.textContent !== instruction) speech.textContent = instruction;
@@ -5437,7 +5696,7 @@ function step(dt) {
   projectiles(dt);
   for (let m of mobs) if (m.hp > 0) {
     if (m.arrival > 0) {
-      if (m.id === "king" && m.arrival === 1.65 && dist(m) > 290) continue;
+      if (GateHunt.dormant(m)) continue;
       m.arrival -= dt;
       if (m.arrival <= 0) {
         effect(m, m.type === 4 ? 100 : 28, m.type === 4 ? "#ff6640" : "#ccb080", 0.33);
@@ -6038,7 +6297,7 @@ function draw() {
     let u = (i * 373 + time * (9 + i % 13) + 11 * sin(time + i) + W) % W, v2 = (i * 197 + time * (snowy ? 47 + i % 43 : 17 + i % 9)) % H;
     circle(u, snowy ? v2 : H - v2, 0.65 + i % 5 * 0.29, snowy ? "#d2f4ffc2" : forest ? "#b9eb768a" : p.night ? "#dd98ff99" : "#ffbd6588");
   }
-  for (let m of mobs) if (m.hp > 0 && m.arrival > 0 && !(m.id === "king" && m.arrival === 1.65 && dist(m) > 290)) {
+  for (let m of mobs) if (m.hp > 0 && m.arrival > 0 && !GateHunt.dormant(m)) {
     let b = m.type === 4, r = b ? 78 : 31, col = b ? "#ff683f" : "#ebb978", [x, y] = place(m.x, m.y, 4);
     if (x < -90 || y < -50 || x > W + 90 || y > H + 130) continue;
     g.save();
@@ -6078,6 +6337,7 @@ function draw() {
   Resonance.paint();
   warnings();
   FrostStep.paint();
+  GateHunt.draw();
   eclipseArt();
   archiveArt();
   trailArt();

@@ -1,0 +1,44 @@
+name: Phase 12 visual equipment and inventory grid
+on:
+  push:
+    branches: [engineering/inventory-grid]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
+      - run: pip install playwright pillow
+      - name: Reuse installed browser when present
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; "$CHROME" --version; else python -m playwright install --with-deps chromium; fi
+      - name: Actual visual grid and old equipment semantics
+        run: |
+          git show 614b17ea01aed654d1fb0361be7bb2a92cc6bb7e:index.html >/tmp/inventory-before.html
+          git show 614b17ea01aed654d1fb0361be7bb2a92cc6bb7e:knight.html >/tmp/inventory-classic-before.html
+          python phase12_inventory_grid_test.py /tmp/inventory-before.html /tmp/inventory-classic-before.html
+      - run: python crypt_test.py && python save_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inventory-grid-proof
+          path: |
+            inventory-grid-proof/
+            index.html
+            knight.html
