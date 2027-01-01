@@ -21,8 +21,8 @@ jobs:
           if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
       - name: Pin reviewed pages and Bell-capable rollback base
         run: |
-          git show d5d2a5ba978766e554fa2e274e75e85350f3eccb:index.html > index.html
-          git show d5d2a5ba978766e554fa2e274e75e85350f3eccb:knight.html > knight.html
+          git show 0fe1827dbbdaf4d778a7a97bea21538142ebb330:index.html > index.html
+          git show 0fe1827dbbdaf4d778a7a97bea21538142ebb330:knight.html > knight.html
           mkdir -p base
           git show 3b97d77ec51aed90d1458576768e6506b27e4d78:index.html > base/index.html
           git show 3b97d77ec51aed90d1458576768e6506b27e4d78:knight.html > base/knight.html
