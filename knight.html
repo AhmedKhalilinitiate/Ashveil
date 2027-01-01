@@ -6483,15 +6483,25 @@ function sprite(m) {
   }
   if (m === focus) circle(0, 0, 26, "#ffd384", false);
   if (i === 4 && m.hp < m.max * 0.5) glow(0, -60, 120, "#ff2700bb");
-  if (m.hit > 0 && !huntFoe(m)) g.filter = "brightness(2.3)";
-  else if (m.slow > 0) g.filter = "hue-rotate(180deg)";
   if (huntFoe(m)) {
     g.scale(0.94, 0.94);
     hero(m);
+    if (m.slow > 0) {
+      g.beginPath();
+      g.ellipse(0, 0, 28, 10, 0, 0, M.PI * 2);
+      g.lineWidth = 4;
+      g.strokeStyle = "#112d3c";
+      g.stroke();
+      g.lineWidth = 2.5;
+      g.strokeStyle = "#a4efff";
+      g.stroke();
+    }
     g.restore();
     enemyBar(m, x, y, h);
     return;
   }
+  if (m.hit > 0) g.filter = "brightness(2.3)";
+  else if (m.slow > 0) g.filter = "hue-rotate(180deg)";
   if (m.trial && duel) {
     let w2 = masterArt.width / 3;
     if (m.guard > time) {

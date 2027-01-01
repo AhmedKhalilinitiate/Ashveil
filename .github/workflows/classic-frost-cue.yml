@@ -1,0 +1,41 @@
+name: P2 Classic frost cue and Bell rollback
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  classic-frost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Compare actual input and advancing frames; Bell-safe renderer rollback
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          ASHVEIL_BASELINE: /tmp/ashveil-frost-base
+          ASHVEIL_FROST_EVIDENCE: /tmp/ashveil-frost-evidence
+        run: |
+          mkdir -p "$ASHVEIL_BASELINE"
+          git show "$BASE:index.html" > "$ASHVEIL_BASELINE/index.html"
+          git show "$BASE:knight.html" > "$ASHVEIL_BASELINE/knight.html"
+          grep -q 'const BellJournal' "$ASHVEIL_BASELINE/index.html"
+          grep -q 'const BellJournal' "$ASHVEIL_BASELINE/knight.html"
+          python classic_frost_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: classic-frost-cue-and-rollback
+          path: /tmp/ashveil-frost-evidence/
+          if-no-files-found: warn
