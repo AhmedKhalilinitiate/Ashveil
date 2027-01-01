@@ -18,14 +18,24 @@ def launch(b,path,k,classic=True,red=True,freeze=True):
     url='https://qa-ashveil.invalid/'+path.name+('?classic=1' if classic else '')
     def enter():
         p.goto(url)
-        p.locator('#classes button').nth(k).click()
-        p.wait_for_function('p&&live')
+        if path.name=='knight.html':
+            p.wait_for_function('p&&live')
+            p.locator('#starting').wait_for(state='hidden')
+            if k!=0:
+                p.locator('#bag').click()
+                p.get_by_role('button',name='Settings',exact=True).click()
+                p.get_by_role('button',name='Save & heroes',exact=True).click()
+                p.get_by_role('button',name='Heroes',exact=True).click()
+                p.locator('#classes button').nth(k).click()
+        else:
+            p.locator('#classes button').nth(k).click()
+        p.wait_for_function(f'p&&live&&p.k==={k}')
         p.wait_for_function(f'!!view3()==={str(not classic).lower()}')
         p.evaluate(f'sound=false; reduced={str(red).lower()}; window.holdRAF={str(freeze).lower()}')
     enter()
     return c,p,state,errors,enter
 def scene(p,t,red):
-    p.evaluate(f"""()=>{{time=4; p.x=cx=-110;p.y=cy=-97;heading=face=Math.PI;shield=8;world=()=>{{}};mobs=[]; spawn(-185,-97,{t},0);let m=mobs[0];m.arrival=0;m.wait=9;m.leapWait=9;m.blockWait=9;m.hp=m.max=500;m.home={{x:m.x,y:m.y}};draw();hudText()}}""")
+    p.evaluate(f"""()=>{{time=4; p.x=cx=-110;p.y=cy=-97;heading=face=Math.PI;shield=8;cd=[0,0,0,0];shots=[];fx=[];queued=focus=null;keys={};held={};swing=0;p.mp=100;world=()=>{{}};mobs=[]; spawn(-185,-97,{t},0);let m=mobs[0];m.arrival=0;m.wait=9;m.leapWait=9;m.blockWait=9;m.hp=m.max=500;m.home={{x:m.x,y:m.y}};draw();hudText()}}""")
 def act(p,classic):
     if classic: p.locator('#actions button').nth(3).tap()
     else: p.keyboard.down('j')
