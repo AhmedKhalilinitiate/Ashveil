@@ -1,0 +1,24 @@
+name: Isolated P2 WebGL attribution
+on:
+  push:
+    branches: [research/p2-webgl-profile-20270101]
+permissions: {contents: read}
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install playwright pillow
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: python research/p2-webgl-attribution.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2-webgl-attribution
+          path: evidence/p2-webgl-profile/
