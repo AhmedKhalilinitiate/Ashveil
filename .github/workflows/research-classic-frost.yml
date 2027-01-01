@@ -1,0 +1,32 @@
+name: Research Classic Frost profile
+on:
+  push:
+    branches: [research/classic-frost-profile-20270101]
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - name: Installed browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; "$CHROME" --version; else python -m playwright install --with-deps chromium; fi
+      - name: Fixed matched profile
+        run: |
+          test "$(git hash-object index.html)" = 16114e6c646ba85158ed33905de7953065784730
+          test "$(git hash-object knight.html)" = 3f0c47f27bce1bc7695d6dbe993ceef31d89b528
+          python research/classic-frost-profile.py | tee frost-profile.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: classic-frost-profile
+          path: |
+            frost-profile.jsonl
+            profile-*.jpg
