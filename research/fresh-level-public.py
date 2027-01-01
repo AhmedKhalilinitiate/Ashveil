@@ -22,8 +22,10 @@ with sync_playwright() as pw:
   for key in keys:a.keyboard.up(key)
  def approach(v,n,ms=250):
   d=max(1,n['d']);walk((n['x']-v['x'])/d,(n['y']-v['y'])/d,ms)
- assert state()['l']==1 and 'Unlock at Lv 2' in a.locator('#weaponTechnique').inner_text()
+ a.wait_for_function("p.l===1&&document.getElementById('weaponTechnique').classList.contains('locked')",timeout=15000)
+ locked=a.locator('#weaponTechnique');print('LIVE_FRESH_LOCK',state(),locked.inner_text(),locked.get_attribute('aria-label'),flush=True)
  a.screenshot(path=str(root/'fresh-01-locked.png'))
+ assert state()['l']==1 and 'unlock at lv 2' in locked.get_attribute('aria-label').lower()
  walk(-1,0,1200)
  start=time.monotonic();level_seen=False
  while time.monotonic()-start<60:

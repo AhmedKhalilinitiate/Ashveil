@@ -1,0 +1,28 @@
+name: P2 fresh level real-input recheck
+on:
+  push:
+    branches: [research/p2-weapon-fresh-recheck-20270101]
+permissions:
+  contents: read
+jobs:
+  fresh-level:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASHVEIL_RELEASE: 3b97d77ec51aed90d1458576768e6506b27e4d78
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: python research/fresh-level-public.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-fresh-level-and-technique
+          path: live-playtest/
