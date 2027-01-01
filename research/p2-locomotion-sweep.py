@@ -13,9 +13,9 @@ def instrument(text):
     # Original P1 foot probe captures minified skinned model's actual boot bone.
     text,n=re.subn(r'(for\(let\{s:(\w+),thigh:.*?,foot:([\w$]+),upper:.*?\}of \w+\)\{)',r'\1(window.motionFeet??={})[\2]=\3;',text)
     assert n in (0,1),n
-    orig='limb(root,knee,5.6,4.4,leather);limb(knee,ankle,5.1,3.3,metal)'
-    assert text.count(orig)==1
-    text=text.replace(orig,';(window.classicFeet??={})[s]={ankle:ankle.slice(),toe:toe.slice()};'+orig)
+    classic=r'limb\(root,\s*knee,\s*5\.6,\s*4\.4,\s*leather\);\s*limb\(knee,\s*ankle,\s*5\.1,\s*3\.3,\s*metal\)'
+    text,m=re.subn(classic,lambda m:';(window.classicFeet??={})[s]={ankle:ankle.slice(),toe:toe.slice()};'+m.group(0),text)
+    assert m==1,m
     return text,n
 
 def terrain(x,z):
