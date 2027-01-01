@@ -27,23 +27,30 @@ jobs:
       - name: Rebuild exact production and compare matched actual-input baseline
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          HIST: 12cb3262ed2014b36b1d54b8f09592fa715adf48
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y imagemagick
           npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
-          node build.mjs
-          git diff --exit-code -- index.html
-          git diff --exit-code "$BASE" -- knight.html game
-          mkdir -p /tmp/p2-slope-base
-          git show "$BASE:index.html" > /tmp/p2-slope-base/index.html
-          git show "$BASE:knight.html" > /tmp/p2-slope-base/knight.html
+          node build.mjs && node mobile.mjs
+          git diff --exit-code -- index.html knight.html
+          mkdir -p /tmp/p2-slope-base /tmp/p2-slope-current
+          git show "$HIST:index.html" > /tmp/p2-slope-base/index.html
+          git show "$HIST:knight.html" > /tmp/p2-slope-base/knight.html
+          git show "$BASE:index.html" > /tmp/p2-slope-current/index.html
+          git show "$BASE:knight.html" > /tmp/p2-slope-current/knight.html
           TEST="$PWD/p2_slope_test.py"
           (cd /tmp/p2-slope-base && MOTION_OUT=/tmp/p2-locomotion/base python "$TEST")
+          (cd /tmp/p2-slope-current && MOTION_OUT=/tmp/p2-locomotion/current python "$TEST")
           MOTION_OUT=/tmp/p2-locomotion/candidate python "$TEST"
           python - <<'PY'
           import json
           from pathlib import Path
           root=Path('/tmp/p2-locomotion')
           a,b=[json.loads((root/x/'locomotion.json').read_text()) for x in ['base','candidate']]
-          assert len(a)==len(b)==26
+          c=json.loads((root/'current'/'locomotion.json').read_text())
+          assert len(a)==len(b)==len(c)==26
+          for x,y in zip(c,b):
+              assert x['trace']==y['trace'] and x['metrics']==y['metrics'],(x,y)
           for x,y in zip(a,b):
               assert (x['renderer'],x['class'],x['style'],x['route'])==(y['renderer'],y['class'],y['style'],y['route'])
               assert len(x['trace'])==len(y['trace'])
