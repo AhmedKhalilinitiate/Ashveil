@@ -82,7 +82,23 @@ with sync_playwright() as pw:
     }
     draw();return {maxAll,maxHit,first,firstClear,peak,peakPosition:lastPoint,end:[p.x,p.y],HP:p.hp,live,steps,damageTaken,kills:p.kills}
    }""",[k,x,y,keyspec])
-   assert result['steps']>0 and not errors,errors
+   assert result['steps']==240 and result['live'] and not errors,errors
+   assert result['first'] is not None and result['firstClear'] is not None,result
+   assert result['maxHit']==1 and result['maxAll']==1,result
+   assert result['damageTaken']>0,result # no immunity for idle players
+   # The admission rule must never apply to the modes or deliberate pulls below.
+   assert a.evaluate("""()=>{
+      let m=mobs.find(e=>e.home&&e.type!==4&&!e.tidekeeper&&e.hp>0);
+      p.x=160;p.y=0;p.l=1;p.kills=0;p.night=false;openingRecovery=time+10;
+      if(openingAdmit(m))return false;
+      m.aggro=time+1;if(!openingAdmit(m))return false;m.aggro=0;
+      p.night=true;if(!openingAdmit(m))return false;p.night=false;
+      p.l=2;if(!openingAdmit(m))return false;p.l=1;
+      p.kills=1;if(!openingAdmit(m))return false;p.kills=0;
+      p.x=301;if(!openingAdmit(m))return false;p.x=160;
+      m.type=4;if(!openingAdmit(m))return false;
+      return true
+   }""")
    print('FIRST_HUNT_PROBE',dumps({'page':path,'class':k,'route':name,**result}),flush=True)
    a.close()
  b.close()

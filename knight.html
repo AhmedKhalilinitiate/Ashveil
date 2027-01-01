@@ -282,6 +282,7 @@ let evade = null, riposte = 0, fallenBodies = [], embers = [], wince = 0, buffer
 function clearCombat() {
   Resonance.reset();
   resetTrail();
+  openingRecovery = 0;
   wounds = 0;
   bleedUntil = 0;
   craftWardUntil = 0;
@@ -2520,10 +2521,11 @@ function storm(m, dt) {
       if (dist(z) < z.r && !obstruction(m, p)) damage((18 + 2 * m.level) * m.force);
       soundFx(2100, 80, 0.3, 0.44);
       effect(z, z.r, "#ffdd83", 0.29);
+      openingResolved(m);
       m.bolt = null;
       m.stormWait = 3.6 / m.tempo;
     }
-  } else if (dist(m) < 350 && !obstruction(m, p) && (m.stormWait -= dt) <= 0) {
+  } else if (dist(m) < 350 && !obstruction(m, p) && (m.stormWait -= dt) <= 0 && openingAdmit(m)) {
     m.bolt = { x: p.x + vx * 0.16, y: p.y + vy * 0.16, r: 72, t: 1.15, duration: 1.15 };
     soundFx(350, 1350, 0.38, 0.14);
   }
@@ -5318,6 +5320,18 @@ function overlay() {
 function openingRoad() {
   return p.vale && !duel && !crypt() && !p.boss && p.kills <= 1 && p.l <= 2 && !p.night && p.x >= -300 && p.x <= 60 && p.y >= -180 && p.y <= 100;
 }
+let openingRecovery = 0;
+function openingPaced(m) {
+  return p.vale && !duel && !crypt() && !p.night && !p.boss && p.l === 1 && p.kills === 0 && m.home && m.type !== 4 && !m.tidekeeper && p.x >= -300 && p.x <= 300 && p.y >= -200 && p.y <= 180 && !(m.aggro > time);
+}
+function openingAdmit(m) {
+  if (!openingPaced(m)) return true;
+  if (time < openingRecovery) return false;
+  return !mobs.some((e) => e.hp > 0 && e.arrival <= 0 && dist(e) < 500 && (e.cast || e.bolt));
+}
+function openingResolved(m) {
+  if (openingPaced(m)) openingRecovery = max(openingRecovery, time + 0.32);
+}
 function westPack(m) {
   return m.home && m.type === 5 && m.id >= 1 && m.id <= 5 && p.vale && !duel && !crypt();
 }
@@ -5845,6 +5859,7 @@ function foe(m, dt) {
         wince = 0.22;
         soundFx(660, 56, 0.32, 0.52);
       }
+      openingResolved(m);
       m.cast = null;
       m.wait = boss ? m.hp < m.max * 0.5 ? 0.57 : 0.92 : mage ? 0.98 : wolf ? 0.66 : 0.83;
       if (m.rush) m.rush.end = time + 0.4;
@@ -5863,18 +5878,18 @@ function foe(m, dt) {
     v = m.slow > 0 ? 52 : 96;
     x = x * radial - side * y;
     y = y * radial + side * (p.x - m.x);
-  } else if (wolf && d > 78 && d < 206 && m.leapWait <= 0 && !obstruction(m, p, 32)) {
+  } else if (wolf && d > 78 && d < 206 && m.leapWait <= 0 && !obstruction(m, p, 32) && openingAdmit(m)) {
     let z = { x: p.x + vx * 0.17, y: p.y + vy * 0.17 };
     collide(z, 35);
     if (obstruction(m, z, 32)) z = { x: p.x, y: p.y };
     let windup = m.id === 0 && m.home && openingRoad() && !p.kills ? 0.96 : 0.72;
     m.cast = { ...z, r: 57, t: windup, duration: windup, leap: true, label: "Pounce \xB7 Sidestep" };
     m.leapWait = 3.5;
-  } else if (iron && m.blockWait <= 0 && d < 168 && m.wait <= 0 && !obstruction(m, p, 32)) {
+  } else if (iron && m.blockWait <= 0 && d < 168 && m.wait <= 0 && !obstruction(m, p, 32) && openingAdmit(m)) {
     m.guard = time + 0.68;
     m.blockWait = 4.4;
     m.cast = { x: p.x, y: p.y, r: 66, bash: true, t: 0.88, duration: 0.88, label: "Shield bash \xB7 Evade" };
-  } else if (!m.trial && d < reach && m.wait <= 0) {
+  } else if (!m.trial && d < reach && m.wait <= 0 && openingAdmit(m)) {
     let rage = boss && m.hp < m.max * 0.5, t = rage ? 0.72 : boss ? 0.95 : mage ? 0.9 : 0.53;
     m.cast = { x: p.x, y: p.y, r: rage ? 118 : boss ? 95 : mage ? 62 : 53, t, duration: t };
     if (mage) {
