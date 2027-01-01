@@ -1,0 +1,44 @@
+name: Independent C1 acceptance (research only)
+on:
+  push:
+    branches: [research/c1-independent-p1-20270101]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Verify exact page bytes and isolated fixtures
+        run: |
+          test "$(git hash-object index.html)" = "$(git rev-parse 925f65dd1b35561c209de9406ffc94deaeaed632:index.html)"
+          test "$(git hash-object knight.html)" = "$(git rev-parse 925f65dd1b35561c209de9406ffc94deaeaed632:knight.html)"
+          git show c784a471:index.html > /tmp/p1-base.html
+          git show c784a471:knight.html > /tmp/p1-base-knight.html
+          set -o pipefail
+          python c1_independent.py /tmp/p1-base.html /tmp/p1-base-knight.html | tee c1-independent.log
+      - name: Matched all seven styles and both renderers
+        run: |
+          set -o pipefail
+          python directional_recoil_test.py /tmp/p1-base.html /tmp/p1-base-knight.html | tee c1-contact.log
+      - name: Candidate first hunt and save recovery
+        run: |
+          set -o pipefail
+          python phase7_first_hunt_test.py | tee c1-hunt.log
+          python save_test.py | tee c1-save.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c1-independent
+          path: |
+            c1-artifacts/
+            c1-*.log
+            first-hunt-screenshots/
+            recoil-screenshots/
