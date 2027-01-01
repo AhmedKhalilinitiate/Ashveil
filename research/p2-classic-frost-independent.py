@@ -12,12 +12,13 @@ def launch(b,path,k,classic=True,red=True,freeze=True):
     c=b.new_context(viewport={'width':390,'height':844} if classic else {'width':1200,'height':760},has_touch=classic,device_scale_factor=1,accept_downloads=True,reduced_motion='reduce' if red else 'no-preference')
     state={'path':path}
     c.route('**/*',lambda route:route.fulfill(body=state['path'].read_bytes(),content_type='text/html; charset=utf-8') if route.request.resource_type=='document' else route.abort())
-    c.add_init_script("""window.nativeRAF=requestAnimationFrame.bind(window);window.holdRAF=false;window.requestAnimationFrame=fn=>window.holdRAF?0:window.nativeRAF(fn);Math.random=()=>.6;""")
+    c.add_init_script("""window.nativeRAF=requestAnimationFrame.bind(window);window.holdRAF=true;window.requestAnimationFrame=fn=>window.holdRAF?0:window.nativeRAF(fn);Math.random=()=>.6;""")
     p=c.new_page();p.set_default_timeout(12000);errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept())
     url='https://qa-ashveil.invalid/'+path.name+('?classic=1' if classic else '')
     def enter():
         p.goto(url)
+        p.evaluate('if(live)frame(0)')
         if path.name=='knight.html':
             p.wait_for_function('p&&live')
             p.locator('#starting').wait_for(state='hidden')
@@ -30,6 +31,7 @@ def launch(b,path,k,classic=True,red=True,freeze=True):
         else:
             p.locator('#classes button').nth(k).click()
         p.wait_for_function(f'p&&live&&p.k==={k}')
+        p.evaluate('frame(0)')
         p.wait_for_function(f'!!view3()==={str(not classic).lower()}')
         p.evaluate(f'sound=false; reduced={str(red).lower()}; window.holdRAF={str(freeze).lower()}')
     enter()
@@ -121,7 +123,7 @@ def main():
             r={}
             for d in ([BASE,NEW] if rep==1 else [NEW,BASE]):
                 r[d.name]=combat(b,d/'index.html',1,5,True,True,True,rep)
-            x,y=r['base'],r['new'];assert x['hit']==y['hit'];assert y['trace']['hp']==x['trace']['hp']
+            x,y=r['base'],r['new'];assert x['hit']==y['hit'],(x['hit'],y['hit']);assert y['trace']['hp']==x['trace']['hp']
             assert y['trace']['n']>=15 and y['trace']['p95']<=max(35,x['trace']['p95']*.6),(x,y)
             assert y['visual']['chilled']['cyan']>y['visual']['normal']['cyan']+8,y
             print('PASS uninstrumented actual advancing-frame frost wolf',rep,x['trace']['p95'],y['trace']['p95'],x['trace']['n'],y['trace']['n'],y['visual'],flush=True);all_results.append(r)
