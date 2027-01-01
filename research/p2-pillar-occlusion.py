@@ -27,6 +27,12 @@ def probe(b,name,dim,positions):
             a.screenshot(path=str(OUT/f'{name}-{dim}-{i}.png'))
             stats.append(actual);continue
         before=j("()=>c.toDataURL()")
+        # Prototype: draw only a nearby casting normal wolf's occluded geometry, not environment.
+        j('window.probeOutline=true;draw()')
+        a.screenshot(path=str(OUT/f'outline-{dim}-{i}.png'))
+        outline=j('()=>({metrics:engine.metrics(),range:window.probeRange,cast:JSON.stringify(mobs[0].cast),warning:c.toDataURL()})')
+        assert outline['warning']==before and json.loads(outline['cast'])==actual['cast']
+        j('window.probeOutline=false;draw()')
         a.screenshot(path=str(OUT/f'normal-{dim}-{i}.png'))
         # Occluder-only counterfactual: no scenery, no gameplay changes; canvas warnings unchanged.
         j('window.probeScenery=false;draw()')
@@ -38,7 +44,7 @@ def probe(b,name,dim,positions):
         j('window.probeScenery=true;draw()')
         visible=count(a.locator('#depth').screenshot())
         j("window.probeMask=false;document.getElementById('hud').style.visibility='';c.style.visibility='';draw()")
-        stats.append(dict(**actual,clean=clean,visible=visible,fraction=round(visible/max(clean,1),4),warningCanvasIdentical=before==after))
+        stats.append(dict(**actual,clean=clean,visible=visible,fraction=round(visible/max(clean,1),4),warningCanvasIdentical=before==after,outlineRange=outline['range'],outlineMetrics=outline['metrics']))
         print(name,dim,i,stats[-1],flush=True)
     assert not errs, errs
     a.close()
