@@ -1,0 +1,49 @@
+name: P2 pillar occlusion research
+on:
+  push:
+    branches: [research/p2-pillar-occlusion-20270101]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: npm ci
+      - name: Exact production baseline
+        run: |
+          test "$(git hash-object index.html)" = a5ede63357b286e1e07302ab61359cca0e89e818
+          python research/p2-pillar-occlusion.py base
+          node build.mjs
+          test "$(git hash-object index.html)" = a5ede63357b286e1e07302ab61359cca0e89e818
+      - name: Temporary research-only renderer instrumentation
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('realm.js');s=p.read_text()
+          a='let silhouette'
+          assert s.count(a)==1
+          s=s.replace(a,a+'\nconst normalPeopleMaterial=people.material,probeMaterial=new T.MeshBasicMaterial({color:0xff00ff,side:T.DoubleSide,toneMapped:false});')
+          a=' r.render(scene,cam)'
+          assert s.count(a)==1
+          s=s.replace(a,' scenery.visible=scenery.visible&&window.probeScenery!==false;people.material=window.probeMask?probeMaterial:normalPeopleMaterial;\n'+a)
+          p.write_text(s)
+          PY
+          node build.mjs
+          python research/p2-pillar-occlusion.py probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pillar-occlusion
+          path: /tmp/ashveil-pillar
