@@ -16,7 +16,7 @@ def terrain_branches(s):
 for variant in ("standard","medium-tiles"):
   for tier in ("high","balanced","performance"):
     candidate=src.replace("budgetRatio=.72","budgetRatio=.86") if tier=="balanced" else src
-    if variant in ("small-tiles","both"):candidate=candidate.replace("Math.floor(x/340)+','+Math.floor(z/340)","Math.floor(x/170)+','+Math.floor(z/170)")
+    if variant=="medium-tiles":candidate=candidate.replace("Math.floor(x/340)+','+Math.floor(z/340)","Math.floor(x/240)+','+Math.floor(z/240)")
     Path("realm.js").write_text(candidate)
     subprocess.run(["node","build.mjs"],check=True)
     pages[(variant,tier)]=out/(variant+"-"+tier+".html")
