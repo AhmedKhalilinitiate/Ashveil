@@ -17,9 +17,9 @@ jobs:
       - run: |
           CHROME=$(command -v google-chrome || command -v chromium || true)
           if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
-      - run: python research/p2-bell-balance.py
+      - run: python research/p2-bell-balance-opening.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: p2-bell-balance
-          path: /tmp/ashveil-p2-balance.json
+          path: /tmp/ashveil-p2-balance-opening.json
