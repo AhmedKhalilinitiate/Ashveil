@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
 root=Path('live-playtest');root.mkdir(exist_ok=True)
 BASE='https://ahmedkhalilinitiate.github.io/Ashveil/'
-routes=[('desktop','index.html',844,540,'Cinder Knight','7351b67beb4b758e21d9546e314d8756fdbbed1c'),('touch','index.html',390,844,'Frostweaver','7351b67beb4b758e21d9546e314d8756fdbbed1c'),('classic','knight.html',390,844,'Cinder Knight','b0f7565b6726bc96d412852e331ecd2b5c6db135')]
+routes=[('desktop','index.html',844,540,'Cinder Knight','8cce63383a606a44ef6a453639ffb5b687315f0e'),('touch','index.html',390,844,'Frostweaver','8cce63383a606a44ef6a453639ffb5b687315f0e'),('classic','knight.html',390,844,'Cinder Knight','c5ad293541ff8ff1e875c086c782f1ca401f8d29')]
 def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  results=[]
  for name,page,w,h,hero,expected in routes:
-  url=BASE+page+'?v=ef54438473e37200b4c143ee1e836f057dba1e5b';actual=fetch_hash(url)
+  url=BASE+page+'?v=c784a47139047925122d6cf9cff67b6b51caf17a';actual=fetch_hash(url)
   if actual!=expected:raise RuntimeError(f'Live page changed from planned base: {page} {actual}')
   a=b.new_page(viewport={'width':w,'height':h},has_touch=name!='desktop',is_mobile=name!='desktop')
   errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
@@ -127,3 +127,5 @@ out=root/'Ashveil-Live-Playtest.jpg';canvas.save(out,quality=72)
 enc=base64.b64encode(out.read_bytes()).decode()
 for i in range(0,len(enc),7000):print('LIVEPLAY_B64:'+enc[i:i+7000],flush=True)
 for r in results:print('LIVEPLAY_RESULT',r['mode'],r['completedFirstHunt'],r['dodgesRequested'],r['pageErrors'],flush=True)
+
+assert len(results)==3 and all(r['completedFirstHunt'] and not r['pageErrors'] and r.get('deviceCapture') and any(e['event']=='sanctuary return' and e['state']['here'] for e in r['events']) for r in results), 'Public route acceptance failed'
