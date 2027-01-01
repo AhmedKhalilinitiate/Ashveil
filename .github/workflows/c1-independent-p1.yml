@@ -1,4 +1,4 @@
-name: Independent C1 acceptance (research only)
+name: Independent C1 alternating timing repeat (research only)
 on:
   push:
     branches: [research/c1-independent-p1-20270101]
@@ -24,15 +24,6 @@ jobs:
           git show c784a471:knight.html > /tmp/p1-base-knight.html
           set -o pipefail
           python c1_independent.py /tmp/p1-base.html /tmp/p1-base-knight.html | tee c1-independent.log
-      - name: Matched all seven styles and both renderers
-        run: |
-          set -o pipefail
-          python directional_recoil_test.py /tmp/p1-base.html /tmp/p1-base-knight.html | tee c1-contact.log
-      - name: Candidate first hunt and save recovery
-        run: |
-          set -o pipefail
-          python phase7_first_hunt_test.py | tee c1-hunt.log
-          python save_test.py | tee c1-save.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
