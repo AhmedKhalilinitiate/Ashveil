@@ -1,0 +1,25 @@
+name: P2 Bell balance research
+on:
+  push:
+    branches: [research/p2-bell-balance-20270101]
+permissions:
+  contents: read
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: python research/p2-bell-balance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2-bell-balance
+          path: /tmp/ashveil-p2-balance.json
