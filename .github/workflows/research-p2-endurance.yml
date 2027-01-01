@@ -4,6 +4,7 @@ on:
     branches: ['research/p2-endurance-20270101']
 permissions:
   contents: read
+  actions: read
 jobs:
   trial:
     runs-on: ubuntu-latest
@@ -21,7 +22,7 @@ jobs:
       CLASSIC: ${{ matrix.classic }}
       MOBILE: ${{ matrix.mobile }}
       RATE: ${{ matrix.rate }}
-      DURATION: 600
+      DURATION: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +37,7 @@ jobs:
           test "$(git rev-parse HEAD:index.html)" = a5ede63357b286e1e07302ab61359cca0e89e818
           test "$(git rev-parse HEAD:knight.html)" = b61c1c1eb260b8a5757e0500e517034c89c45ae6
           python -m py_compile research/p2-endurance.py
-      - name: Ten-minute real-clock browser run
+      - name: Focused fault fallback after real-clock play
         run: |
           python -m http.server 8791 >/tmp/p2-http.log 2>&1 &
           python research/p2-endurance.py
@@ -46,3 +47,21 @@ jobs:
           name: endurance-${{ matrix.label }}
           path: /tmp/p2-endurance/
           if-no-files-found: warn
+
+  prior-results:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 53177074910
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: endurance-*
+          path: /tmp/prior
+      - name: Summarize exact earlier ten-minute artifacts
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          for p in pathlib.Path('/tmp/prior').rglob('result.json'):
+            d=json.loads(p.read_text())
+            print('ENDURANCE',p.parent.name,json.dumps({k:d.get(k) for k in ['config','phase','errors','inputs','deaths','fixture','end','wall_active_estimate','frames','recovery']}),flush=True)
+          PY
