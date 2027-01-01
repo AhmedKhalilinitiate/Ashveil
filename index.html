@@ -6548,7 +6548,7 @@ function releaseTechnique(q){
  const t=q.technique,color=p.k?'#8be9ff':'#ffd592',targets=techniqueTargets(t,q.angle)
  if(t.mode==='ward'){techWardUntil=time+2;effect(p,70,'#c5eeff',.6,'Aegis · 2s')}
  else effect(t.mode==='bloom'&&targets[0]?targets[0]:p,t.mode==='bloom'?96:t.mode==='line'?60:t.reach,color,.44,t.name)
- if(t.mode==='cone'&&fx.length)fx.at(-1).arc=q.angle
+ fx.push({techArt:true,x:p.x,y:p.y,mode:t.mode,angle:q.angle,reach:t.reach,targets:targets.map(m=>({x:m.x,y:m.y})),color,t:.4,max:.4})
  for(const m of targets){
   effect(m,28,color,.36)
   hit(m,power()*t.scale,false,CombatArt.profileKey(p.k,p.style))
@@ -8190,6 +8190,21 @@ function outline(x,y,r,color,fill,start=0,end=M.PI*2,h=2,inner=0){
  if(inner){g.closePath();for(let j=36;j>=0;j--){let a=start+(end-start)*j/36;let v=place(x+inner*cos(a),y+inner*sin(a),h);if(j===36)g.moveTo(...v);else g.lineTo(...v)}g.closePath()}
  if(fill){g.fillStyle=fill;g.fill('evenodd')}g.strokeStyle=color;g.stroke()
 }
+// Tactical, outline-only cue on the existing display canvas. No gameplay state.
+function techniqueArt(){
+ for(const f of fx){if(!f.techArt)continue
+  const q=max(0,f.t/f.max),alpha=reduced?.85:min(.88,q*1.35)
+  g.save();g.globalAlpha=alpha;g.lineCap='round';g.lineWidth=3;g.strokeStyle=f.color
+  if(f.mode==='line'||f.mode==='split'){
+   for(const e of f.targets){g.beginPath();g.moveTo(...place(f.x,f.y,42));g.lineTo(...place(e.x,e.y,37));g.stroke()}
+  }else{
+   const a=f.mode==='bloom'&&f.targets[0]?f.targets[0]:f,r=f.mode==='ward'?64:f.mode==='bloom'?96:f.reach
+   outline(a.x,a.y,r,f.color,null,f.mode==='cone'?f.angle-1.3:0,f.mode==='cone'?f.angle+1.3:2*M.PI,4)
+   if(f.mode==='ward')outline(a.x,a.y,51,'#e2f8ff',null,0,2*M.PI,6)
+  }
+  g.restore()
+ }
+}
 function scene3(){
  engine.begin()
  g.clearRect(0,0,W,H)
@@ -8233,7 +8248,7 @@ function scene3(){
  g.restore()
  if(m===focus||m===p&&(shield>0||mobs.some(e=>e.hp>0&&dist(e)<95)))outline(m.x,m.y,26,m===p?'#eece85ab':'#ff5e25')
  }
- for(let f of fx){let q=f.t/f.max;if(reduced&&!f.label&&f.arc===undefined)continue;g.save();g.globalAlpha=min(1,q*1.6)
+ for(let f of fx){if(f.techArt)continue;let q=f.t/f.max;if(reduced&&!f.label&&f.arc===undefined)continue;g.save();g.globalAlpha=min(1,q*1.6)
  if(f.label){let [x,y]=place(f.x,f.y,85+50*(1-q));g.textAlign='center';g.font='bold 19px Georgia';g.fillStyle=f.color;g.lineWidth=3;g.strokeStyle='#0f0b0c';g.strokeText(f.label,x,y);g.fillText(f.label,x,y)}
  else{g.lineWidth=2+6*q;g.shadowBlur=reduced?0:14;g.shadowColor=f.color
  let start=f.arc===undefined?0:f.arc-1.7,end=f.arc===undefined?6.283:f.arc+1.7
@@ -8325,7 +8340,7 @@ for(let m of fallenBodies)if(huntFoe(m)||regionalFoe(m)||m.divine){
  g.save();g.translate(m.x,m.y);g.globalAlpha=clamp((m.died+.82-time)*3,0,1);if(m.divine){let fall=clamp((time-m.died)/.48,0,1);g.translate(0,25*fall);g.rotate(fall*.37);g.scale(1.45,1.45)}hero(m);g.restore()
 }
 arr.sort((a,b)=>a.y-b.y).forEach(sprite)
-for(let f of fx){let q=f.t/f.max;if(reduced&&!f.label&&f.arc===undefined)continue;g.save();g.globalAlpha=q
+for(let f of fx){if(f.techArt)continue;let q=f.t/f.max;if(reduced&&!f.label&&f.arc===undefined)continue;g.save();g.globalAlpha=q
 if(f.label){g.fillStyle=f.color;g.font='bold 21px Georgia';g.textAlign='center';g.strokeStyle='#120d09';g.lineWidth=4;g.strokeText(f.label,f.x,f.y-56-42*(1-q));g.fillText(f.label,f.x,f.y-56-42*(1-q))}
 else{g.lineWidth=6*q;g.shadowColor=g.strokeStyle=f.color;g.shadowBlur=reduced?0:14;g.beginPath();g.arc(f.x,f.y-12,f.r*(1-q*.7),f.arc===undefined?0:f.arc-1.7,f.arc===undefined?6.29:f.arc+1.7);g.stroke()
  if(f.arc!==undefined){g.lineWidth=q*14;g.strokeStyle='#fff3b5';g.beginPath();g.arc(f.x,f.y-20,f.r*(1-q*.7),f.arc-1.5+2*(1-q),f.arc-.65+2*(1-q));g.stroke()}
@@ -8333,6 +8348,7 @@ else{g.lineWidth=6*q;g.shadowColor=g.strokeStyle=f.color;g.shadowBlur=reduced?0:
 g.restore()}
 g.restore()
 }
+techniqueArt()
 let hurtVignette=p.hp<life()*.28?1:0,v=screenVignette[hurtVignette];if(!v){v=g.createRadialGradient(W/2,H/2,min(W,H)*.19,W/2,H/2,hypot(W,H)*.54);v.addColorStop(0,'transparent');v.addColorStop(1,hurtVignette?'#690705c9':'#01040ae8');screenVignette[hurtVignette]=v}g.fillStyle=v;g.fillRect(0,0,W,H)
 let snowy=p.vale&&!crypt()&&p.y< -580,forest=p.vale&&!crypt()&&p.x< -810
 for(let i=0;i<(reduced?0:snowy?99:46);i++){

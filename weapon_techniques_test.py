@@ -42,6 +42,8 @@ def sample(a,k,i):
  before=j('mobs.map(m=>[m.id,m.hp])')
  j('strike();hudText();draw()')
  after=j('mobs.map(m=>[m.id,m.hp])')
+ assert j('fx.some(f=>f.techArt&&f.mode===activeTechnique().mode)')
+ a.screenshot(path=str(ROOT/f'cast-{k}-{i}-{a.viewport_size["width"]}.png'))
  ids=[x[0] for x,y in zip(before,after) if x[1]>y[1]]
  assert 1 in ids and 9 not in ids and len(ids)<=t['limit'],(t,ids)
  if t['mode']=='line': assert 4 not in ids
