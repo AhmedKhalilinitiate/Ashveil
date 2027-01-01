@@ -29,7 +29,9 @@ jobs:
           node-version: '22'
       - name: Prototype solely in disposable working tree
         run: |
-          npm ci
+          npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+          node build.mjs
+          git diff --exit-code -- index.html
           python research/p2-slope-prototype.py
           node build.mjs
           MOTION_OUT=/tmp/p2-locomotion/proto python research/p2-locomotion-sweep.py
