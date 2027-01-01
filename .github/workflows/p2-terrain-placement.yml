@@ -1,0 +1,66 @@
+name: P2 terrain-aware boot placement
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  slope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Locate Chromium
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Rebuild exact production and compare matched actual-input baseline
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
+          node build.mjs
+          git diff --exit-code -- index.html
+          git diff --exit-code "$BASE" -- knight.html game
+          mkdir -p /tmp/p2-slope-base
+          git show "$BASE:index.html" > /tmp/p2-slope-base/index.html
+          git show "$BASE:knight.html" > /tmp/p2-slope-base/knight.html
+          TEST="$PWD/p2_slope_test.py"
+          (cd /tmp/p2-slope-base && MOTION_OUT=/tmp/p2-locomotion/base python "$TEST")
+          MOTION_OUT=/tmp/p2-locomotion/candidate python "$TEST"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path('/tmp/p2-locomotion')
+          a,b=[json.loads((root/x/'locomotion.json').read_text()) for x in ['base','candidate']]
+          assert len(a)==len(b)==26
+          for x,y in zip(a,b):
+              assert (x['renderer'],x['class'],x['style'],x['route'])==(y['renderer'],y['class'],y['style'],y['route'])
+              assert len(x['trace'])==len(y['trace'])
+              for u,v in zip(x['trace'],y['trace']):
+                  assert {k:z for k,z in u.items() if k!='feet'}=={k:z for k,z in v.items() if k!='feet'},(u,v)
+              old,new=x['metrics'],y['metrics']
+              if x['renderer']=='webgl':
+                  assert new['sole_clearance_range'][0]>old['sole_clearance_range'][0]
+                  assert new['sole_clearance_range'][0]>-3.5
+                  assert new['sole_clearance_range'][1]<=old['sole_clearance_range'][1]+.25
+                  assert new['stance_step_max']<=old['stance_step_max']+.2
+              else: assert old==new
+              print(x['renderer'],x['class'],x['style'],x['route'], 'baseline',old,'candidate',new,flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2-slope-exact-head
+          path: /tmp/p2-locomotion/
+          if-no-files-found: warn
