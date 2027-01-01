@@ -6,7 +6,7 @@ ROOT=Path(os.getenv('TECH_EVIDENCE','/tmp/ashveil-tech-evidence'));ROOT.mkdir(ex
 def baseline(b):
  a=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
  errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
- a.goto('https://ahmedkhalilinitiate.github.io/Ashveil/?classic=1&hero=knight&v=f7a0a0bc',wait_until='domcontentloaded')
+ a.goto(Path(os.environ['TECH_HIST']).resolve().as_uri()+'?classic=1&hero=knight',wait_until='domcontentloaded')
  a.wait_for_function('typeof p!=="undefined"&&live&&time>0',timeout=30000)
  assert a.locator('#actions button').count()==4
  assert a.locator('#weaponTechnique').count()==0

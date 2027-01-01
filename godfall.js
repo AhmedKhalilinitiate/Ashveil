@@ -98,7 +98,7 @@ function abyssFight(m,dt){
 }
 function abyssVictory(m){
  if(!inAbyss()||clearRoom()||p.abyss.cleared!==p.room-9||m.resolved<m.abyss)return;
- let i=p.room-9,b=AbyssRules.BOSSES[i];p.fallen=1;p.abyss.cleared=i+1;p.kills++;p.skill+=4;p.gold+=b.gold;gain(b.xp);
+ let i=p.room-9,b=AbyssRules.BOSSES[i];p.fallen=1;p.abyss.cleared=i+1;p.kills++;p.skill+=4;p.gold+=b.gold;gain(b.xp,p.skill-4);
  if(i<2)scatter(m,true,1,3);effect(m,87,'#fff1ab',.8,'Seal broken');
  say(i===2?'The last seal is broken ◆ Claim the divine cache':'Guardian defeated ◆ Lower stair open');save()
 }

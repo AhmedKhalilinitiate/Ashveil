@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -20,7 +21,9 @@ jobs:
         run: |
           CHROME=$(command -v google-chrome || command -v chromium || true)
           if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
-      - run: python weapon_techniques_test.py
+      - run: |
+          git show f7a0a0bc7f60d0c15762f13ff4134521ea0137b3:index.html > /tmp/technique-historical.html
+          TECH_HIST=/tmp/technique-historical.html python weapon_techniques_test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

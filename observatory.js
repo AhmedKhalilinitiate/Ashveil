@@ -92,7 +92,7 @@ function ashFight(m,dt){
 }
 function ashVictory(m){
  if(!atAsh()||p.ash.won)return
- p.ash.won=true;p.fallen=1;p.kills++;p.skill+=6;p.gold+=185;gain(225)
+ p.ash.won=true;p.fallen=1;p.kills++;p.skill+=6;p.gold+=185;gain(225,p.skill-6)
  scatter(m,true,0);p.hp=life();p.flask=3;save();say('Vael falls ◆ Read your ending')
 }
 function ashArt(){

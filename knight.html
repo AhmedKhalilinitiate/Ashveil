@@ -1386,7 +1386,7 @@ function abyssVictory(m) {
   p.kills++;
   p.skill += 4;
   p.gold += b.gold;
-  gain(b.xp);
+  gain(b.xp, p.skill - 4);
   if (i < 2) scatter(m, true, 1, 3);
   effect(m, 87, "#fff1ab", 0.8, "Seal broken");
   say(i === 2 ? "The last seal is broken \u25C6 Claim the divine cache" : "Guardian defeated \u25C6 Lower stair open");
@@ -1929,7 +1929,7 @@ function ashVictory(m) {
   p.kills++;
   p.skill += 6;
   p.gold += 185;
-  gain(225);
+  gain(225, p.skill - 6);
   scatter(m, true, 0);
   p.hp = life();
   p.flask = 3;
@@ -2198,7 +2198,7 @@ function trailKill(m) {
       let { gold, xp } = reward2;
       p.gold += gold;
       p.skill += boss ? 3 : 5;
-      gain(xp);
+      gain(xp, p.skill - (boss ? 3 : 5));
       scatter(m, true, random(), p.night || clean ? 3 : 2);
       say((boss ? "Echo defeated" : clean ? "Hazard bonus" : "Trail cleared") + " \u25C6 +" + xp + " XP \xB7 +" + gold + " gold");
     }
@@ -2399,7 +2399,7 @@ function archiveVictory(m) {
   p.kills++;
   p.gold += keeper ? 125 : 35;
   p.skill += keeper ? 4 : 2;
-  gain(keeper ? 165 : 65);
+  gain(keeper ? 165 : 65, p.skill - (keeper ? 4 : 2));
   if (keeper) {
     scatter(m, true);
     p.hp = life();
@@ -2573,7 +2573,7 @@ function lightVictory(m) {
   p.kills++;
   p.skill += god ? 4 : 1;
   p.gold += god ? 110 : 17;
-  gain(god ? 145 : 45);
+  gain(god ? 145 : 45, p.skill - (god ? 4 : 1));
   if (god) {
     p.dawns++;
     if (p.dawns === 1) p.light = 2;
@@ -3676,7 +3676,7 @@ function setAudioLevel(v) {
   if (sound) beep(440);
 }
 function help() {
-  show('<h2>How to play</h2><p><b>Break the seal</b> \xB7 Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero \u2192 Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero \u2192 Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero \u2192 Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero \u2192 Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero \u2192 Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack \xB7 K special \xB7 L weapon technique (Lv 2) \xB7 Space evade \xB7 Q heal<br>I hero and saves \xB7 Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Ordinary drops expire after 30 seconds of play. \u25C6 marks protected loot. Collect it in Hero \u2192 Pack \u2192 Lost loot. Head south through the Barrows to fight Vesper at the Salt Meridian. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>');
+  show('<h2>How to play</h2><p><b>Break the seal</b> \xB7 Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero \u2192 Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero \u2192 Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero \u2192 Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero \u2192 Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero \u2192 Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack \xB7 K special \xB7 L weapon technique (Lv 2; evolves at 24 mastery marks) \xB7 Space evade \xB7 Q heal<br>I hero and saves \xB7 Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Ordinary drops expire after 30 seconds of play. \u25C6 marks protected loot. Collect it in Hero \u2192 Pack \u2192 Lost loot. Head south through the Barrows to fight Vesper at the Salt Meridian. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>');
 }
 const life = () => (p.k ? 100 : 150) + 12 * (p.l - 1) + 20 * p.t[1] + 6 * p.gear[1] + 9 * bonus(1), power = () => (p.k ? 17 : 25) + 3 * p.l + 4 * p.gear[0] + 5 * p.t[0] + 3 * rank() + 2 * p.trials + 3 * bonus(0), need = () => 50 + p.l * 20, points = () => p.l - 1 - p.t.reduce((a, b) => a + b, 0), cost = (i) => 20 + 10 * p.gear[i];
 let menuPage = "character";
@@ -3781,24 +3781,29 @@ const techniques = [
     { name: "Ice impale", cost: 30, cool: 9, mode: "line", reach: 465, width: 32, limit: 3, scale: 1.65, detail: "Long piercing line \xB7 up to three foes" }
   ]
 ];
-const activeTechnique = () => techniques[p.k][p.style];
+const skillMastery = [
+  [{ guardBreak: true, mastery: "Break an ordinary Iron Guard shield before the cut" }, { reach: 150, mastery: "Wider control zone, 150 radius" }, { wardHit: 2.75, mastery: "Land a bash to extend protection to 2.75 seconds" }, { limit: 3, mastery: "Pierce up to three aligned enemies" }],
+  [{ radius: 120, mastery: "Wider burst around the target, 120 radius" }, { dualRefund: 18, mastery: "Hit two foes to recover 18 mana instead of 12" }, { width: 43, mastery: "Wider piercing corridor" }]
+];
+const techniqueFor = (k, i) => rank() >= 2 ? { ...techniques[k][i], ...skillMastery[k][i], mastered: true } : techniques[k][i];
+const activeTechnique = () => techniqueFor(p.k, p.style);
 function techniqueHUD() {
   const t = activeTechnique(), b = $("weaponTechnique"), wait = max(0, techniqueReady - time), locked = p.l < 2;
   b.hidden = !!duel;
-  const label = t.name, status = locked ? "Unlock at Lv 2" : wait > 0.05 ? wait.toFixed(1) + "s \xB7 L" : t.cost + " mana \xB7 L";
+  const label = t.name + (t.mastered ? " II" : ""), status = locked ? "Unlock at Lv 2" : wait > 0.05 ? wait.toFixed(1) + "s \xB7 L" : t.cost + " mana \xB7 L";
   if (b.querySelector("b").textContent !== label) b.querySelector("b").textContent = label;
   if (b.querySelector("small").textContent !== status) b.querySelector("small").textContent = status;
   b.classList.toggle("locked", locked);
   b.classList.toggle("cooling", wait > 0.05 || p.mp < t.cost);
-  b.setAttribute("aria-label", label + "; " + status + "; " + t.detail);
-  b.title = t.detail;
+  b.setAttribute("aria-label", label + "; " + status + "; " + t.detail + (t.mastered ? "; Mastery: " + t.mastery : ""));
+  b.title = t.detail + (t.mastered ? " \xB7 Mastery: " + t.mastery : "");
 }
 function techniqueTargets(t, angle) {
   const visible = mobs.filter((m) => m.hp > 0 && !(m.arrival > 0) && dist(m) < t.reach && !obstruction(p, m)).sort((a, b) => dist(a) - dist(b));
   const primary = visible.includes(target) ? target : visible[0];
   if (t.mode === "bloom") {
     if (!primary) return [];
-    return [primary, ...mobs.filter((m) => m !== primary && m.hp > 0 && !(m.arrival > 0) && dist(m, primary) < 96 && !obstruction(p, m) && !obstruction(primary, m)).sort((a, b) => dist(a, primary) - dist(b, primary))].slice(0, t.limit);
+    return [primary, ...mobs.filter((m) => m !== primary && m.hp > 0 && !(m.arrival > 0) && dist(m, primary) < (t.radius || 96) && !obstruction(p, m) && !obstruction(primary, m)).sort((a, b) => dist(a, primary) - dist(b, primary))].slice(0, t.limit);
   }
   if (t.mode === "line") return visible.filter((m) => {
     let dx = m.x - p.x, dy = m.y - p.y;
@@ -3837,16 +3842,20 @@ function castTechnique() {
 function releaseTechnique(q) {
   const t = q.technique, color = p.k ? "#8be9ff" : "#ffd592", targets = techniqueTargets(t, q.angle);
   if (t.mode === "ward") {
-    techWardUntil = time + 2;
-    if (!reduced) effect(p, 70, "#c5eeff", 0.6, "Aegis \xB7 2s");
+    techWardUntil = time + (targets.length ? t.wardHit || 2 : 2);
+    if (!reduced) effect(p, 70, "#c5eeff", 0.6, "Aegis \xB7 " + (targets.length ? t.wardHit || 2 : 2) + "s");
   } else if (!reduced) effect(t.mode === "bloom" && targets[0] ? targets[0] : p, t.mode === "bloom" ? 96 : t.mode === "line" ? 60 : t.reach, color, 0.44, t.name);
-  fx.push({ techArt: true, x: p.x, y: p.y, mode: t.mode, angle: q.angle, reach: t.reach, targets: targets.map((m) => ({ x: m.x, y: m.y })), color, t: 0.4, max: 0.4 });
+  fx.push({ techArt: true, x: p.x, y: p.y, mode: t.mode, angle: q.angle, reach: t.reach, radius: t.radius, mastered: t.mastered, targets: targets.map((m) => ({ x: m.x, y: m.y })), color, t: 0.4, max: 0.4 });
   for (const m of targets) {
+    if (t.guardBreak && m.type === 2 && m.guard > time && !m.trial && !m.divine) {
+      m.guard = 0;
+      if (!reduced) effect(m, 35, "#ffd592", 0.4, "Guard opened");
+    }
     effect(m, 28, color, 0.36);
     hit(m, power() * t.scale, false, CombatArt.profileKey(p.k, p.style));
     if (p.k && t.mode === "bloom" && m.hp > 0) m.slow = max(m.slow, 3);
   }
-  if (t.mode === "split" && targets.length) p.mp = min(100, p.mp + 12);
+  if (t.mode === "split" && targets.length) p.mp = min(100, p.mp + (targets.length >= 2 ? t.dualRefund || 12 : 12));
   soundFx(p.k ? 1100 : 620, p.k ? 330 : 92, 0.32, 0.22);
   say(t.name + (targets.length ? " \xB7 " + targets.length + " hit" : ""));
 }
@@ -3871,9 +3880,9 @@ function crest(k, i) {
 }
 function armory() {
   if (!p || duel) return;
-  show("<small>" + names[p.k] + ' \xB7 Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity. At level 2, each style unlocks its own technique (L). All techniques share one cooldown.</p><div class="rack">' + arsenals[p.k].map(([name, key2, reach, rate, scale, desc], i) => {
+  show("<small>" + names[p.k] + ' \xB7 Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity. At level 2, each style unlocks its own technique (L). All techniques share one cooldown. Mastery rank 2 (24 marks) evolves every weapon technique.</p><div class="rack">' + arsenals[p.k].map(([name, key2, reach, rate, scale, desc], i) => {
     var _a;
-    return '<button class="' + (p.style === i ? "chosen" : "") + '" onclick="stylePick(' + i + ')">' + crest(p.k, i) + "<span><strong>" + name + "</strong><small>" + M.round(power() * scale) + " base damage \xB7 " + (reach > 200 ? "Ranged" : "Melee") + "</small><i>" + (p.k && i === 2 ? "Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override." : desc) + "</i><i><b>" + techniques[p.k][i].name + "</b> \xB7 " + techniques[p.k][i].detail + " \xB7 " + techniques[p.k][i].cost + " mana / " + techniques[p.k][i].cool + "s</i>" + (((_a = p.craft) == null ? void 0 : _a.forged) & 1 << i ? "<i>Bound relic \xB7 " + CraftRules.RELICS[p.k][i][0] + " \xB7 " + CraftRules.RELICS[p.k][i][1] + "</i>" : "") + "</span><b>" + (p.style === i ? "\u25C6" : "\u203A") + "</b></button>";
+    return '<button class="' + (p.style === i ? "chosen" : "") + '" onclick="stylePick(' + i + ')">' + crest(p.k, i) + "<span><strong>" + name + "</strong><small>" + M.round(power() * scale) + " base damage \xB7 " + (reach > 200 ? "Ranged" : "Melee") + "</small><i>" + (p.k && i === 2 ? "Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override." : desc) + "</i><i><b>" + techniques[p.k][i].name + "</b> \xB7 " + techniques[p.k][i].detail + " \xB7 " + techniques[p.k][i].cost + " mana / " + techniques[p.k][i].cool + "s</i><i><b>Mastery II " + (rank() >= 2 ? "unlocked" : "\xB7 24 marks") + "</b> \xB7 " + skillMastery[p.k][i].mastery + "</i>" + (((_a = p.craft) == null ? void 0 : _a.forged) & 1 << i ? "<i>Bound relic \xB7 " + CraftRules.RELICS[p.k][i][0] + " \xB7 " + CraftRules.RELICS[p.k][i][1] + "</i>" : "") + "</span><b>" + (p.style === i ? "\u25C6" : "\u203A") + "</b></button>";
   }).join("") + '</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>');
 }
 function stylePick(i) {
@@ -5132,7 +5141,7 @@ function world() {
     beep(95);
   }
 }
-function gain(xp) {
+function gain(xp, masteryBefore = p.skill) {
   const prior = p.l;
   p.xp += xp;
   while (p.xp >= need()) {
@@ -5153,6 +5162,20 @@ function gain(xp) {
     }
     techniqueHUD();
   }
+  if (masteryBefore < 24 && p.skill >= 24) masteryCelebration();
+}
+function masteryCelebration() {
+  const box = $("levelCelebration");
+  if (!box.hidden && levelUntil > time) {
+    box.querySelector("small").textContent += " \xB7 Weapon mastery II unlocked";
+  } else {
+    box.querySelector("b").textContent = "Weapon mastery II";
+    box.querySelector("small").textContent = "All weapon techniques evolve \xB7 L";
+    box.hidden = false;
+    box.classList.toggle("flash", !reduced);
+    levelUntil = time + 2.5;
+  }
+  techniqueHUD();
 }
 const EconomyRules = /* @__PURE__ */ (() => {
   function surfaceRewardPace(playerLevel, enemyLevel, night = false) {
@@ -5186,7 +5209,7 @@ function reward(m, boss) {
   p.skill += boss ? 4 : 1;
   if (rank() > before) say((p.k ? "Frost" : "Blade") + " mastery " + rank() + " \u25C6 +3 damage");
   effect({ x: m.x, y: m.y + 64 }, 0, "#ffe499", 1.45, "+" + earned2 + " XP   +" + gold + " G" + (bonus2 ? "  Rested" : ""));
-  gain(earned2);
+  gain(earned2, p.skill - (boss ? 4 : 1));
   BellJournal.credit(m);
 }
 function strike() {
@@ -6703,7 +6726,7 @@ function techniqueArt() {
     g.save();
     g.globalAlpha = alpha;
     g.lineCap = "round";
-    g.lineWidth = 3;
+    g.lineWidth = f.mastered ? 4 : 3;
     g.strokeStyle = f.color;
     if (f.mode === "line" || f.mode === "split") {
       for (const e of f.targets) {
@@ -6713,7 +6736,7 @@ function techniqueArt() {
         g.stroke();
       }
     } else {
-      const a = f.mode === "bloom" && f.targets[0] ? f.targets[0] : f, r = f.mode === "ward" ? 64 : f.mode === "bloom" ? 96 : f.reach;
+      const a = f.mode === "bloom" && f.targets[0] ? f.targets[0] : f, r = f.mode === "ward" ? 64 : f.mode === "bloom" ? f.radius || 96 : f.reach;
       outline(a.x, a.y, r, f.color, null, f.mode === "cone" ? f.angle - 1.3 : 0, f.mode === "cone" ? f.angle + 1.3 : 2 * M.PI, 4);
       if (f.mode === "ward") outline(a.x, a.y, 51, "#e2f8ff", null, 0, 2 * M.PI, 6);
     }
