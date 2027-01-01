@@ -1,0 +1,28 @@
+name: P2 Terrain public input and bound slope smoke
+on:
+  push:
+    branches: [research/p2-slope-public-20270101]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASHVEIL_RELEASE: f7a0a0bc7f60d0c15762f13ff4134521ea0137b3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: python research/p2-slope-public.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-four-mode-slope-smoke
+          path: live-playtest/
