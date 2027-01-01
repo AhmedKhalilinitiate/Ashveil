@@ -35,18 +35,18 @@ SCRIPT=r"""({k,style,seed,night,bound,react,rank,opening})=>{
         window.dispatchEvent(new KeyboardEvent('keydown',{key}));
         tap(' ');window.dispatchEvent(new KeyboardEvent('keyup',{key}));evades++;
       }
-      if(!dash&&m.arrival<=0&&!m.cast&&dist(m)>range()-15)target=m;
+      if(!opening||spellUses>0){if(!dash&&m.arrival<=0&&!m.cast&&dist(m)>range()-15)target=m}else target=null;
       if(p.hp<life()*.48&&cd[0]<=0)tap('q');
       const anchored=!!Resonance.anchor();
       if(opening&&!counter&&i<350){const prior=p.hp;step(.02);if(p.hp<prior)damage+=prior-p.hp;low=Math.min(low,p.hp);if(riposte>0){counter++;mark=true}continue}
-      if(m.arrival<=0&&dist(m)<range()+35&&(!m.cast||!react||m.cast.t>.35)){
+      if(m.arrival<=0&&dist(m)<(opening&&!spellUses?400:range()+35)&&(!m.cast||!react||m.cast.t>.35)){
         if(cd[2]<=0&&p.mp>=spellCost()&&(opening||anchored||!riposte))tap('k');
         if(cd[3]<=0&&(!opening||counter===0||spellUses>0||cd[2]>0))tap('j');
       }
       const prior=p.hp;step(.02);
       if(p.hp<prior)damage+=prior-p.hp;
       low=Math.min(low,p.hp);
-      if(cd[2]>oldCd+.1){spellUses++;if(firstSpecial===null)firstSpecial={time,mhp:m.hp,priorCounter:counter,anchored}}
+      if(cd[2]>oldCd+.1){spellUses++;if(firstSpecial===null)firstSpecial={time,mhp:m.hp,max:m.max,priorCounter:counter,anchored}}
       oldCd=cd[2];
       if(riposte>0&&!mark){counter++;mark=true}else if(riposte<=0)mark=false;
       if(anchored&&!Resonance.anchor())aftertone++;
