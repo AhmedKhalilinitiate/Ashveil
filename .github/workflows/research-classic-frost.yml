@@ -22,11 +22,12 @@ jobs:
         run: |
           test "$(git hash-object index.html)" = 16114e6c646ba85158ed33905de7953065784730
           test "$(git hash-object knight.html)" = 3f0c47f27bce1bc7695d6dbe993ceef31d89b528
-          python research/classic-frost-profile.py | tee frost-profile.jsonl
+          set -o pipefail
+          python research/classic-frost-cue.py | tee cue-profile.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: classic-frost-profile
           path: |
-            frost-profile.jsonl
-            profile-*.jpg
+            cue-profile.jsonl
+            cue-*.jpg
