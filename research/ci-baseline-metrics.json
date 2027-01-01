@@ -1,0 +1,2003 @@
+[
+  {
+    "id": 53070127788,
+    "name": "Local opt-in device diagnostics verification",
+    "jobs": [
+      {
+        "id": 164335423625,
+        "name": "proof",
+        "end": "2027-01-01T01:37:20.0776344Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:04.9696590Z",
+            "end": "2027-01-01T01:36:07.8630088Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:07.8630088Z",
+            "end": "2027-01-01T01:36:08.4422191Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:08.4422191Z",
+            "end": "2027-01-01T01:36:08.6087429Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:08.6087429Z",
+            "end": "2027-01-01T01:36:10.7550139Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:10.7550139Z",
+            "end": "2027-01-01T01:36:21.0891220Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node playtest-capture-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:21.0891220Z",
+            "end": "2027-01-01T01:36:22.5698290Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright",
+            "start": "2027-01-01T01:36:22.5698290Z",
+            "end": "2027-01-01T01:36:25.0966576Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reuse installed browser when present",
+            "start": "2027-01-01T01:36:25.0966576Z",
+            "end": "2027-01-01T01:36:25.2517459Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python playtest_capture_browser.py",
+            "start": "2027-01-01T01:36:25.2517459Z",
+            "end": "2027-01-01T01:36:46.6069620Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Matched scene local timing overhead",
+            "start": "2027-01-01T01:36:46.6069620Z",
+            "end": "2027-01-01T01:37:18.1579574Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "start": "2027-01-01T01:37:18.1579574Z",
+            "end": "2027-01-01T01:37:20.0776344Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 11,
+    "orig": 11
+  },
+  {
+    "id": 53070127658,
+    "name": "Lane A Sunfall encounter",
+    "jobs": [
+      {
+        "id": 164335423414,
+        "name": "sunfall",
+        "end": "2027-01-01T01:37:41.3897221Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:08.4238932Z",
+            "end": "2027-01-01T01:36:11.3175698Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:11.3175698Z",
+            "end": "2027-01-01T01:36:12.1354278Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:12.1354278Z",
+            "end": "2027-01-01T01:36:12.2660863Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:12.2660863Z",
+            "end": "2027-01-01T01:36:15.9235071Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:15.9235071Z",
+            "end": "2027-01-01T01:36:26.9946955Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:26.9946955Z",
+            "end": "2027-01-01T01:36:28.0940833Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs",
+            "start": "2027-01-01T01:36:28.0940833Z",
+            "end": "2027-01-01T01:36:28.1496635Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:28.1496635Z",
+            "end": "2027-01-01T01:36:47.6013371Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python lane_a_test.py",
+            "start": "2027-01-01T01:36:47.6013371Z",
+            "end": "2027-01-01T01:36:49.5701621Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python resonance_test.py",
+            "start": "2027-01-01T01:36:49.5701621Z",
+            "end": "2027-01-01T01:36:57.4717499Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python phase7_first_hunt_test.py",
+            "start": "2027-01-01T01:36:57.4717499Z",
+            "end": "2027-01-01T01:37:25.1605180Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python focus_test.py && python mobile_test.py",
+            "start": "2027-01-01T01:37:25.1605180Z",
+            "end": "2027-01-01T01:37:30.8439914Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Active combat parity against the PR base (56, 112 and 84 rows)",
+            "start": "2027-01-01T01:37:30.8439914Z",
+            "end": "2027-01-01T01:37:41.3897221Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 13,
+    "orig": 13
+  },
+  {
+    "id": 53070127556,
+    "name": "Phase 12 visual equipment and inventory grid",
+    "jobs": [
+      {
+        "id": 164335422995,
+        "name": "proof",
+        "end": "2027-01-01T01:37:28.0059570Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:06.2266320Z",
+            "end": "2027-01-01T01:36:09.6588679Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:09.6588679Z",
+            "end": "2027-01-01T01:36:12.9054330Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:12.9054330Z",
+            "end": "2027-01-01T01:36:13.1483163Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:13.1483163Z",
+            "end": "2027-01-01T01:36:16.5095142Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:16.5095142Z",
+            "end": "2027-01-01T01:36:34.6638008Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:34.6638008Z",
+            "end": "2027-01-01T01:36:36.0366193Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow",
+            "start": "2027-01-01T01:36:36.0366193Z",
+            "end": "2027-01-01T01:36:41.2409295Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reuse installed browser when present",
+            "start": "2027-01-01T01:36:41.2409295Z",
+            "end": "2027-01-01T01:36:43.6243478Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual visual grid and old equipment semantics",
+            "start": "2027-01-01T01:36:43.6243478Z",
+            "end": "2027-01-01T01:37:09.9470830Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python crypt_test.py && python save_test.py",
+            "start": "2027-01-01T01:37:09.9470830Z",
+            "end": "2027-01-01T01:37:25.8915581Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "start": "2027-01-01T01:37:25.8915581Z",
+            "end": "2027-01-01T01:37:28.0059570Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 11,
+    "orig": 11
+  },
+  {
+    "id": 53070127563,
+    "name": "Phase 11 ordinary surface reward pacing",
+    "jobs": [
+      {
+        "id": 164335423198,
+        "name": "proof",
+        "end": "2027-01-01T01:38:29.0207475Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:04.9885435Z",
+            "end": "2027-01-01T01:36:07.8067354Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:07.8067354Z",
+            "end": "2027-01-01T01:36:08.2415103Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:08.2415103Z",
+            "end": "2027-01-01T01:36:08.3547130Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:08.3547130Z",
+            "end": "2027-01-01T01:36:10.0621583Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:10.0621583Z",
+            "end": "2027-01-01T01:36:18.7423067Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node economy-rules-test.mjs && node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:18.7423067Z",
+            "end": "2027-01-01T01:36:19.8142297Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow",
+            "start": "2027-01-01T01:36:19.8142297Z",
+            "end": "2027-01-01T01:36:22.3808937Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reuse installed browser when present",
+            "start": "2027-01-01T01:36:22.3808937Z",
+            "end": "2027-01-01T01:36:22.5589339Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual reward domains and exact existing hero encoding",
+            "start": "2027-01-01T01:36:22.5589339Z",
+            "end": "2027-01-01T01:36:24.8390094Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Deterministic repeat and controlled current baseline vs candidate",
+            "start": "2027-01-01T01:36:24.8390094Z",
+            "end": "2027-01-01T01:38:19.4897856Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python phase9_moonwell_ambient.py && python save_test.py",
+            "start": "2027-01-01T01:38:19.4897856Z",
+            "end": "2027-01-01T01:38:27.0228857Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "start": "2027-01-01T01:38:27.0228857Z",
+            "end": "2027-01-01T01:38:29.0207475Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 12,
+    "orig": 12
+  },
+  {
+    "id": 53070127647,
+    "name": "Phase 9 Moonwell ordered quest proof",
+    "jobs": [
+      {
+        "id": 164335423225,
+        "name": "proof",
+        "end": "2027-01-01T01:38:48.6573525Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:25.9258109Z",
+            "end": "2027-01-01T01:36:28.9434639Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:28.9434639Z",
+            "end": "2027-01-01T01:36:34.0891841Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:34.0891841Z",
+            "end": "2027-01-01T01:36:34.4988050Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:34.4988050Z",
+            "end": "2027-01-01T01:36:37.9106726Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:37.9106726Z",
+            "end": "2027-01-01T01:37:10.5742019Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node quest-test.mjs && node godfall-test.mjs && node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:37:10.5742019Z",
+            "end": "2027-01-01T01:37:11.5932007Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow",
+            "start": "2027-01-01T01:37:11.5932007Z",
+            "end": "2027-01-01T01:37:17.3125429Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reuse installed browser when present",
+            "start": "2027-01-01T01:37:17.3125429Z",
+            "end": "2027-01-01T01:37:21.5360224Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python phase9_moonwell_test.py && python phase9_moonwell_ambient.py && python phase8_godfall_test.py && python save_test.py",
+            "start": "2027-01-01T01:37:21.5360224Z",
+            "end": "2027-01-01T01:38:34.5165166Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Matched Moonwell overlay frame cost",
+            "start": "2027-01-01T01:38:34.5165166Z",
+            "end": "2027-01-01T01:38:45.5435979Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "start": "2027-01-01T01:38:45.5435979Z",
+            "end": "2027-01-01T01:38:48.6573525Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 11,
+    "orig": 11
+  },
+  {
+    "id": 53070127749,
+    "name": "Phase 7 static render verification",
+    "jobs": [
+      {
+        "id": 164335423620,
+        "name": "verify",
+        "end": "2027-01-01T01:41:33.8084193Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:04.9721088Z",
+            "end": "2027-01-01T01:36:07.7810746Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:07.7810746Z",
+            "end": "2027-01-01T01:36:08.3069199Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:08.3069199Z",
+            "end": "2027-01-01T01:36:08.4684881Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:08.4684881Z",
+            "end": "2027-01-01T01:36:10.8808098Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:10.8808098Z",
+            "end": "2027-01-01T01:36:23.1971095Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:23.1971095Z",
+            "end": "2027-01-01T01:36:24.4100568Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:24.4100568Z",
+            "end": "2027-01-01T01:36:24.5385935Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:24.5385935Z",
+            "end": "2027-01-01T01:36:41.2333649Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:36:41.2333649Z",
+            "end": "2027-01-01T01:37:38.2510427Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:37:38.2510427Z",
+            "end": "2027-01-01T01:38:45.6461160Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Exact geometry/picking and actual minimap cache comparison",
+            "start": "2027-01-01T01:38:45.6461160Z",
+            "end": "2027-01-01T01:38:50.3073647Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:38:50.3073647Z",
+            "end": "2027-01-01T01:41:30.7938636Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:41:30.7938636Z",
+            "end": "2027-01-01T01:41:33.8084193Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 13,
+    "orig": 13
+  },
+  {
+    "id": 53070127699,
+    "name": "Phase 4 Seal Forge verification",
+    "jobs": [
+      {
+        "id": 164335423816,
+        "name": "verify",
+        "end": "2027-01-01T01:39:47.9434020Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:37:37.8616712Z",
+            "end": "2027-01-01T01:37:40.6114526Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:37:40.6114526Z",
+            "end": "2027-01-01T01:37:43.2134165Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:37:43.2134165Z",
+            "end": "2027-01-01T01:37:43.5654199Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:37:43.5654199Z",
+            "end": "2027-01-01T01:37:46.2567137Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && git diff --exit-code -- index.html",
+            "start": "2027-01-01T01:37:46.2567137Z",
+            "end": "2027-01-01T01:37:46.5111066Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:37:46.5111066Z",
+            "end": "2027-01-01T01:37:46.6055988Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:37:46.6055988Z",
+            "end": "2027-01-01T01:38:15.6100806Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Phase 4 browser and balance tests",
+            "start": "2027-01-01T01:38:15.6100806Z",
+            "end": "2027-01-01T01:38:23.4531266Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Full previous feature regressions",
+            "start": "2027-01-01T01:38:23.4531266Z",
+            "end": "2027-01-01T01:39:01.1881460Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compare software-rendered actual frame loop",
+            "start": "2027-01-01T01:39:01.1881460Z",
+            "end": "2027-01-01T01:39:47.9434020Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 10,
+    "orig": 10
+  },
+  {
+    "id": 53070127724,
+    "name": "Phase 3 Drowned Archive integration",
+    "jobs": [
+      {
+        "id": 164335423704,
+        "name": "test",
+        "end": "2027-01-01T01:39:22.0146958Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:37:14.6419261Z",
+            "end": "2027-01-01T01:37:17.5193439Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:37:17.5193439Z",
+            "end": "2027-01-01T01:37:20.4779186Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:37:20.4779186Z",
+            "end": "2027-01-01T01:37:20.6419822Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:37:20.6419822Z",
+            "end": "2027-01-01T01:37:23.7586700Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && git diff --exit-code -- index.html",
+            "start": "2027-01-01T01:37:23.7586700Z",
+            "end": "2027-01-01T01:37:24.0887438Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs",
+            "start": "2027-01-01T01:37:24.0887438Z",
+            "end": "2027-01-01T01:37:24.2011849Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:37:24.2011849Z",
+            "end": "2027-01-01T01:37:44.8611969Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run set -e",
+            "start": "2027-01-01T01:37:44.8611969Z",
+            "end": "2027-01-01T01:38:38.1837323Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record comparable software frame measurements",
+            "start": "2027-01-01T01:38:38.1837323Z",
+            "end": "2027-01-01T01:39:22.0146958Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 9,
+    "orig": 9
+  },
+  {
+    "id": 53070127531,
+    "name": "Phase 7 core polish verification",
+    "jobs": [
+      {
+        "id": 164335423337,
+        "name": "verify",
+        "end": "2027-01-01T01:39:18.2891862Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:24.7512621Z",
+            "end": "2027-01-01T01:36:27.5668869Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:27.5668869Z",
+            "end": "2027-01-01T01:36:32.2592565Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:32.2592565Z",
+            "end": "2027-01-01T01:36:32.5894473Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:32.5894473Z",
+            "end": "2027-01-01T01:36:35.7589055Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:35.7589055Z",
+            "end": "2027-01-01T01:36:58.9399911Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:58.9399911Z",
+            "end": "2027-01-01T01:36:59.9028126Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:59.9028126Z",
+            "end": "2027-01-01T01:36:59.9977894Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:59.9977894Z",
+            "end": "2027-01-01T01:37:16.9019902Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:37:16.9019902Z",
+            "end": "2027-01-01T01:37:38.9245844Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:37:38.9245844Z",
+            "end": "2027-01-01T01:38:32.9763455Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Equal-resolution terrain draw cost and picking",
+            "start": "2027-01-01T01:38:32.9763455Z",
+            "end": "2027-01-01T01:38:35.4331708Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Additional rank and rematch diagnostics",
+            "start": "2027-01-01T01:38:35.4331708Z",
+            "end": "2027-01-01T01:38:38.6041088Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compare actual sustained software-rendered frame loop",
+            "start": "2027-01-01T01:38:38.6041088Z",
+            "end": "2027-01-01T01:39:18.2891862Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 13,
+    "orig": 13
+  },
+  {
+    "id": 53070127714,
+    "name": "Phase 7 monster art verification",
+    "jobs": [
+      {
+        "id": 164335423590,
+        "name": "verify",
+        "end": "2027-01-01T01:40:20.3758504Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:04.8822334Z",
+            "end": "2027-01-01T01:36:07.6975788Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:07.6975788Z",
+            "end": "2027-01-01T01:36:08.1791732Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:08.1791732Z",
+            "end": "2027-01-01T01:36:08.3217497Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:08.3217497Z",
+            "end": "2027-01-01T01:36:10.1711191Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:10.1711191Z",
+            "end": "2027-01-01T01:36:21.5968821Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:21.5968821Z",
+            "end": "2027-01-01T01:36:22.7638157Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:22.7638157Z",
+            "end": "2027-01-01T01:36:22.8844519Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:22.8844519Z",
+            "end": "2027-01-01T01:36:37.9477133Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:36:37.9477133Z",
+            "end": "2027-01-01T01:37:19.7932046Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:37:19.7932046Z",
+            "end": "2027-01-01T01:38:20.7095930Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:38:20.7095930Z",
+            "end": "2027-01-01T01:40:17.7891631Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:40:17.7891631Z",
+            "end": "2027-01-01T01:40:20.3758504Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 12,
+    "orig": 12
+  },
+  {
+    "id": 53070127689,
+    "name": "Phase 7 visual polish and balance verification",
+    "jobs": [
+      {
+        "id": 164335423740,
+        "name": "verify",
+        "end": "2027-01-01T01:40:23.7135307Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:37:37.7646843Z",
+            "end": "2027-01-01T01:37:40.6165874Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:37:40.6165874Z",
+            "end": "2027-01-01T01:37:42.9322950Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:37:42.9322950Z",
+            "end": "2027-01-01T01:37:43.2792130Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:37:43.2792130Z",
+            "end": "2027-01-01T01:37:46.2463935Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:37:46.2463935Z",
+            "end": "2027-01-01T01:38:09.0968011Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:38:09.0968011Z",
+            "end": "2027-01-01T01:38:10.0719159Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:38:10.0719159Z",
+            "end": "2027-01-01T01:38:10.1686107Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:38:10.1686107Z",
+            "end": "2027-01-01T01:38:26.3474415Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:38:26.3474415Z",
+            "end": "2027-01-01T01:38:45.8980182Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:38:45.8980182Z",
+            "end": "2027-01-01T01:39:39.5208327Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Late-game balance sample (diagnostic only)",
+            "start": "2027-01-01T01:39:39.5208327Z",
+            "end": "2027-01-01T01:39:41.8813315Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compare actual software-rendered frame loop",
+            "start": "2027-01-01T01:39:41.8813315Z",
+            "end": "2027-01-01T01:40:23.7135307Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 12,
+    "orig": 12
+  },
+  {
+    "id": 53070127852,
+    "name": "Phase 7 first hunt verification",
+    "jobs": [
+      {
+        "id": 164335423870,
+        "name": "verify",
+        "end": "2027-01-01T01:42:54.9810586Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:37:49.8074034Z",
+            "end": "2027-01-01T01:37:52.7765480Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:37:52.7765480Z",
+            "end": "2027-01-01T01:37:56.7627684Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:37:56.7627684Z",
+            "end": "2027-01-01T01:37:57.1895009Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:37:57.1895009Z",
+            "end": "2027-01-01T01:38:00.2521693Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:38:00.2521693Z",
+            "end": "2027-01-01T01:38:25.8947890Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:38:25.8947890Z",
+            "end": "2027-01-01T01:38:26.9041810Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:38:26.9041810Z",
+            "end": "2027-01-01T01:38:27.0054866Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:38:27.0054866Z",
+            "end": "2027-01-01T01:38:43.6087669Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "First hunt opening, weapon contact and save loop",
+            "start": "2027-01-01T01:38:43.6087669Z",
+            "end": "2027-01-01T01:39:09.3620538Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New pause menu screenshot and navigation checks",
+            "start": "2027-01-01T01:39:09.3620538Z",
+            "end": "2027-01-01T01:39:18.1520030Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:39:18.1520030Z",
+            "end": "2027-01-01T01:40:04.1433912Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:40:04.1433912Z",
+            "end": "2027-01-01T01:40:58.3812000Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:40:58.3812000Z",
+            "end": "2027-01-01T01:42:51.3676313Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:42:51.3676313Z",
+            "end": "2027-01-01T01:42:54.9810586Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 14,
+    "orig": 14
+  },
+  {
+    "id": 53070127663,
+    "name": "Phase 7 Briar anatomy verification",
+    "jobs": [
+      {
+        "id": 164335423422,
+        "name": "verify",
+        "end": "2027-01-01T01:42:01.5914425Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:05.7605609Z",
+            "end": "2027-01-01T01:36:08.9137953Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:08.9137953Z",
+            "end": "2027-01-01T01:36:09.4578693Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:09.4578693Z",
+            "end": "2027-01-01T01:36:09.6041958Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:09.6041958Z",
+            "end": "2027-01-01T01:36:12.7404293Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:12.7404293Z",
+            "end": "2027-01-01T01:36:39.4119372Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:39.4119372Z",
+            "end": "2027-01-01T01:36:40.6128909Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:40.6128909Z",
+            "end": "2027-01-01T01:36:40.7332972Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:40.7332972Z",
+            "end": "2027-01-01T01:36:55.8901800Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Briar asset unit and actual before/after six-pose renders",
+            "start": "2027-01-01T01:36:55.8901800Z",
+            "end": "2027-01-01T01:37:12.4955648Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Sunfall before and after screenshots, geometry and picking",
+            "start": "2027-01-01T01:37:12.4955648Z",
+            "end": "2027-01-01T01:37:25.2947718Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "First hunt opening, weapon contact and save loop",
+            "start": "2027-01-01T01:37:25.2947718Z",
+            "end": "2027-01-01T01:37:53.0224248Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New pause menu screenshot and navigation checks",
+            "start": "2027-01-01T01:37:53.0224248Z",
+            "end": "2027-01-01T01:38:02.3967704Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:38:02.3967704Z",
+            "end": "2027-01-01T01:38:54.5283745Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:38:54.5283745Z",
+            "end": "2027-01-01T01:39:55.0561158Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:39:55.0561158Z",
+            "end": "2027-01-01T01:41:58.1375165Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:41:58.1375165Z",
+            "end": "2027-01-01T01:42:01.5914425Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 16,
+    "orig": 16
+  },
+  {
+    "id": 53070127571,
+    "name": "Phase 7 weapon contact verification",
+    "jobs": [
+      {
+        "id": 164335423355,
+        "name": "verify",
+        "end": "2027-01-01T01:44:00.6811795Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:04.8086982Z",
+            "end": "2027-01-01T01:36:07.6668272Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:07.6668272Z",
+            "end": "2027-01-01T01:36:08.2132873Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:08.2132873Z",
+            "end": "2027-01-01T01:36:08.3794722Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:08.3794722Z",
+            "end": "2027-01-01T01:36:11.8598276Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:11.8598276Z",
+            "end": "2027-01-01T01:36:22.9043181Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:22.9043181Z",
+            "end": "2027-01-01T01:36:24.3112439Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:24.3112439Z",
+            "end": "2027-01-01T01:36:24.4460132Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:24.4460132Z",
+            "end": "2027-01-01T01:36:42.0435931Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Seven weapon styles actual contact and simulation equivalence",
+            "start": "2027-01-01T01:36:42.0435931Z",
+            "end": "2027-01-01T01:37:54.4727129Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Briar asset unit and actual before/after six-pose renders",
+            "start": "2027-01-01T01:37:54.4727129Z",
+            "end": "2027-01-01T01:38:12.3308507Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Sunfall before and after screenshots, geometry and picking",
+            "start": "2027-01-01T01:38:12.3308507Z",
+            "end": "2027-01-01T01:38:27.2881353Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "First hunt opening, weapon contact and save loop",
+            "start": "2027-01-01T01:38:27.2881353Z",
+            "end": "2027-01-01T01:38:58.8258108Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New pause menu screenshot and navigation checks",
+            "start": "2027-01-01T01:38:58.8258108Z",
+            "end": "2027-01-01T01:39:09.1012294Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:39:09.1012294Z",
+            "end": "2027-01-01T01:40:08.4533232Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:40:08.4533232Z",
+            "end": "2027-01-01T01:41:19.1530662Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:41:19.1530662Z",
+            "end": "2027-01-01T01:43:54.7631769Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:43:54.7631769Z",
+            "end": "2027-01-01T01:44:00.6811795Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 17,
+    "orig": 17
+  },
+  {
+    "id": 53070127544,
+    "name": "Phase 8 Godfall Vault verification",
+    "jobs": [
+      {
+        "id": 164335423129,
+        "name": "verify",
+        "end": "2027-01-01T01:45:44.2879766Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:05.4963490Z",
+            "end": "2027-01-01T01:36:08.7346836Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:08.7346836Z",
+            "end": "2027-01-01T01:36:09.2739936Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:09.2739936Z",
+            "end": "2027-01-01T01:36:09.4043570Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:09.4043570Z",
+            "end": "2027-01-01T01:36:11.2241926Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:11.2241926Z",
+            "end": "2027-01-01T01:36:21.2572624Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:21.2572624Z",
+            "end": "2027-01-01T01:36:22.3268754Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:22.3268754Z",
+            "end": "2027-01-01T01:36:22.4392233Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:22.4392233Z",
+            "end": "2027-01-01T01:36:36.3903955Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Godfall actual secret discovery, all guardian fights and soulbound reward",
+            "start": "2027-01-01T01:36:36.3903955Z",
+            "end": "2027-01-01T01:38:14.6606377Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Historical and active combat balance gates",
+            "start": "2027-01-01T01:38:14.6606377Z",
+            "end": "2027-01-01T01:38:41.4477004Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New cave profile and existing crypt comparison",
+            "start": "2027-01-01T01:38:41.4477004Z",
+            "end": "2027-01-01T01:39:18.1279252Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Original hero model geometry and visible class identity",
+            "start": "2027-01-01T01:39:18.1279252Z",
+            "end": "2027-01-01T01:39:52.4900830Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Seven weapon styles actual contact and simulation equivalence",
+            "start": "2027-01-01T01:39:52.4900830Z",
+            "end": "2027-01-01T01:40:49.4286742Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Briar asset unit and actual before/after six-pose renders",
+            "start": "2027-01-01T01:40:49.4286742Z",
+            "end": "2027-01-01T01:41:04.5159593Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Sunfall before and after screenshots, geometry and picking",
+            "start": "2027-01-01T01:41:04.5159593Z",
+            "end": "2027-01-01T01:41:16.7381953Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "First hunt opening, weapon contact and save loop",
+            "start": "2027-01-01T01:41:16.7381953Z",
+            "end": "2027-01-01T01:41:42.5476219Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New pause menu screenshot and navigation checks",
+            "start": "2027-01-01T01:41:42.5476219Z",
+            "end": "2027-01-01T01:41:51.6200520Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:41:51.6200520Z",
+            "end": "2027-01-01T01:42:41.7176538Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:42:41.7176538Z",
+            "end": "2027-01-01T01:43:38.6003565Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:43:38.6003565Z",
+            "end": "2027-01-01T01:45:37.5937138Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:45:37.5937138Z",
+            "end": "2027-01-01T01:45:44.2879766Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 21,
+    "orig": 21
+  },
+  {
+    "id": 53070127473,
+    "name": "Phase 7 recovery and quality verification",
+    "jobs": [
+      {
+        "id": 164335422817,
+        "name": "verify",
+        "end": "2027-01-01T01:39:01.3895370Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:04.6011909Z",
+            "end": "2027-01-01T01:36:07.6060292Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:07.6060292Z",
+            "end": "2027-01-01T01:36:10.3957138Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:10.3957138Z",
+            "end": "2027-01-01T01:36:10.5664075Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:10.5664075Z",
+            "end": "2027-01-01T01:36:13.5555371Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:13.5555371Z",
+            "end": "2027-01-01T01:36:30.4908625Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:30.4908625Z",
+            "end": "2027-01-01T01:36:31.8030765Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:31.8030765Z",
+            "end": "2027-01-01T01:36:31.9567228Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:31.9567228Z",
+            "end": "2027-01-01T01:36:49.0085130Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:36:49.0085130Z",
+            "end": "2027-01-01T01:37:06.5796444Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:37:06.5796444Z",
+            "end": "2027-01-01T01:38:24.6455352Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Late-game balance sample (diagnostic only)",
+            "start": "2027-01-01T01:38:24.6455352Z",
+            "end": "2027-01-01T01:38:26.4361314Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compare actual software-rendered frame loop",
+            "start": "2027-01-01T01:38:26.4361314Z",
+            "end": "2027-01-01T01:39:01.3895370Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 12,
+    "orig": 12
+  },
+  {
+    "id": 53070127489,
+    "name": "Phase 7 premium menu verification",
+    "jobs": [
+      {
+        "id": 164335423202,
+        "name": "verify",
+        "end": "2027-01-01T01:40:41.3970694Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:17.4989815Z",
+            "end": "2027-01-01T01:36:20.1686482Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:20.1686482Z",
+            "end": "2027-01-01T01:36:22.9946844Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:22.9946844Z",
+            "end": "2027-01-01T01:36:23.2646289Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:23.2646289Z",
+            "end": "2027-01-01T01:36:25.9542156Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:25.9542156Z",
+            "end": "2027-01-01T01:36:40.9819409Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:40.9819409Z",
+            "end": "2027-01-01T01:36:41.9539745Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:41.9539745Z",
+            "end": "2027-01-01T01:36:42.0445053Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:42.0445053Z",
+            "end": "2027-01-01T01:36:59.3968694Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New pause menu screenshot and navigation checks",
+            "start": "2027-01-01T01:36:59.3968694Z",
+            "end": "2027-01-01T01:37:08.4550057Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:37:08.4550057Z",
+            "end": "2027-01-01T01:37:53.7335359Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:37:53.7335359Z",
+            "end": "2027-01-01T01:38:46.6428490Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:38:46.6428490Z",
+            "end": "2027-01-01T01:40:37.7110115Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:40:37.7110115Z",
+            "end": "2027-01-01T01:40:41.3970694Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 13,
+    "orig": 13
+  },
+  {
+    "id": 53070127498,
+    "name": "Phase 2 frame timing",
+    "jobs": [
+      {
+        "id": 164335422981,
+        "name": "verify",
+        "end": "2027-01-01T01:40:28.0353035Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:05.1352452Z",
+            "end": "2027-01-01T01:36:06.3626638Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:06.3626638Z",
+            "end": "2027-01-01T01:36:07.8334200Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:07.8334200Z",
+            "end": "2027-01-01T01:36:08.0043800Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:08.0043800Z",
+            "end": "2027-01-01T01:36:10.2164355Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && git diff --exit-code -- index.html",
+            "start": "2027-01-01T01:36:10.2164355Z",
+            "end": "2027-01-01T01:36:10.5583790Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs",
+            "start": "2027-01-01T01:36:10.5583790Z",
+            "end": "2027-01-01T01:36:10.6300657Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:10.6300657Z",
+            "end": "2027-01-01T01:39:41.7853512Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run set -e",
+            "start": "2027-01-01T01:39:41.7853512Z",
+            "end": "2027-01-01T01:40:28.0353035Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 8,
+    "orig": 8
+  },
+  {
+    "id": 53070127469,
+    "name": "Phase 7 authored Sunfall verification",
+    "jobs": [
+      {
+        "id": 164335422849,
+        "name": "verify",
+        "end": "2027-01-01T01:41:41.4326878Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:07.1933700Z",
+            "end": "2027-01-01T01:36:10.6472968Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:10.6472968Z",
+            "end": "2027-01-01T01:36:12.0721035Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:12.0721035Z",
+            "end": "2027-01-01T01:36:12.3835525Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:12.3835525Z",
+            "end": "2027-01-01T01:36:14.6914981Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:14.6914981Z",
+            "end": "2027-01-01T01:36:35.0858623Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:35.0858623Z",
+            "end": "2027-01-01T01:36:36.5083062Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:36.5083062Z",
+            "end": "2027-01-01T01:36:36.6275374Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:36.6275374Z",
+            "end": "2027-01-01T01:36:53.4760339Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Sunfall before and after screenshots, geometry and picking",
+            "start": "2027-01-01T01:36:53.4760339Z",
+            "end": "2027-01-01T01:37:06.7271857Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "First hunt opening, weapon contact and save loop",
+            "start": "2027-01-01T01:37:06.7271857Z",
+            "end": "2027-01-01T01:37:33.4741342Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New pause menu screenshot and navigation checks",
+            "start": "2027-01-01T01:37:33.4741342Z",
+            "end": "2027-01-01T01:37:42.9542245Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:37:42.9542245Z",
+            "end": "2027-01-01T01:38:34.4826085Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:38:34.4826085Z",
+            "end": "2027-01-01T01:39:35.0298312Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:39:35.0298312Z",
+            "end": "2027-01-01T01:41:37.6262488Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:41:37.6262488Z",
+            "end": "2027-01-01T01:41:41.4326878Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 15,
+    "orig": 15
+  },
+  {
+    "id": 53070127499,
+    "name": "Phase 7 original hero form verification",
+    "jobs": [
+      {
+        "id": 164335423102,
+        "name": "verify",
+        "end": "2027-01-01T01:44:45.3464344Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:05.0043267Z",
+            "end": "2027-01-01T01:36:08.2225666Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:08.2225666Z",
+            "end": "2027-01-01T01:36:08.8287595Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:08.8287595Z",
+            "end": "2027-01-01T01:36:08.9888996Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:08.9888996Z",
+            "end": "2027-01-01T01:36:11.1904111Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:11.1904111Z",
+            "end": "2027-01-01T01:36:21.1562068Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:36:21.1562068Z",
+            "end": "2027-01-01T01:36:22.8535989Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:36:22.8535989Z",
+            "end": "2027-01-01T01:36:22.9828789Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:36:22.9828789Z",
+            "end": "2027-01-01T01:36:41.4067604Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Original hero model geometry and visible class identity",
+            "start": "2027-01-01T01:36:41.4067604Z",
+            "end": "2027-01-01T01:37:25.8350285Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Seven weapon styles actual contact and simulation equivalence",
+            "start": "2027-01-01T01:37:25.8350285Z",
+            "end": "2027-01-01T01:38:35.7912649Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Briar asset unit and actual before/after six-pose renders",
+            "start": "2027-01-01T01:38:35.7912649Z",
+            "end": "2027-01-01T01:38:53.6511780Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Sunfall before and after screenshots, geometry and picking",
+            "start": "2027-01-01T01:38:53.6511780Z",
+            "end": "2027-01-01T01:39:08.6602544Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "First hunt opening, weapon contact and save loop",
+            "start": "2027-01-01T01:39:08.6602544Z",
+            "end": "2027-01-01T01:39:40.2619467Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New pause menu screenshot and navigation checks",
+            "start": "2027-01-01T01:39:40.2619467Z",
+            "end": "2027-01-01T01:39:50.5217464Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:39:50.5217464Z",
+            "end": "2027-01-01T01:40:50.2112276Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:40:50.2112276Z",
+            "end": "2027-01-01T01:42:02.2803256Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:42:02.2803256Z",
+            "end": "2027-01-01T01:44:38.3018844Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:44:38.3018844Z",
+            "end": "2027-01-01T01:44:45.3464344Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 18,
+    "orig": 18
+  },
+  {
+    "id": 53070127492,
+    "name": "Phase 7 endgame and boss verification",
+    "jobs": [
+      {
+        "id": 164335423099,
+        "name": "verify",
+        "end": "2027-01-01T01:45:34.3872647Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@v4",
+            "start": "2027-01-01T01:36:05.1729333Z",
+            "end": "2027-01-01T01:36:08.1519451Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "start": "2027-01-01T01:36:08.1519451Z",
+            "end": "2027-01-01T01:36:08.7275806Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "start": "2027-01-01T01:36:08.7275806Z",
+            "end": "2027-01-01T01:36:08.8980026Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0",
+            "start": "2027-01-01T01:36:08.8980026Z",
+            "end": "2027-01-01T01:36:11.1519852Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y imagemagick",
+            "start": "2027-01-01T01:36:11.1519852Z",
+            "end": "2027-01-01T01:38:55.7043099Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html",
+            "start": "2027-01-01T01:38:55.7043099Z",
+            "end": "2027-01-01T01:38:57.1185554Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node timing_test.mjs && node drowned_archive_test.mjs && node spellcraft_test.mjs",
+            "start": "2027-01-01T01:38:57.1185554Z",
+            "end": "2027-01-01T01:38:57.2685754Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run pip install playwright pillow && python -m playwright install --with-deps chromium",
+            "start": "2027-01-01T01:38:57.2685754Z",
+            "end": "2027-01-01T01:40:51.7849068Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "New recovery and launch regressions",
+            "start": "2027-01-01T01:40:51.7849068Z",
+            "end": "2027-01-01T01:41:57.0581211Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core, story and economy regression",
+            "start": "2027-01-01T01:41:57.0581211Z",
+            "end": "2027-01-01T01:43:11.4716900Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Rank and rematch payout comparator",
+            "start": "2027-01-01T01:43:11.4716900Z",
+            "end": "2027-01-01T01:43:20.8161493Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Same-resolution baseline and regional frame profiles",
+            "start": "2027-01-01T01:43:20.8161493Z",
+            "end": "2027-01-01T01:45:31.0322305Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Save rendered monster contact sheets",
+            "start": "2027-01-01T01:45:31.0322305Z",
+            "end": "2027-01-01T01:45:34.3872647Z",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "groups": 13,
+    "orig": 13
+  }
+]
