@@ -12,11 +12,10 @@ cases=[]
 def instrument(text):
     # Original P1 foot probe captures minified skinned model's actual boot bone.
     text,n=re.subn(r'(for\(let\{s:(\w+),thigh:.*?,foot:([\w$]+),upper:.*?\}of \w+\)\{)',r'\1(window.motionFeet??={})[\2]=\3;',text)
-    if 'THREE' in text: pass
     assert n in (0,1),n
     orig='limb(root,knee,5.6,4.4,leather);limb(knee,ankle,5.1,3.3,metal)'
     assert text.count(orig)==1
-    text=text.replace(orig,'(window.classicFeet??={})[s]={ankle:ankle.slice(),toe:toe.slice()};'+orig)
+    text=text.replace(orig,';(window.classicFeet??={})[s]={ankle:ankle.slice(),toe:toe.slice()};'+orig)
     return text,n
 
 def terrain(x,z):
