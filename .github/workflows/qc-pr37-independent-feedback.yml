@@ -1,0 +1,97 @@
+name: Independent PR37 exact 210edd6 feedback check
+on:
+  push:
+    branches: [qc/pr37-weapon-feedback-exact-210edd6]
+permissions:
+  contents: read
+jobs:
+  independent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Test exact pages
+        run: |
+          mkdir -p /tmp/pr37-base /tmp/pr37-candidate /tmp/pr37-qc
+          for f in index.html knight.html; do
+            git show 65f50d061f006962b48987fbaa8ded78c974b2b0:$f >/tmp/pr37-base/$f
+            git show 210edd620289d5e170904d4be80c4bb59b630a89:$f >/tmp/pr37-candidate/$f
+            git hash-object /tmp/pr37-candidate/$f
+          done
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          out=Path('/tmp/pr37-qc')
+          results=[]
+          def fixture(page, k, style, marks, enemy):
+              page.evaluate("""([k,s,m,enemy])=>{start(k);sound=false;frame(0);time=10;p.x=cx=-110;p.y=cy=-97;p.l=8;p.skill=m;p.style=s;p.hp=life();p.mp=100;shield=0;heading=face=Math.PI;mobs=[];shots=[];fx=[];queued=null;swing=dash=0;techniqueReady=techWardUntil=0;target=null;respawn=[];for(let i=0;i<camps.length;i++)respawn[i]=1000; if(enemy){spawn(-170,-97,5,777);let f=mobs[0];f.arrival=0;f.wait=99;f.hp=f.max=1000;f.home={x:f.x,y:f.y};target=f}paintActions();hudText();draw()}""",[k,style,marks,enemy])
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader','--no-sandbox'])
+              for classic in (False,True):
+                  for touch in (False,True):
+                      size=(390,844) if touch else (960,600)
+                      file='knight.html' if classic else 'index.html'
+                      page=b.new_page(viewport={'width':size[0],'height':size[1]},has_touch=touch,is_mobile=touch,reduced_motion='reduce' if touch else 'no-preference')
+                      errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+                      page.on('dialog',lambda d:d.accept())
+                      page.add_init_script('window.requestAnimationFrame=()=>0;Math.random=()=>.7')
+                      version=['candidate']
+                      page.route('https://pr37.invalid/**',lambda r:r.fulfill(content_type='text/html',body=Path('/tmp/pr37-'+version[0],file).read_bytes()))
+                      url='https://pr37.invalid/'+file
+                      page.goto(url);j=page.evaluate;btn=page.locator('#weaponTechnique');status=btn.locator('small')
+                      def cast():
+                          if touch:btn.tap()
+                          else:page.keyboard.press('l')
+                      for marks,enemy,expected in ((12,False,2),(12,True,2),(24,False,2),(24,True,2.75)):
+                          fixture(page,0,2,marks,enemy)
+                          assert j('!!view3()')==(not classic)
+                          j('p.mp=0;hudText()');assert status.inner_text().startswith('Need 24 mana');cast();assert j('queued===null&&p.mp===0')
+                          j('p.mp=100;hudText()');cast();assert j('!!queued?.technique && techWardUntil===0')
+                          assert 'CD ' in status.inner_text() and 'Ward' not in status.inner_text()
+                          j('for(let i=0;i<40&&queued;i++)step(.02);hudText()')
+                          ward=j('techWardUntil-time');assert abs(ward-expected)<.03,(ward,expected)
+                          assert 'Ward ' in status.inner_text() and 'CD ' in status.inner_text()
+                          assert '25%' in btn.get_attribute('aria-label')
+                          j('for(let i=0;i<30;i++)step(.02);hudText();draw()')
+                          assert j('!fx.some(f=>f.techArt)')
+                          assert j("""()=>{g.clearRect(0,0,W,H);techniqueArt();return g.getImageData(0,0,W,H).data.some(a=>a)}""")
+                          j('draw()');page.screenshot(path=str(out/f'ward-{classic}-{touch}-{marks}-{enemy}.png'))
+                          j('stylePick(0);hudText()');assert 'Ward' in status.inner_text()
+                          prior=j('techniqueReady');cast();assert j('techniqueReady')==prior and j('queued===null')
+                          j('p.hp=life();injury(100,null)');assert j('life()-p.hp')==75
+                          j('while(time<techWardUntil)step(.02);hudText();g.clearRect(0,0,W,H);techniqueArt()')
+                          assert 'Ward' not in status.inner_text() and j('!g.getImageData(0,0,W,H).data.some(a=>a)')
+                          j('p.hp=life();injury(100,null)');assert j('life()-p.hp')==100
+                          box=btn.bounding_box();actions=page.locator('#actions').bounding_box();assert box['width']>=44 and box['height']>=44 and box['x']+box['width']<=size[0]+1 and box['y']+box['height']<=actions['y']+1
+                          results.append(dict(classic=classic,touch=touch,marks=marks,enemy=enemy,ward=ward))
+                      fixture(page,0,0,24,True);cast();j('for(let i=0;i<40&&queued;i++)step(.02)')
+                      a=j("""()=>{let f=fx.find(f=>f.techArt),calls=[],original=outline;outline=(...args)=>calls.push(args);try{techniqueArt()}finally{outline=original}return {arc:calls[0],angle:f.angle,reach:f.reach}}""")
+                      assert abs(a['arc'][5]-(a['angle']-__import__('math').acos(.25)))<1e-8 and abs(a['arc'][6]-(a['angle']+__import__('math').acos(.25)))<1e-8 and a['arc'][2]==a['reach']
+                      for k in (0,1):
+                          fixture(page,k,0,24,False)
+                          j('p.boss=1;p.kills=4;p.bell={v:1,accepted:true,found:127,bound:true,tracking:false};if(!save())throw Error("save failed")')
+                          saved=j('encode(snapshot())')
+                          for ver in ('base','candidate'):
+                              version[0]=ver;page.goto(url);j(f'start({k});if(!save())throw Error("save failed")');assert j('encode(snapshot())')==saved
+                      assert not errors,errors
+                      page.close()
+              b.close()
+          print(json.dumps(results,indent=2),flush=True)
+          (out/'results.json').write_text(json.dumps(results,indent=2))
+          assert len(results)==16
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr37-independent-exact-evidence
+          path: /tmp/pr37-qc
