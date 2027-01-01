@@ -34,10 +34,14 @@ jobs:
           p=Path('realm.js');s=p.read_text()
           a='let silhouette'
           assert s.count(a)==1
-          s=s.replace(a,a+'\nconst normalPeopleMaterial=people.material,probeMaterial=new T.MeshBasicMaterial({color:0xff00ff,side:T.DoubleSide,toneMapped:false});')
+          s=s.replace(a,a+'\nconst normalPeopleMaterial=people.material,probeMaterial=new T.MeshBasicMaterial({color:0xff00ff,side:T.DoubleSide,toneMapped:false});\nconst probeGeo=new T.BufferGeometry();probeGeo.setAttribute("position",geo.attributes.position);const probeGhost=new T.Mesh(probeGeo,new T.MeshBasicMaterial({color:0xffc493,depthFunc:T.GreaterDepth,depthWrite:false,transparent:true,opacity:.20,side:T.FrontSide}));probeGhost.frustumCulled=false;probeGhost.renderOrder=7;scene.add(probeGhost);let probeStart=-1,probeEnd=-1;')
+          a='const faces=(who,ang,scale,roll)=>{'
+          assert s.count(a)==1
+          s=s.replace(a,a+'if(probeStart>=0&&probeEnd<0)probeEnd=count/3;if(probeStart<0&&who!==p&&who.type===5&&!who.elite&&!who.trial&&!who.divine&&who.cast&&who.hp>0&&!crypt()&&!duel&&Math.hypot(who.x-p.x,who.y-p.y)<260&&!obstruction(who,p))probeStart=count/3;')
+          s=s.replace(' count=0\n}', ' count=0;probeStart=probeEnd=-1\n}')
           a=' r.render(scene,cam)'
           assert s.count(a)==1
-          s=s.replace(a,' scenery.visible=scenery.visible&&window.probeScenery!==false;people.material=window.probeMask?probeMaterial:normalPeopleMaterial;\n'+a)
+          s=s.replace(a,' scenery.visible=scenery.visible&&window.probeScenery!==false;people.material=window.probeMask?probeMaterial:normalPeopleMaterial;let end=probeEnd<0?count/3:probeEnd;probeGhost.visible=!!window.probeOutline&&probeStart>=0&&end>probeStart;probeGeo.setDrawRange(Math.max(0,probeStart),Math.max(0,end-probeStart));window.probeRange=probeGhost.visible?[probeStart,end]:null;\n'+a)
           p.write_text(s)
           PY
           node build.mjs
