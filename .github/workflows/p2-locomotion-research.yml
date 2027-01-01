@@ -23,7 +23,28 @@ jobs:
       - name: Pin source and run actual input sweep
         run: |
           git diff --exit-code 12cb3262ed2014b36b1d54b8f09592fa715adf48 -- game index.html knight.html champion.js realm.js
-          python research/p2-locomotion-sweep.py
+          MOTION_OUT=/tmp/p2-locomotion/base python research/p2-locomotion-sweep.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prototype solely in disposable working tree
+        run: |
+          npm ci
+          python research/p2-slope-prototype.py
+          node build.mjs
+          MOTION_OUT=/tmp/p2-locomotion/proto python research/p2-locomotion-sweep.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path('/tmp/p2-locomotion')
+          a,b=[json.loads((root/x/'locomotion.json').read_text()) for x in ['base','proto']]
+          assert len(a)==len(b)==18
+          for x,y in zip(a,b):
+              assert (x['renderer'],x['class'],x['style'],x['route'])==(y['renderer'],y['class'],y['style'],y['route'])
+              for u,v in zip(x['trace'],y['trace']):
+                  assert {k:z for k,z in u.items() if k!='feet'}=={k:z for k,z in v.items() if k!='feet'},(u,v)
+              print(x['renderer'],x['class'],x['style'],x['route'], 'baseline',x['metrics'],'candidate',y['metrics'],flush=True)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
