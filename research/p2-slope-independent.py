@@ -180,7 +180,7 @@ def run_motion(b,tag,k,red,x,y,keys):
     trace=[]
     for ks in keys:
         drive(p,16,ks,trace)
-    met=p.evaluate('view3().metrics()')
+    met=p.evaluate('engine.metrics()')
     p.screenshot(path=str(OUT/f'{tag}-{k}-{red}-{x}-{y}.jpg'),quality=90)
     assert not errs,errs
     c.close()
