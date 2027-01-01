@@ -1,0 +1,38 @@
+name: Independent P2 skill and level-up study
+on:
+  push:
+    branches: [research/p2-techniques-independent-20270101]
+permissions:
+  contents: read
+jobs:
+  independent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Independent candidate exact pages
+        env:
+          CANDIDATE: d557b20168b347ce9de5e3b2b58ca402d11c8a89
+        run: |
+          mkdir -p /tmp/p2-candidate
+          git show "$CANDIDATE:index.html" > /tmp/p2-candidate/index.html
+          git show "$CANDIDATE:knight.html" > /tmp/p2-candidate/knight.html
+          sha1sum /tmp/p2-candidate/*.html
+          SCRIPT="$PWD/research/p2-techniques-independent.py"
+          cd /tmp/p2-candidate
+          python "$SCRIPT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-technique-visuals
+          path: /tmp/ashveil-tech-independent/
