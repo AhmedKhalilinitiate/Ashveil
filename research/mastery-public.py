@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 root=Path('live-playtest');root.mkdir(exist_ok=True)
 url='https://ahmedkhalilinitiate.github.io/Ashveil/?classic=1&hero=knight&v='+os.getenv('ASHVEIL_RELEASE','techniques')
 with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
-assert hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()=='d364af70b1c47c193dd92f67877c6c936d7492c2'
+assert hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()=='3fa6889ec962a3aa9aace99bd38e3b0d7adf23ae'
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  a=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
