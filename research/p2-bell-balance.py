@@ -11,7 +11,7 @@ assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==BASE
 SCRIPT=r"""({k,style,seed,night,bound,react,rank})=>{
     // Explicit synthetic matched character fixture, no fixture damage or artificial timeline after start.
     slots[k]=null;start(k);sound=false;time=0;clearCombat();Resonance.reset();
-    let rng=seed;Math.random=()=>((rng=Math.imul(rng,1664525)+1013904223>>>0)/4294967296)
+    window.testSeed=seed;
     p.x=cx=0;p.y=cy=-385;p.kills=10;p.hunt=8;p.boss=rank;p.l=6;p.skill=12;p.xp=0;
     p.gear=[2,1,1];p.style=style;p.night=night;p.hp=life();p.mp=100;p.flask=3;
     p.bell=bound?{v:1,accepted:true,found:127,bound:true,tracking:false}:undefined;
@@ -61,7 +61,11 @@ with sync_playwright() as pw:
       for k in [0,1]:
         a=b.new_page(viewport={'width':960,'height':600})
         errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
-        attach(a,'index.html',classic)
+        a.add_init_script("window.requestAnimationFrame=()=>0;window.testSeed=1;Math.random=()=>((window.testSeed=Math.imul(window.testSeed,1664525)+1013904223>>>0)/4294967296)")
+        a.route('**/*',lambda route:route.fulfill(content_type='text/html',body=raw) if route.request.resource_type=='document' else route.abort())
+        a.goto('https://p2balance.invalid/index.html'+('?classic=1' if classic else ''))
+        a.evaluate(f'start({k});sound=false;frame(0)')
+        assert a.evaluate('!!view3()')==(not classic)
         # fixed-step fixture is not a physical-frame benchmark
         for style in range(3 if k else 4):
           for night in [False,True]:
