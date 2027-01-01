@@ -14,7 +14,7 @@ r.shadowMap.render=(...args)=>{let q=null;
  window.__shadowSamples.push({ms:b-a,calls:r.info.render.calls-c,triangles:r.info.render.triangles-t});
 };"""
 src=src.replace("r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap","r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap\n"+probe)
-src=src.replace(" r.render(scene,cam)"," if(window.__shadowMode==='frozen'){r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=!window.__frozenPrimed;window.__frozenPrimed=true} if(window.__shadowMode==='static-only')people.castShadow=false if(window.__shadowMode==='off'){r.shadowMap.enabled=false} r.render(scene,cam)")
+src=src.replace(" r.render(scene,cam)"," if(window.__shadowMode==='frozen'){r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=!window.__frozenPrimed;window.__frozenPrimed=true} if(window.__shadowMode==='static-only')people.castShadow=false; if(window.__shadowMode==='off'){r.shadowMap.enabled=false} r.render(scene,cam)")
 assert src!=original and "__shadowMode==='frozen'" in src
 Path("realm.js").write_text(src)
 subprocess.run(["node","build.mjs"],check=True)
