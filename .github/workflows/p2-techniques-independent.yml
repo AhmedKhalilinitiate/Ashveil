@@ -22,7 +22,7 @@ jobs:
           if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
       - name: Independent candidate exact pages
         env:
-          CANDIDATE: d557b20168b347ce9de5e3b2b58ca402d11c8a89
+          CANDIDATE: 505e577eab8aa1b183078f6af25d4ea64d257281
         run: |
           mkdir -p /tmp/p2-candidate
           git show "$CANDIDATE:index.html" > /tmp/p2-candidate/index.html
