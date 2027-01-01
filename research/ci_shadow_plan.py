@@ -4,7 +4,7 @@ Does not modify triggers or branch protection. Fails closed for unknown setup se
 import argparse,hashlib,json,math,re,subprocess
 from pathlib import Path
 import yaml
-p=argparse.ArgumentParser();p.add_argument('--base-ref',required=True);p.add_argument('--source-ref');p.add_argument('--metrics');p.add_argument('--artifact-counts');p.add_argument('--out',default='research/ci-shadow-plan.json');p.add_argument('--matrix-out');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--base-ref',required=True);p.add_argument('--source-ref');p.add_argument('--metrics');p.add_argument('--artifact-counts');p.add_argument('--out',default='research/ci-shadow-plan.json');p.add_argument('--matrix-out');p.add_argument('--shadow-timings');a=p.parse_args()
 root=Path.cwd()
 def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
 source=a.source_ref or git('rev-parse','HEAD');base=a.base_ref
@@ -95,7 +95,16 @@ for f in sorted(Path('.github/workflows').glob('*.y*ml')):
  if strict and arts and count is None:raise ValueError('Missing baseline artifact count '+str(f))
  original.append({'path':str(f),'name':d.get('name',str(f)),'profile':gi,'commandIds':ids,'artifacts':arts,'baselineArtifactCount':count,'baselineArtifactRun':count_by_name.get(d.get('name'),{}).get('run')})
 byid={t['id']:t for t in tasks}
-def weight(t):return sum(t['durations'])/len(t['durations']) if t['durations'] else 55
+shadow_timing=optional(a.shadow_timings,{})
+if shadow_timing:
+ assert shadow_timing['sourceCommit']==source, 'Shadow measurements require same exact source'
+ assert shadow_timing['baselinePullBase']==base, 'Shadow measurements require same base'
+ measured=shadow_timing['seconds']
+ assert all(isinstance(x,(int,float)) and math.isfinite(x) and x>0 for x in measured.values()),'Invalid measured duration'
+else:measured={}
+def weight(t):
+ if t['id'] in measured:return measured[t['id']]
+ return sum(t['durations'])/len(t['durations']) if t['durations'] else 55
 jobs=[{'id':'build','profile':None,'ids':[t['id'] for t in tasks if t['scope']=='build'],'mode':'build'}]
 for g in groups:
  ids=g['ids'];gi=g['id']
@@ -103,6 +112,7 @@ for g in groups:
  # Only split the reviewed independent visual/Godfall profiles. Keep other sequences ordered.
  reviewed=len(g['workflows'])>=6 and all(Path(f).name.startswith(('phase7-','phase8-godfall')) for f in g['workflows'])
  if reviewed:
+  if measured:assert set(measured)==set(ids), 'Exact measured coverage required for reviewed profile'
   n=max(2,min(6,math.ceil(sum(weight(byid[i]) for i in ids)/390)))
   shards=[{'id':f'p{gi}_{i+1}','profile':gi,'ids':[],'mode':'worktree','weight':0} for i in range(n)]
   for tid in sorted(ids,key=lambda i:-weight(byid[i])):
@@ -110,7 +120,7 @@ for g in groups:
   for sh in shards:sh['ids'].sort(key=ids.index);jobs.append(sh)
  else:jobs.append({'id':f'p{gi}','profile':gi,'ids':ids,'mode':'worktree'})
 assert len({i for j in jobs for i in j['ids']})==len(tasks)==sum(len(j['ids']) for j in jobs)
-plan={'schema':'ashveil.ci.shadow.v1','sourceCommit':source,'baselinePrHead':source,'baselinePullBase':base,'expectedFiles':{name:blob(name) for name in ['index.html','knight.html']},'groups':groups,'tasks':tasks,'jobs':jobs,'originalWorkflows':original,'strictArtifactCounts':strict,'sourceToHeadDelta':head_delta,'normalizations':['PR base expression resolves to supplied exact base; checkout to current exact source.','Shared build/Node-only commands once with pinned setup superset; browser dedup within identical setup profiles.','Only previously reviewed visual/Godfall body group split; other sequences preserved.']}
+plan={'schema':'ashveil.ci.shadow.v1','sourceCommit':source,'baselinePrHead':source,'baselinePullBase':base,'expectedFiles':{name:blob(name) for name in ['index.html','knight.html']},'groups':groups,'tasks':tasks,'jobs':jobs,'originalWorkflows':original,'strictArtifactCounts':strict,'sourceToHeadDelta':head_delta,'normalizations':['PR base expression resolves to supplied exact base; checkout to current exact source.','Shared build/Node-only commands once with pinned setup superset; browser dedup within identical setup profiles.','Only previously reviewed visual/Godfall body group split; other sequences preserved. When supplied, same-source measured shadow seconds determine shard weights.']}
 Path(a.out).parent.mkdir(parents=True,exist_ok=True);Path(a.out).write_text(json.dumps(plan,indent=2))
 matrix={'include':[{'id':j['id'],**groups[j['profile']]['meta']} for j in jobs if j['mode']=='worktree']}
 if a.matrix_out:Path(a.matrix_out).write_text(json.dumps(matrix,separators=(',',':')))
