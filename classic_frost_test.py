@@ -24,7 +24,7 @@ def boot(b,dir,name,k,classic,landscape=False):
 def setup(j,t,red):
     j(f"""()=>{{reduced={str(red).lower()};time=4;p.x=cx=-110;p.y=cy=-97;heading=face=Math.PI;shield=5;world=()=>{{}};mobs=[];for(const [x,y,t,elite] of [[-185,-97,{t},false],[-224,-20,2,true],[-225,-170,3,false]]){{spawn(x,y,t,mobs.length);let m=mobs.at(-1);m.arrival=0;m.wait=9;m.hp=m.max=500;m.home={{x,y}};m.elite=elite}}draw();hudText()}}""")
     # Observe the actual drawing context, without replacing render operations.
-    j("""()=>{window.visual=[];let orig=g.stroke,fill=g.fill;g.stroke=function(...a){if(this.strokeStyle==='#a4efff'||this.filter.includes('hue-rotate'))visual.push([this.strokeStyle,this.filter]);return orig.apply(this,a)};g.fill=function(...a){if(this.filter.includes('hue-rotate'))visual.push(['fill',this.filter]);return fill.apply(this,a)}}""")
+    j("""()=>{window.visual=[];let orig=g.stroke,fill=g.fill;window.visualStop=()=>{g.stroke=orig;g.fill=fill};g.stroke=function(...a){if(this.strokeStyle==='#a4efff'||this.filter.includes('hue-rotate'))visual.push([this.strokeStyle,this.filter]);return orig.apply(this,a)};g.fill=function(...a){if(this.filter.includes('hue-rotate'))visual.push(['fill',this.filter]);return fill.apply(this,a)}}""")
 def p95(vals):return sorted(vals)[math.ceil(.95*len(vals))-1]
 def combat(b,dir,name,t,classic,red,landscape,rep,k=1,perf=True):
     a,err=boot(b,dir,name,k,classic,landscape);j=a.evaluate
@@ -41,11 +41,11 @@ def combat(b,dir,name,t,classic,red,landscape,rep,k=1,perf=True):
     assert state['filter']=='none' and state['alpha']==1,state
     a.screenshot(path=str(OUT/f'{dir.name}-{name}-{t}-{red}-{landscape}-{rep}-{k}.jpg'),quality=86)
     if perf:
+        j('visualStop()') # Remove observation overhead from the measured path.
         trace=j("""async()=>{let intervals=[],slow=[],prev,initial=time,start=performance.now();last=null;do{let t=await new Promise(r=>realRAF(r));let isSlow=mobs[0].slow>0;frame(t);if(prev!==undefined){intervals.push(t-prev);slow.push(isSlow)}prev=t}while(performance.now()-start<2600);return {intervals,slow,wall:performance.now()-start,sim:time-initial,hp:mobs[0].hp,finalSlow:mobs[0].slow,fault:runtimeFault}}""")
         cold=[v for v,s in zip(trace['intervals'],trace['slow']) if s]
         assert not trace['fault'] and trace['finalSlow']<=0,trace
-        j('visual=[];draw()')
-        assert j("!visual.some(v=>v[0]==='#a4efff')")
+        assert j("""()=>{let seen=0,stroke=g.stroke;g.stroke=function(...a){if(this.strokeStyle==='#a4efff')seen++;return stroke.apply(this,a)};try{draw();return seen===0}finally{g.stroke=stroke}}""")
         result=dict(n=len(cold),p95=p95(cold) if cold else None,p50=statistics.median(cold) if cold else None,hp=trace['hp'],wall=trace['wall'],sim=trace['sim'],intervals=trace['intervals'],slow=trace['slow'])
     else:result={}
     assert not err,err;a.close()
@@ -84,7 +84,8 @@ def rollback(b,name,k):
         a.wait_for_function('p?.bell?.bound')
         assert a.evaluate('save()')
         a.reload()
-        a.evaluate(f'start({k});sound=false')
+        a.evaluate(f'start({k});sound=false;frame(0)')
+        a.locator('#starting').wait_for(state='hidden')
         assert a.evaluate('p.bell.bound&&!BellJournal.change("bind")')
         actual=export(a)
         assert json.loads(actual)==json.loads(original),(directory,json.loads(actual),json.loads(original))
