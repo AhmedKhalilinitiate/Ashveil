@@ -55,22 +55,22 @@ jobs:
                       for marks,enemy,expected in ((12,False,2),(12,True,2),(24,False,2),(24,True,2.75)):
                           fixture(page,0,2,marks,enemy)
                           assert j('!!view3()')==(not classic)
-                          j('p.mp=0;hudText()');assert status.inner_text().startswith('Need 24 mana');cast();assert j('queued===null&&p.mp===0')
+                          j('p.mp=0;hudText()');assert status.text_content().startswith('Need 24 mana');cast();assert j('queued===null&&p.mp===0')
                           j('p.mp=100;hudText()');cast();assert j('!!queued?.technique && techWardUntil===0')
-                          assert 'CD ' in status.inner_text() and 'Ward' not in status.inner_text()
+                          assert 'CD ' in status.text_content() and 'Ward' not in status.text_content()
                           j('for(let i=0;i<40&&queued;i++)step(.02);hudText()')
                           ward=j('techWardUntil-time');assert abs(ward-expected)<.03,(ward,expected)
-                          assert 'Ward ' in status.inner_text() and 'CD ' in status.inner_text()
+                          assert 'Ward ' in status.text_content() and 'CD ' in status.text_content()
                           assert '25%' in btn.get_attribute('aria-label')
                           j('for(let i=0;i<30;i++)step(.02);hudText();draw()')
                           assert j('!fx.some(f=>f.techArt)')
                           assert j("""()=>{g.clearRect(0,0,W,H);techniqueArt();return g.getImageData(0,0,W,H).data.some(a=>a)}""")
                           j('draw()');page.screenshot(path=str(out/f'ward-{classic}-{touch}-{marks}-{enemy}.png'))
-                          j('stylePick(0);hudText()');assert 'Ward' in status.inner_text()
+                          j('stylePick(0);hudText()');assert 'Ward' in status.text_content()
                           prior=j('techniqueReady');cast();assert j('techniqueReady')==prior and j('queued===null')
                           j('p.hp=life();injury(100,null)');assert j('life()-p.hp')==75
                           j('while(time<techWardUntil)step(.02);hudText();g.clearRect(0,0,W,H);techniqueArt()')
-                          assert 'Ward' not in status.inner_text() and j('!g.getImageData(0,0,W,H).data.some(a=>a)')
+                          assert 'Ward' not in status.text_content() and j('!g.getImageData(0,0,W,H).data.some(a=>a)')
                           j('p.hp=life();injury(100,null)');assert j('life()-p.hp')==100
                           box=btn.bounding_box();actions=page.locator('#actions').bounding_box();assert box['width']>=44 and box['height']>=44 and box['x']+box['width']<=size[0]+1 and box['y']+box['height']<=actions['y']+1
                           results.append(dict(classic=classic,touch=touch,marks=marks,enemy=enemy,ward=ward))
