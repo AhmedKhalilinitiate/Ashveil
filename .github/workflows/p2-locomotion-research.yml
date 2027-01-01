@@ -40,7 +40,7 @@ jobs:
           from pathlib import Path
           root=Path('/tmp/p2-locomotion')
           a,b=[json.loads((root/x/'locomotion.json').read_text()) for x in ['base','proto']]
-          assert len(a)==len(b)==18
+          assert len(a)==len(b)==26
           for x,y in zip(a,b):
               assert (x['renderer'],x['class'],x['style'],x['route'])==(y['renderer'],y['class'],y['style'],y['route'])
               for u,v in zip(x['trace'],y['trace']):
