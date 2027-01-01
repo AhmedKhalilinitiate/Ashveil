@@ -14,7 +14,7 @@ r.shadowMap.render=(...args)=>{let q=null;
  window.__shadowSamples.push({ms:b-a,calls:r.info.render.calls-c,triangles:r.info.render.triangles-t});
 };"""
 src=src.replace("r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap","r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap\n"+probe)
-src=src.replace(" r.render(scene,cam)"," if(window.__shadowMode==='frozen'){r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false} if(window.__shadowMode==='off'){r.shadowMap.enabled=false} r.render(scene,cam)")
+src=src.replace(" r.render(scene,cam)"," if(window.__shadowMode==='frozen'){r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=!window.__frozenPrimed;window.__frozenPrimed=true} if(window.__shadowMode==='static-only')people.castShadow=false if(window.__shadowMode==='off'){r.shadowMap.enabled=false} r.render(scene,cam)")
 assert src!=original and "__shadowMode==='frozen'" in src
 Path("realm.js").write_text(src)
 subprocess.run(["node","build.mjs"],check=True)
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     for cls,scene,w,h in ((0,"hunt",844,540),(1,"frost",390,844),(0,"salt",844,540),(1,"heat",844,540)):
         for tier in ("high",):
           for repeat in range(2):
-            for variant in (["none","frozen","off"] if repeat==0 else ["off","frozen","none"]):
+            for variant in (["none","frozen","static-only","off"] if repeat==0 else ["off","static-only","frozen","none"]):
                 a=b.new_page(viewport={"width":w,"height":h},device_scale_factor=1)
                 a.add_init_script("window.realRAF=requestAnimationFrame.bind(window);window.requestAnimationFrame=()=>0;let seedProbe=5273;Math.random=()=>((seedProbe=seedProbe*16807%2147483647)/2147483647)")
                 a.goto(pages[("standard",tier)].resolve().as_uri()+"?hero="+("frostweaver" if cls else "knight"))
@@ -50,7 +50,7 @@ with sync_playwright() as pw:
                         times.append(r["t"]);cpu.append(r["cpu"]);counts.append(r["metrics"]);trace.append(r["trace"]);sh.append(r["shadow"])
                 assert all(x["pixelRatio"]=={"high":1,"balanced":.86,"performance":.72}[tier] for x in counts)
                 a.screenshot(path=str(out/f"{cls}-{scene}-{tier}-{repeat}-{variant}.png"))
-                cap=a.evaluate("window.__gpuCap");a.evaluate("window.__gpuMode=true");a.evaluate("""async()=>{for(let i=0;i<8;i++){await new Promise(resolve=>realRAF(resolve));window.__ft+=16.6666667;frame(window.__ft)} }""");gpu=a.evaluate("window.__gpuSamples");row=dict(shadow=sh,gpu=gpu,cap=cap,hero=cls,scene=scene,tier=tier,repeat=repeat,variant=variant,frame=stats([y-x for x,y in zip(times,times[1:])]),cpu=stats(cpu),calls=stats([x["calls"] for x in counts]),triangles=stats([x["triangles"] for x in counts]),trace=trace)
+                cap=a.evaluate("window.__gpuCap");a.evaluate("window.__gpuMode=true");a.evaluate("""async()=>{for(let i=0;i<8;i++){await new Promise(resolve=>realRAF(resolve));window.__ft+=16.6666667;frame(window.__ft)} }""");gpu=a.evaluate("window.__gpuSamples");row=dict(shadow=sh,shadowMs=stats([x["ms"] for x in sh]),shadowCalls=stats([x["calls"] for x in sh]),shadowTriangles=stats([x["triangles"] for x in sh]),gpu=gpu,cap=cap,hero=cls,scene=scene,tier=tier,repeat=repeat,variant=variant,frame=stats([y-x for x,y in zip(times,times[1:])]),cpu=stats(cpu),calls=stats([x["calls"] for x in counts]),triangles=stats([x["triangles"] for x in counts]),trace=trace)
                 results.append(row);print({k:v for k,v in row.items() if k not in ("trace","shadow")},flush=True)
                 a.close()
     b.close()
