@@ -26,12 +26,18 @@ def terrain(x,z):
     return base+(-66-base)*basin*basin*(3-2*basin)
 
 def record(pg):
-    v=pg.evaluate("""()=>{draw();let feet=!!view3()?Object.entries(window.motionFeet||{}).map(([s,b])=>{let v=b.getWorldPosition(b.position.clone());return [+s,v.x,v.z,v.y]}):Object.entries(window.classicFeet||{}).map(([s,{ankle:[x,y,z]}])=>[+s,p.x+x*sin(heading)+y*cos(heading),p.y+y*sin(heading)-x*cos(heading),z]);return {x:p.x,y:p.y,time,stride,speed,heading,swing,cd:cd.slice(),hits:mobs.map(m=>[m.hp,m.max]),feet,webgl:!!view3(),fault:runtimeFault||null}}""")
+    v=pg.evaluate("""()=>{draw();let feet=!!view3()?Object.entries(window.motionFeet||{}).map(([s,b])=>{let v=b.getWorldPosition(b.position.clone());return [+s,v.x,v.z,v.y]}):Object.entries(window.classicFeet||{}).map(([s,{ankle:[x,y,z]}])=>[+s,p.x+x*sin(heading)+y*cos(heading),p.y+y*sin(heading)-x*cos(heading),z]);let soles=!!view3()?Object.entries(window.motionFeet||{}).map(([s,b])=>{let mesh=b;while(mesh&&!mesh.isSkinnedMesh)mesh=mesh.parent;let indices=mesh.geometry.attributes.skinIndex,weights=mesh.geometry.attributes.skinWeight;let ids=mesh._p2Motion??={};ids[b.idx]??=Array.from({length:indices.count},(_,i)=>i).filter(i=>indices.getX(i)===b.idx&&weights.getX(i)>.99);let v=b.position.clone();return [+s,ids[b.idx].map(i=>{mesh.getVertexPosition(i,v);mesh.localToWorld(v);return [v.x,v.z,v.y]})] }):[];return {soles,x:p.x,y:p.y,time,stride,speed,heading,swing,cd:cd.slice(),hits:mobs.map(m=>[m.hp,m.max]),feet,webgl:!!view3(),fault:runtimeFault||null}}""")
     assert len(v['feet'])==2,v
     assert not v['fault'],v
     for f in v['feet']:
         assert all(math.isfinite(x) for x in f),f
         f.append(f[3]-terrain(f[1],f[2]) if v['webgl'] else f[3])
+    for s,verts in v.pop('soles'):
+        assert len(verts)>40
+        # Actual weighted boot vertices, approximate analytic ground as source formula.
+        # Mesh interpolation and local decorative props remain separate caveats.
+        gap=min(y-terrain(x,z) for x,z,y in verts)
+        f=next(f for f in v['feet'] if f[0]==s);f.append(gap)
     return v
 
 def drive(pg,steps,keys,trace):
@@ -50,7 +56,7 @@ def stats(trace):
             u1=(b['stride']/(2*math.pi)+(.5 if g[0]<0 else 0))%1
             if 0.04<u0<u1<.4 and a['speed']>.8 and b['speed']>.8:
                 motions.append(math.hypot(g[1]-f[1],g[2]-f[2]))
-    return {'stance_segments':len(motions),'stance_step_median':statistics.median(motions) if motions else None,'stance_step_max':max(motions) if motions else None,'foot_bone_ground_offset_range':[min(f[4] for v in trace for f in v['feet']),max(f[4] for v in trace for f in v['feet'])]}
+    return {'sole_clearance_range': [min(f[5] for v in trace for f in v['feet']),max(f[5] for v in trace for f in v['feet'])] if trace[0]['webgl'] else None,'stance_segments':len(motions),'stance_step_median':statistics.median(motions) if motions else None,'stance_step_max':max(motions) if motions else None,'foot_bone_ground_offset_range':[min(f[4] for v in trace for f in v['feet']),max(f[4] for v in trace for f in v['feet'])]}
 
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader','--no-sandbox'])
