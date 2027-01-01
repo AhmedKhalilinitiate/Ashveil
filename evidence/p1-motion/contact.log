@@ -7,11 +7,11 @@ webgl 1 1 before PASS
 webgl 1 2 before PASS
 /workspace/scratch/434eed69bf65/directional_recoil_test.py:41: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
   print(mode,k,style,'identical combat outcome; rendered difference pixels',sum(x!=(0,0,0) for x in delta.getdata()),flush=True)
-webgl 0 0 identical combat outcome; rendered difference pixels 356618
+webgl 0 0 identical combat outcome; rendered difference pixels 356617
 webgl 0 0 after PASS
-webgl 0 1 identical combat outcome; rendered difference pixels 356630
+webgl 0 1 identical combat outcome; rendered difference pixels 356629
 webgl 0 1 after PASS
-webgl 0 2 identical combat outcome; rendered difference pixels 356513
+webgl 0 2 identical combat outcome; rendered difference pixels 356512
 webgl 0 2 after PASS
 webgl 0 3 identical combat outcome; rendered difference pixels 354702
 webgl 0 3 after PASS
@@ -30,15 +30,15 @@ classic 1 1 before PASS
 classic 1 2 before PASS
 classic 0 0 identical combat outcome; rendered difference pixels 48066
 classic 0 0 after PASS
-classic 0 1 identical combat outcome; rendered difference pixels 48072
+classic 0 1 identical combat outcome; rendered difference pixels 48071
 classic 0 1 after PASS
-classic 0 2 identical combat outcome; rendered difference pixels 47952
+classic 0 2 identical combat outcome; rendered difference pixels 47950
 classic 0 2 after PASS
-classic 0 3 identical combat outcome; rendered difference pixels 48072
+classic 0 3 identical combat outcome; rendered difference pixels 48067
 classic 0 3 after PASS
-classic 1 0 identical combat outcome; rendered difference pixels 48086
+classic 1 0 identical combat outcome; rendered difference pixels 48089
 classic 1 0 after PASS
-classic 1 1 identical combat outcome; rendered difference pixels 48087
+classic 1 1 identical combat outcome; rendered difference pixels 48089
 classic 1 1 after PASS
-classic 1 2 identical combat outcome; rendered difference pixels 47812
+classic 1 2 identical combat outcome; rendered difference pixels 47811
 classic 1 2 after PASS

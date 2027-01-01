@@ -632,7 +632,7 @@ const ArchiveRules = /* @__PURE__ */ (() => {
   return { ARCHIVE, freshArchive, readArchive, advanceArchive, serpentRipples, keeperCast, dangerAt, nearestShelf, resolveArchiveCast };
 })();
 const BriarArt = /* @__PURE__ */ (() => {
-  function drawBriarWolf({ limb, poly, pose, run, stride: stride2, rise, time: time2, elite, reduced: reduced2 }) {
+  function drawBriarWolf({ sunfall = false, limb, poly, pose, run, stride: stride2, rise, time: time2, elite, reduced: reduced2 }) {
     const { arc, coil, rest, hit: hit2, fall, swing: swing2 } = pose, { sin: sin2, cos: cos2, PI, max: max2, min: min2 } = Math;
     const grey = elite ? [139, 102, 71] : [103, 112, 122], saddle = elite ? [83, 49, 37] : [49, 54, 64], belly = [177, 157, 131], dark = [39, 35, 38], rust = elite ? [218, 151, 67] : [148, 75, 57], fang = [236, 217, 179], eye = [255, 132, 63];
     const hip = 32 + rise - 8 * coil - 7 * rest - 22 * fall, shoulder = 36 + rise - 16 * coil - 10 * rest + 5 * hit2 - 27 * fall;
@@ -674,8 +674,8 @@ const BriarArt = /* @__PURE__ */ (() => {
       poly([[s * 4.9, reach + 13, headZ - 5], [s * 5.3, reach + 15, headZ - 6], [s * 4.8, reach + 14, headZ - 8 - jawOpen * 0.55]], fang, 1.08);
       for (let j = 0; j < (reduced2 ? 2 : 4); j++) {
         let y = 21 - j * 8, z = shoulder + 9 + 2 * coil, x = s * (7 + j * 0.7);
-        poly([[x, y, z], [x + s * 6, y - 7, z - 1], [x + s * 3, y - 10, z + 9 - j * 1.6]], j % 2 ? rust : saddle, 1.04);
-        poly([[x, y, z], [x + s * 3, y - 10, z + 9 - j * 1.6], [x - s * 4, y - 7, z - 2]], grey, 0.9);
+        poly([[x, y, z], [x + s * 6, y - 7, z - 1], [x + s * (sunfall ? 6 : 3), y - 10, z + (sunfall ? 15 : 9) - j * 1.6]], j % 2 ? rust : saddle, 1.04);
+        poly([[x, y, z], [x + s * (sunfall ? 6 : 3), y - 10, z + (sunfall ? 15 : 9) - j * 1.6], [x - s * 4, y - 7, z - 2]], grey, 0.9);
       }
     }
     const wave = 7 * sin2(time2 * 3.4 + stride2 * 0.35) * (1 - fall);
@@ -4283,16 +4283,9 @@ function hero(m = null) {
       limb([0, lean, 85 + z], [0, lean - 9, 102 + z], 4, 0, edge);
     }
   } else if (huntFoe(m) && m.type === 5) {
-    if (sunfallArt(m)) {
-      const high = 36 + rise - 16 * pose.coil - 10 * pose.rest + 5 * pose.hit - 27 * pose.fall;
-      for (let j = 0; j < 5; j++) for (const side of [-1, 1]) {
-        const y = 19 - j * 5;
-        poly([[side * 7, y, high], [side * 9, y - 7, high + 2], [side * (11 - j), y - 13, high + 22 - 2 * j]], j % 2 ? [143, 102, 65] : [101, 72, 52]);
-      }
-    }
-    BriarArt.drawBriarWolf({ limb, poly, pose, run, stride: t, rise, time, elite: !!m.elite, reduced });
+    BriarArt.drawBriarWolf({ sunfall: sunfallArt(m), limb, poly, pose, run, stride: t, rise, time, elite: !!m.elite, reduced });
   } else if (huntFoe(m) && m.type === 2) {
-    const { coil, swing: swing2, rest, hit: hit2, fall, u } = pose, bash = ((_a = m.cast) == null ? void 0 : _a.bash) || rest && m.lastBash, brace = bash ? coil : 0, drive = bash ? u + rest : 0, cut = bash ? 0 : swing2, windup = bash ? 0 : coil, z = rise - 9 * brace - 5 * drive - 32 * fall, lean = 4 + run * 6 + drive * 10 + cut * 7 - hit2 * 11 - 19 * fall, plate = m.hit > 0 ? [212, 182, 145] : [81, 87, 100], edge = m.elite ? [249, 180, 75] : [193, 158, 106], mail = [37, 35, 41], sash = [133, 34, 24], steel = [174, 186, 199], rune = brace || drive ? [96, 231, 255] : [230, 102, 43];
+    const { coil, swing: swing2, rest, hit: hit2, fall, u } = pose, bash = ((_a = m.cast) == null ? void 0 : _a.bash) || rest && m.lastBash, brace = bash ? coil : 0, drive = bash ? u + rest : 0, cut = bash ? 0 : swing2, windup = bash ? 0 : coil, z = rise - 9 * brace - 5 * drive - 32 * fall, lean = 4 + run * 6 + drive * 10 + cut * 7 - hit2 * 11 - 19 * fall, broad = sunfallArt(m) ? 1 : 0, plate = m.hit > 0 ? [212, 182, 145] : [81, 87, 100], edge = m.elite ? [249, 180, 75] : [193, 158, 106], mail = [37, 35, 41], sash = [133, 34, 24], steel = [174, 186, 199], rune = brace || drive ? [96, 231, 255] : [230, 102, 43];
     for (let s of [-1, 1]) {
       const step2 = s * cos(t) * run, lift = max(0, s * sin(t)) * run, x2 = s * (10 + fall * 5), toe = [x2, 12 * step2 - s * (6 + 6 * brace), 5 + 10 * lift], knee = [x2, 9 + step2 * 7 + brace * 8 + fall * 9, 24 + z * 0.48 + 5 * lift];
       limb([s * 8, 0, 43 + z], knee, 8, 6, mail);
@@ -4301,11 +4294,8 @@ function hero(m = null) {
       limb(toe, [x2, toe[1] + 10, toe[2] - 1], 5, 4, mail);
       limb([s * 8, 1, 45 + z], [s * 13, 3, 29 + z], 6, 8, plate);
       limb([s * 14, lean, 61 + z], [s * 20, lean, 62 + z], 11, 9, plate);
-      limb([s * 19, lean, 62 + z], [s * 22, lean, 62 + z], 10, 9, edge);
-      if (sunfallArt(m)) {
-        for (let j = 0; j < 3; j++) limb([s * (16 + j * 3), lean, 66 + z - j * 3], [s * (24 + j * 3), lean - 2, 68 + z - j * 5], 6 - j, 4 - j, j === 1 ? edge : plate, 0.7);
-      }
-      limb([s * 16, lean, 66 + z], [s * 21, lean - 5, 78 + z], 4, 0, steel);
+      limb([s * 19, lean, 62 + z], [s * (22 + 6 * broad), lean, 62 + z], 10, 9, edge);
+      limb([s * 16, lean, 66 + z], [s * (21 + 9 * broad), lean - 5, 78 + z + 4 * broad], 4 + broad, 0, steel);
     }
     limb([0, 0, 35 + z], [0, lean, 63 + z], 10, 16, plate, 0.83);
     limb([0, 0, 39 + z], [0, 0, 45 + z], 13, 13, mail);
@@ -4338,10 +4328,7 @@ function hero(m = null) {
     limb([hand[0] - 7, hand[1], hand[2]], [hand[0] + 7, hand[1], hand[2] + 0.1], 2, 2, edge);
   } else if (huntFoe(m) && m.type === 3) {
     const { coil, swing: swing2, hit: hit2, fall } = pose, veil = [61, 37, 91], silk = [103, 53, 135], gold = m.elite ? [255, 192, 75] : [177, 136, 99], bone = [220, 195, 170], voidCol = [25, 17, 36], fire = [216, 112, 255], white = [255, 228, 255], z = rise + coil * 8 - swing2 * 10 - 51 * fall, lean = 6 + run * 8 + swing2 * 10 - hit2 * 10;
-    if (sunfallArt(m)) for (const side of [-1, 1]) {
-      limb([side * 9, lean - 6, 63 + z], [side * 19, lean - 9, 84 + z], 4, 2.6, gold);
-      limb([side * 19, lean - 9, 84 + z], [side * 13, lean - 6, 96 + z], 2.6, 0.25, fire);
-    }
+    const crown = sunfallArt(m) ? 6 : 0;
     limb([0, 0, 39 + z], [0, lean, 63 + z], 9, 13, veil);
     limb([0, 0, 45 + z], [0, 0, 48 + z], 11, 11, gold);
     for (let j = 0; j < 10; j++) {
@@ -4356,8 +4343,8 @@ function hero(m = null) {
     limb([0, lean + 14, 64 + z], [0, lean + 15, 74 + z], 1, 3, fire);
     if (!reduced) for (let s of [-1, 1]) poly([[s * 2, lean + 15, 71 + z], [s * 7, lean + 12, 74 + z], [s * 5, lean + 13, 66 + z]], bone);
     for (let s of [-1, 1]) {
-      limb([s * 8, lean, 75 + z], [s * 18, lean - 3, 89 + z], 4, 2, gold);
-      limb([s * 18, lean - 3, 89 + z], [s * 14, lean, 99 + z], 2, 0, bone);
+      limb([s * 8, lean, 75 + z], [s * (18 + crown), lean - 3, 89 + z], 4, 2, gold);
+      limb([s * (18 + crown), lean - 3, 89 + z], [s * 14, lean, 99 + z + crown], 2, 0, crown ? fire : bone);
       let elbow = [s * (22 + 7 * coil), lean + 2, 45 + z + 22 * coil], palm = [s * (29 + 9 * coil - 21 * swing2 + 8 * fall), lean + 14 + 19 * swing2, 53 + z + 33 * coil - 7 * swing2 - 8 * hit2];
       limb([s * 11, lean, 60 + z], elbow, 8, 6, veil);
       limb(elbow, palm, 7, 3, silk);

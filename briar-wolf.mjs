@@ -1,6 +1,6 @@
 // Original Briar Wolf visual asset. Coordinates are lateral, forward and up.
 // It consumes the existing simulation pose, never reads or modifies gameplay/save state.
-export function drawBriarWolf({limb,poly,pose,run,stride,rise,time,elite,reduced}){
+export function drawBriarWolf({sunfall=false,limb,poly,pose,run,stride,rise,time,elite,reduced}){
  const {arc,coil,rest,hit,fall,swing}=pose,{sin,cos,PI,max,min}=Math;
  const grey=elite?[139,102,71]:[103,112,122],saddle=elite?[83,49,37]:[49,54,64],
  belly=[177,157,131],dark=[39,35,38],rust=elite?[218,151,67]:[148,75,57],fang=[236,217,179],eye=[255,132,63];
@@ -46,8 +46,8 @@ export function drawBriarWolf({limb,poly,pose,run,stride,rise,time,elite,reduced
   // Briar spines at the shoulder, integrated into fur rather than floating accessories.
   for(let j=0;j<(reduced?2:4);j++){
    let y=21-j*8,z=shoulder+9+2*coil,x=s*(7+j*.7);
-   poly([[x,y,z],[x+s*6,y-7,z-1],[x+s*3,y-10,z+9-j*1.6]],j%2?rust:saddle,1.04);
-   poly([[x,y,z],[x+s*3,y-10,z+9-j*1.6],[x-s*4,y-7,z-2]],grey,.9);
+   poly([[x,y,z],[x+s*6,y-7,z-1],[x+s*(sunfall?6:3),y-10,z+(sunfall?15:9)-j*1.6]],j%2?rust:saddle,1.04);
+   poly([[x,y,z],[x+s*(sunfall?6:3),y-10,z+(sunfall?15:9)-j*1.6],[x-s*4,y-7,z-2]],grey,.9);
   }
  }
  const wave=7*sin(time*3.4+stride*.35)*(1-fall);
