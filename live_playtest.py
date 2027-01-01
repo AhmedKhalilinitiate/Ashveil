@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
 root=Path('live-playtest');root.mkdir(exist_ok=True)
 BASE='https://ahmedkhalilinitiate.github.io/Ashveil/'
-routes=[('desktop','index.html',844,540,'Cinder Knight','16114e6c646ba85158ed33905de7953065784730'),('touch','index.html',390,844,'Frostweaver','16114e6c646ba85158ed33905de7953065784730'),('classic','knight.html',390,844,'Cinder Knight','3f0c47f27bce1bc7695d6dbe993ceef31d89b528')]
+routes=[('desktop','index.html',844,540,'Cinder Knight','6137351fe5fcd0a7d06034c057a49003e1138f52'),('touch','index.html',390,844,'Frostweaver','6137351fe5fcd0a7d06034c057a49003e1138f52'),('classic','knight.html',390,844,'Cinder Knight','72b060ca4463c6d1ee618874500688e7e8ec8048')]
 def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  results=[]
  for name,page,w,h,hero,expected in routes:
-  url=BASE+page+'?v=4b5ea7647ec6a697bc81f570b68333ff8b0f028d';actual=fetch_hash(url)
+  url=BASE+page+'?v=81af524dee0cf36a2ebbf53b92e018ce3fa3e8fb';actual=fetch_hash(url)
   if actual!=expected:raise RuntimeError(f'Live page changed from planned base: {page} {actual}')
   a=b.new_page(viewport={'width':w,'height':h},has_touch=name!='desktop',is_mobile=name!='desktop')
   errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
@@ -95,6 +95,46 @@ with sync_playwright() as pw:
    if v['active'] and v['here']:
     if name=='desktop':a.keyboard.press('i')
     else:a.locator('#bag').tap(timeout=3000)
+    a.get_by_role('button',name='Journey',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Bell • The lost keeper',exact=True).click(timeout=5000)
+    assert a.get_by_role('button',name='Take the oath',exact=True).is_visible()
+    a.get_by_role('button',name='Take the oath',exact=True).click(timeout=5000)
+    assert a.evaluate('p.bell.accepted && !p.bell.bound')
+    shot('bell-oath')
+    a.get_by_role('button',name='Journey',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Settings',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Save & heroes',exact=True).click(timeout=5000)
+    a.on('dialog',lambda d:d.accept())
+    with a.expect_download() as oath_download:
+     a.get_by_role('button',name='Export save',exact=True).click(timeout=5000)
+    oath=json.loads(oath_download.value.path().read_text())
+    assert oath['bell']==dict(v=1,accepted=True,found=0,bound=False,tracking=True)
+    a.reload()
+    if name!='classic':a.get_by_role('button',name=re.compile(hero)).first.click()
+    a.wait_for_function('!!p&&live&&p.bell?.accepted',timeout=30000)
+    # Synthetic pre-bind save, created only from this disposable test hero; never the user's save.
+    pre=dict(oath,x=0,y=0,kills=max(oath['kills'],4),boss=max(oath['boss'],1),bell=dict(v=1,accepted=True,found=127,bound=False,tracking=True))
+    a.set_input_files('#file',dict(name='synthetic-pre-bind.json',mimeType='application/json',buffer=json.dumps(pre).encode()))
+    a.wait_for_function('!!p&&live&&p.bell?.found===127&&!p.bell?.bound',timeout=30000)
+    a.locator('#bag').click(timeout=5000)
+    a.get_by_role('button',name='Journey',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Bell • The lost keeper',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Bind Aftertone',exact=True).click(timeout=5000)
+    assert a.evaluate('p.bell.bound')
+    assert a.get_by_role('button',name='Bind Aftertone',exact=True).count()==0
+    shot('aftertone-bound')
+    a.get_by_role('button',name='Journey',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Settings',exact=True).click(timeout=5000)
+    a.get_by_role('button',name='Save & heroes',exact=True).click(timeout=5000)
+    with a.expect_download() as reward_download:
+     a.get_by_role('button',name='Export save',exact=True).click(timeout=5000)
+    reward=json.loads(reward_download.value.path().read_text())
+    assert reward['bell']['bound'] and pre['pack']==reward['pack'] and pre['gold']==reward['gold']
+    a.reload()
+    if name!='classic':a.get_by_role('button',name=re.compile(hero)).first.click()
+    a.wait_for_function('!!p&&live&&p.bell?.bound',timeout=30000)
+    print('LIVE_BELL_OATH_AND_REWARD',name,'actual oath and bind inputs, isolated synthetic pre-bind import, exports and reloads verified',flush=True)
+    a.locator('#bag').click(timeout=5000)
     a.get_by_role('button',name='Settings',exact=True).click(timeout=5000)
     a.get_by_role('button',name=re.compile('^Difficulty')).first.click(timeout=5000)
     assert 'After level 5 (level 9 in Nightfall)' in a.locator('#panel').inner_text()
