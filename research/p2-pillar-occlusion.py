@@ -1,7 +1,7 @@
 """Research-only deterministic screenshots; no production code or saves changed."""
 import json,os,hashlib,io,base64,sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image,ImageChops
 from playwright.sync_api import sync_playwright
 ROOT=Path.cwd()
 OUT=Path('/tmp/ashveil-pillar');OUT.mkdir(exist_ok=True)
@@ -44,7 +44,11 @@ def probe(b,name,dim,positions):
         j('window.probeScenery=true;draw()')
         visible=count(a.locator('#depth').screenshot())
         j("window.probeMask=false;document.getElementById('hud').style.visibility='';c.style.visibility='';draw()")
-        stats.append(dict(**actual,clean=clean,visible=visible,fraction=round(visible/max(clean,1),4),warningCanvasIdentical=before==after,outlineRange=outline['range'],outlineMetrics=outline['metrics']))
+        normal=Image.open(OUT/f'normal-{dim}-{i}.png').convert('RGB'); ghost=Image.open(OUT/f'outline-{dim}-{i}.png').convert('RGB')
+        diff=ImageChops.difference(normal,ghost)
+        changed=sum(max(v)>12 for v in diff.getdata())
+        assert outline['range'] is not None or changed==0 or (outline['metrics']['pixelRatio']!=actual['ratio']), (name,dim,i,changed,outline)
+        stats.append(dict(**actual,changed=changed,clean=clean,visible=visible,fraction=round(visible/max(clean,1),4),warningCanvasIdentical=before==after,outlineRange=outline['range'],outlineMetrics=outline['metrics']))
         print(name,dim,i,stats[-1],flush=True)
     assert not errs, errs
     a.close()
