@@ -160,12 +160,16 @@ with sync_playwright() as pw:
     shot('diagnostics');print('LIVE_DIAGNOSTICS',name,diag['frameCount'],diag['frameMs']['p95'],diag['status'],flush=True)
     # Move on an actual slope using a disposable bound-save import, then reload.
     # No test instrumentation or in-page state mutation: only standard game UI.
-    slope=dict(reward,x=-410,y=-440)
+    slope=dict(reward,x=-410,y=-440,hp=state(a)['maxhp'],flask=3)
     a.set_input_files('#file',dict(name='bound-slope-fixture.json',mimeType='application/json',buffer=json.dumps(slope).encode()))
     a.wait_for_function('!!p&&live&&p.bell?.bound&&p.x<-250&&p.y<-300',timeout=30000)
     before=note('bound slope start')
     assert before['y']<-300 and before['x']<-250,before
     move(0,650,-1);move(1,600,-.5);after=note('bound slope climbed');shot('slope')
+    if after['hp']<after['maxhp']*.55:
+     if name=='desktop':a.keyboard.press('q')
+     else:tapaction(0)
+     a.wait_for_timeout(100)
     assert after['active'] and not after['fault'] and ((after['x']-before['x'])**2+(after['y']-before['y'])**2)**.5>25,(before,after)
     a.locator('#bag').click(timeout=5000)
     a.get_by_role('button',name='Settings',exact=True).click(timeout=5000)
