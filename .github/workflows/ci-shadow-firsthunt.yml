@@ -1,0 +1,214 @@
+{
+  "name": "Shadow CI First Hunt representative (research only)",
+  "on": {
+    "push": {
+      "branches": [
+        "research/ci-shadow-firsthunt"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "jobs": {
+    "build": {
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 15,
+      "outputs": {
+        "matrix": "${{ steps.plan.outputs.matrix }}"
+      },
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": 0
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "run": "pip install PyYAML==6.0.3"
+        },
+        {
+          "run": "python research/ci_shadow_compare_test.py"
+        },
+        {
+          "name": "Generate strict plan from exact legacy workflow manifest",
+          "id": "plan",
+          "run": "python research/ci_shadow_plan.py --base-ref e766fe2fbae9b917c63d4f37459d0697fdada7c2 --source-ref f8885c984350523fa69fbb0cb5be621d8226bb72 --metrics research/ci-baseline-metrics.json --artifact-counts research/ci-baseline-artifact-counts.json --out research/ci-shadow-plan.json --matrix-out .ci-shadow-matrix.json\necho \"matrix=$(cat .ci-shadow-matrix.json)\" >> \"$GITHUB_OUTPUT\""
+        },
+        {
+          "name": "Shared exact build/Node unit commands",
+          "run": "python research/ci_shadow_runner.py --job build"
+        },
+        {
+          "name": "Certify generated pages",
+          "run": "git diff --exit-code -- index.html knight.html\nsha256sum index.html knight.html > shadow-build.sha256"
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": "index.html\nknight.html\nshadow-build.sha256\nresearch/ci-shadow-plan.json",
+            "if-no-files-found": "error"
+          }
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-build",
+            "path": "shadow-proof/build/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "browser": {
+      "name": "shadow ${{ matrix.id }}",
+      "needs": "build",
+      "strategy": {
+        "fail-fast": false,
+        "matrix": "${{ fromJSON(needs.build.outputs.matrix) }}"
+      },
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "fetch-depth": "${{ matrix.fetchDepth }}"
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "run": "npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0"
+        },
+        {
+          "if": "matrix.apt",
+          "run": "sudo apt-get update && sudo apt-get install -y imagemagick"
+        },
+        {
+          "if": "matrix.browserMode == 'chromium'",
+          "run": "pip install playwright && python -m playwright install --with-deps chromium"
+        },
+        {
+          "if": "matrix.browserMode == 'chromium-pillow'",
+          "run": "pip install playwright pillow && python -m playwright install --with-deps chromium"
+        },
+        {
+          "if": "matrix.browserMode == 'system'",
+          "run": "pip install playwright"
+        },
+        {
+          "if": "matrix.browserMode == 'system-pillow'",
+          "run": "pip install playwright pillow"
+        },
+        {
+          "if": "startsWith(matrix.browserMode, 'system')",
+          "run": "CHROME=$(command -v google-chrome || command -v chromium || true)\nif [ -n \"$CHROME\" ]; then echo \"CHROME_PATH=$CHROME\" >> \"$GITHUB_ENV\"; \"$CHROME\" --version; else python -m playwright install --with-deps chromium; fi"
+        },
+        {
+          "run": "node --version\npython --version\npython -m pip show playwright pillow || true\nif [ -n \"$CHROME_PATH\" ]; then \"$CHROME_PATH\" --version; fi"
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "run": "(cd .shadow-build && sha256sum -c shadow-build.sha256)\ncmp index.html .shadow-build/index.html\ncmp knight.html .shadow-build/knight.html\ngit diff --exit-code -- index.html knight.html"
+        },
+        {
+          "name": "Execute exact unique command bodies in isolated worktrees",
+          "run": "python research/ci_shadow_runner.py --plan .shadow-build/research/ci-shadow-plan.json --job ${{ matrix.id }}"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-proof-${{ matrix.id }}",
+            "path": "shadow-proof/${{ matrix.id }}/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "coverage": {
+      "needs": [
+        "build",
+        "browser"
+      ],
+      "if": "always()",
+      "runs-on": "ubuntu-latest",
+      "timeout-minutes": 12,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "name": "shadow-build",
+            "path": ".shadow-build"
+          }
+        },
+        {
+          "uses": "actions/download-artifact@v4",
+          "with": {
+            "pattern": "shadow-proof-*",
+            "path": "shadow-results",
+            "merge-multiple": false
+          }
+        },
+        {
+          "run": "python research/ci_shadow_compare.py --plan .shadow-build/research/ci-shadow-plan.json"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "shadow-equivalence-report",
+            "path": "shadow-equivalence-report.json",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    }
+  }
+}
