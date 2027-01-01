@@ -1,0 +1,39 @@
+name: Lane C independent Classic Frost and same-origin rollback
+on:
+  push:
+    branches: [research/p2-classic-frost-independent-20270101]
+permissions:
+  contents: read
+jobs:
+  independent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Exact revision provenance
+        run: |
+          mkdir -p /tmp/classic-independent/{base,new,out}
+          for page in index.html knight.html; do
+            git show 81af524dee0cf36a2ebbf53b92e018ce3fa3e8fb:$page > /tmp/classic-independent/base/$page
+            git show e9fe0ddf8e277e729fc37adb20ed53aa17a16ea3:$page > /tmp/classic-independent/new/$page
+          done
+          git diff --stat 81af524dee0cf36a2ebbf53b92e018ce3fa3e8fb e9fe0ddf8e277e729fc37adb20ed53aa17a16ea3
+          git hash-object /tmp/classic-independent/new/{index.html,knight.html}
+          grep -q 'const BellJournal' /tmp/classic-independent/base/index.html
+          grep -q 'const BellJournal' /tmp/classic-independent/base/knight.html
+      - name: Uninstrumented frame timing, cues, same-origin save rollback
+        run: python research/p2-classic-frost-independent.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lane-c-independent-classic-frost
+          path: /tmp/classic-independent/out
