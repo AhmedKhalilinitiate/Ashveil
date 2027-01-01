@@ -30,7 +30,13 @@ def recover_resume(p):
 def state(p):
     return p.evaluate("""()=>({time,x:p.x,y:p.y,k:p.k,hp:p.hp,kills:p.kills,l:p.l,pack:p.pack.length,gold:p.gold,live,runtimeFault,bell:p.bell?.bound,renderer:view3()?'WebGL':'Classic',quality:view3()?engine.quality():'Classic',pixelRatio:view3()?engine.metrics().pixelRatio:c.width/W,dropped:frameDropped,loot:p.floorLoot.map(d=>({a:d.a,zone:d.zone,seconds:d.seconds??null})),w:W,h:H})""")
 def action(p,i):
-    if MOBILE:p.locator('#actions button').nth(i).tap()
+    if not p.evaluate('live'):return
+    if MOBILE:
+        # Flask/cooldown buttons can be disabled legitimately. Raw touchscreen tap at
+        # actual visible control, but do not wait for changing animation stability.
+        q=p.locator('#actions button').nth(i)
+        if not q.is_visible() or not q.is_enabled():return
+        r=q.bounding_box();p.touchscreen.tap(r['x']+r['width']/2,r['y']+r['height']/2)
     else:p.keyboard.press(['q','Space','k','j'][i])
 def point(p, x,y):
     if MOBILE:p.touchscreen.tap(x,y)
