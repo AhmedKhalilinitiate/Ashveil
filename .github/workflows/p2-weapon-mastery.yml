@@ -25,4 +25,4 @@ jobs:
         if: always()
         with:
           name: weapon-mastery-evidence
-          path: /tmp/weapon-mastery-fixtures.json
+          path: /tmp/weapon-mastery-evidence/

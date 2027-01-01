@@ -28,9 +28,22 @@ const result={k,i,rank,t,hit,mana:p.mp,guard:after.find(m=>m.id===1).guard,ward:
 if(hit.includes(9)||hit.length>t.limit||p.mp>100||p.mp<0||!result.art)throw Error('bad outcome '+JSON.stringify(result));
 const old=techniqueReady;stylePick((i+1)%arsenals[k].length);if(old!==techniqueReady)throw Error('cooldown reset');save();const saved=JSON.stringify([p.skill,p.bell,p.style,p.pack,p.gold]);start(k);if(JSON.stringify([p.skill,p.bell,p.style,p.pack,p.gold])!==saved||!$('levelCelebration').hidden)throw Error('save or banner replay');return result
 }"""
+GRANTS=r"""({name})=>{
+ slots[0]=null;start(0);sound=false;frame(0);time=5;p.l=8;p.xp=0;p.skill=23;p.vale=true;p.room=0;p.fallen=0;p.x=cx=0;p.y=cy=0;p.hp=life();p.origin=[0,0,true];mobs=[];shots=[];fx=[];
+ const m={id:0,type:4,x:0,y:0,level:1,archive:'serpent',resolved:1,abyss:1};
+ if(name==='archive'){p.room=5;p.dawns=1;p.light=2;p.archive={v:1,stage:'causeway',clears:0,shortcut:false};archiveVictory(m)}
+ else if(name==='light'){p.room=4;m.type=5;lightVictory(m)}
+ else if(name==='ash'){p.room=7;p.dawns=1;p.light=2;p.archive={v:1,stage:'complete',clears:1,shortcut:true};p.ash={v:1,heard:3,oath:1,won:false};ashVictory(m)}
+ else if(name==='trail'){p.room=8;p.dawns=1;p.light=2;p.archive={v:1,stage:'complete',clears:1,shortcut:true};p.ash={v:1,heard:3,oath:1,won:true};p.trail={...freshTrail(),second:true,resolved:3,clean:3};p.fallen=31;m.id=5;trailKill(m)}
+ else if(name==='abyss'){p.room=9;p.abyss=AbyssRules.freshAbyss();abyssVictory(m)}
+ if(p.skill<24||$('levelCelebration').hidden||!$('levelCelebration').textContent.includes('Weapon mastery II'))throw Error(name+' did not announce '+p.skill);
+ const banner=$('levelCelebration').textContent,deadline=levelUntil;
+ gain(0);if($('levelCelebration').textContent!==banner||levelUntil!==deadline)throw Error('duplicate '+name);
+ return {name,skill:p.skill,banner,level:p.l}
+}"""
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader','--no-sandbox'])
- out=[]
+ out=[];grants=[];evidence=Path('/tmp/weapon-mastery-evidence');evidence.mkdir(exist_ok=True)
  for classic in [False,True]:
   a=b.new_page(viewport={'width':390,'height':844} if classic else {'width':960,'height':600},has_touch=True,reduced_motion='reduce' if classic else 'no-preference')
   errs=[];a.on('pageerror',lambda e:errs.append(str(e)))
@@ -41,11 +54,14 @@ with sync_playwright() as pw:
    for i in range(4-k):
     for rank in [1,2]:
      r=a.evaluate(SCRIPT,dict(k=k,i=i,rank=rank));r['classic']=classic;out.append(r)
+  for name in ['archive','light','ash','trail','abyss']:
+   g=a.evaluate(GRANTS,dict(name=name));g['classic']=classic;grants.append(g)
+   a.screenshot(path=str(evidence/f'{name}-{classic}.png'))
   assert not errs,errs
   box=a.locator('#weaponTechnique').bounding_box();assert box and box['width']>=44 and box['height']>=44
   a.close()
  b.close()
- assert len(out)==28
+ assert len(grants)==10 and len(out)==28
  for classic in [False,True]:
   for k in [0,1]:
    for i in range(4-k):
@@ -59,4 +75,4 @@ with sync_playwright() as pw:
     elif k==1 and i==1: assert hi['mana']>lo['mana']+5
     elif k==1 and i==2: assert hi['t']['width']==43 and 2 in hi['hit'] and 2 not in lo['hit']
  print(json.dumps(out),flush=True)
- Path('/tmp/weapon-mastery-fixtures.json').write_text(json.dumps(out))
+ (evidence/'results.json').write_text(json.dumps({'roles':out,'grants':grants},indent=2))

@@ -441,7 +441,7 @@ function archiveVictory(m){
  let keeper=m.archive==='keeper',s=archiveProgress()
  if(s.stage!==(keeper?'keeper':'causeway'))return
  p.archive=ArchiveRules.advanceArchive(s,keeper?'keeper-defeated':'serpent-defeated')
- p.fallen=1;p.kills++;p.gold+=keeper?125:35;p.skill+=keeper?4:2;gain(keeper?165:65)
+ p.fallen=1;p.kills++;p.gold+=keeper?125:35;p.skill+=keeper?4:2;gain(keeper?165:65,p.skill-(keeper?4:2))
  if(keeper){scatter(m,true);p.hp=life();p.flask=3;say('Archive reclaimed ◆ Chapter III at Sunfall')}
  else{scatter(m,false);say('Serpent defeated ◆ Northern gate')}
  save()
@@ -549,7 +549,7 @@ function dawnFight(m,dt){
 function lightVictory(m){
  let god=m.type===4
  p.fallen|=1<<m.id;p.kills++;p.skill+=god?4:1
- p.gold+=god?110:17;gain(god?145:45)
+ p.gold+=god?110:17;gain(god?145:45,p.skill-(god?4:1))
  if(god){
  p.dawns++;if(p.dawns===1)p.light=2
  scatter(m,true);p.hp=life();p.flask=3
@@ -2082,11 +2082,13 @@ function world(){
  })
  if(p.hunt>=8&&!mobs.some(m=>m.type===4)){spawn(0,-266,4,'king');say('The Crownless waits at the north gate');beep(95)}
 }
-function gain(xp){
+function gain(xp,masteryBefore=p.skill){
  const prior=p.l;p.xp+=xp
  while(p.xp>=need()){p.xp-=need();p.l++;p.hp=life();p.mp=100;effect(p,125,'#ffc950',.9);say('Level '+p.l+' ◆ Spend a talent in Hero');beep(890)}
  if(p.l>prior){levelCelebration(prior);if(!reduced){effect(p,94,'#ffebad',1.15);effect(p,156,'#ffc65a',.85);effect(p,0,'#ffdf90',1.4,'LEVEL '+p.l)}techniqueHUD()}
+ if(masteryBefore<24&&p.skill>=24)masteryCelebration()
 }
+function masteryCelebration(){const box=$('levelCelebration');if(!box.hidden&&levelUntil>time){box.querySelector('small').textContent+=' · Weapon mastery II unlocked'}else{box.querySelector('b').textContent='Weapon mastery II';box.querySelector('small').textContent='All weapon techniques evolve · L';box.hidden=false;box.classList.toggle('flash',!reduced);levelUntil=time+2.5}techniqueHUD()}
 ECONOMY_RULES
 function reward(m,boss){
  if(p.vale&&!crypt()&&!boss)respawn[m.id]=time+14
@@ -2100,8 +2102,7 @@ function reward(m,boss){
  let before=rank();p.skill+=boss?4:1
  if(rank()>before) say((p.k?'Frost':'Blade')+' mastery '+rank()+' ◆ +3 damage')
  effect({x:m.x,y:m.y+64},0,'#ffe499',1.45,'+'+earned+' XP   +'+gold+' G'+(bonus?'  Rested':''))
- gain(earned)
- if(before<2&&rank()>=2){const box=$('levelCelebration');if(!box.hidden&&levelUntil>time){box.querySelector('small').textContent+=' · Weapon mastery II unlocked'}else{box.querySelector('b').textContent='Weapon mastery II';box.querySelector('small').textContent='All weapon techniques evolve · L';box.hidden=false;box.classList.toggle('flash',!reduced);levelUntil=time+2.5}techniqueHUD()}
+ gain(earned,p.skill-(boss?4:1))
  BellJournal.credit(m)
 }
 function strike(){

@@ -125,7 +125,7 @@ function trailKill(m){
    else{r.clears++;if(p.night)r.nightWins++}
    let reward=boss?echoRewards(rank,p.night,r.echo):{gold:78+rank*4+(p.night?32:0)+(clean?25:0),xp:175+rank*6+(p.night?60:0)+(clean?45:0)}
    let {gold,xp}=reward
-   p.gold+=gold;p.skill+=boss?3:5;gain(xp)
+   p.gold+=gold;p.skill+=boss?3:5;gain(xp,p.skill-(boss?3:5))
    scatter(m,true,random(),p.night||clean?3:2)
    say((boss?'Echo defeated':clean?'Hazard bonus':'Trail cleared')+' ◆ +'+xp+' XP · +'+gold+' gold')
   }
