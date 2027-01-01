@@ -37,6 +37,10 @@ def stage(a,k,i):
  if t['mode']=='ward':assert j('techWardUntil>time+1.8')
  if t['mode']=='split':assert j('p.mp>=100-activeTechnique().cost+12')
  if t['mode']=='bloom':assert j('mobs.find(x=>x.id===1).slow>2.8')
+ assert j('fx.some(f=>f.techArt&&f.mode===activeTechnique().mode&&f.targets.length>0)')
+ # Same simulation state and freshly painted canvas; isolate cue by removing only its visual object.
+ delta=j("""()=>{let prior=fx;draw();let a=c.toDataURL();fx=fx.filter(f=>!f.techArt);draw();let b=c.toDataURL();fx=prior;draw();return a!==b}""")
+ assert delta,'cue produced no visible canvas change'
  a.screenshot(path=str(OUT/f'hit-{k}-{i}-{a.viewport_size["width"]}.png'))
  mana=j('p.mp');a.keyboard.press('l');assert j('p.mp')==mana
  j('let oldReady=techniqueReady;stylePick((p.style+1)%arsenals[p.k].length);if(techniqueReady!==oldReady)throw Error("swap reset");save();')
