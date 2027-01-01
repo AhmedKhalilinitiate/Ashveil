@@ -23,7 +23,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
       - run: node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
       - run: node timing_test.mjs
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
       - run: python lane_a_test.py
       - run: python resonance_test.py
       - run: python phase7_first_hunt_test.py
