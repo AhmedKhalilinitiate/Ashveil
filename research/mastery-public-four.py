@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
 root=Path('live-playtest');root.mkdir(exist_ok=True)
 BASE='https://ahmedkhalilinitiate.github.io/Ashveil/'
-routes=[('desktop','index.html',844,540,'Cinder Knight','d364af70b1c47c193dd92f67877c6c936d7492c2'),('touch','index.html',390,844,'Frostweaver','d364af70b1c47c193dd92f67877c6c936d7492c2'),('classic','knight.html',390,844,'Cinder Knight','0f7089f2270d31da785e28685b1b9047e10505c0'),('classic-frost','index.html',390,844,'Frostweaver','d364af70b1c47c193dd92f67877c6c936d7492c2')]
+routes=[('desktop','index.html',844,540,'Cinder Knight','3fa6889ec962a3aa9aace99bd38e3b0d7adf23ae'),('touch','index.html',390,844,'Frostweaver','3fa6889ec962a3aa9aace99bd38e3b0d7adf23ae'),('classic','knight.html',390,844,'Cinder Knight','c74c697dd0d9ac3f8eb742635b2e6ba6e7ca5bdc'),('classic-frost','index.html',390,844,'Frostweaver','3fa6889ec962a3aa9aace99bd38e3b0d7adf23ae')]
 def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
