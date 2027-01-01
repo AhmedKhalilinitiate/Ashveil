@@ -11,8 +11,8 @@ def run(browser, mode, k, style, size, reduction):
     page.add_init_script('window.requestAnimationFrame=()=>0;Math.random=()=>.7')
     name='index.html' if mode=='webgl' else 'knight.html'
     version=['base']
-    page.route('http://ashveil-feedback.test/**',lambda r:r.fulfill(status=200,content_type='text/html',body=((BASE if version[0]=='base' else Path.cwd())/name).read_bytes()))
-    url='http://ashveil-feedback.test/'+name
+    page.route('http://ashveil-feedback.test/**',lambda r:r.fulfill(status=200,content_type='text/html',body=((BASE if version[0]=='base' else Path.cwd())/name).read_bytes()) if r.request.resource_type=='document' else r.abort())
+    url='http://ashveil-feedback.test/'+name+('?classic=1' if mode=='classic' else '')
     results=[]
     for ver in ['base','candidate']:
         version[0]=ver;page.goto(url)
@@ -22,7 +22,7 @@ def run(browser, mode, k, style, size, reduction):
         btn=page.locator('#weaponTechnique'); status=btn.locator('small')
         j('p.mp=0;hudText()')
         if ver=='candidate':
-            assert status.inner_text().startswith('Need ') and j("document.querySelector('#weaponTechnique').classList.contains('mana-short')")
+            assert status.text_content().startswith('Need ') and j("document.querySelector('#weaponTechnique').classList.contains('mana-short')"), (status.text_content(),btn.get_attribute('class'))
         if mode=='classic':btn.tap()
         else:page.keyboard.press('l')
         assert j('queued===null&&p.mp===0')
@@ -37,7 +37,7 @@ def run(browser, mode, k, style, size, reduction):
             # The original .4s technique FX has expired; inspect the persistent marker in isolation.
             j('time+=.8;fx=[];hudText();draw()')
             if ver=='candidate':
-                assert 'Ward 2.0s' in status.inner_text(),status.inner_text()
+                assert 'Ward 2.0s' in status.text_content(),status.text_content()
                 assert '25%' in btn.get_attribute('aria-label')
             art=j("""()=>{g.clearRect(0,0,W,H);techniqueArt();return g.getImageData(0,0,W,H).data.some(a=>a)}""")
             assert art==(ver=='candidate'),(mode,ver,art)
@@ -45,13 +45,13 @@ def run(browser, mode, k, style, size, reduction):
             page.screenshot(path=str(OUT/f'{mode}-{size[0]}-{reduction}-{ver}-ward.png'))
             # Active protection remains through a weapon swap; no cooldown reset.
             j('stylePick(0);hudText()')
-            if ver=='candidate':assert status.inner_text().startswith('Ward ')
+            if ver=='candidate':assert status.text_content().startswith('Ward ')
             j('p.hp=life();injury(100,null)')
             data['wardInjury']=j('life()-p.hp')
             assert data['wardInjury']==75
             j('time=techWardUntil;hudText();g.clearRect(0,0,W,H);techniqueArt()')
             assert j('!g.getImageData(0,0,W,H).data.some(a=>a)')
-            if ver=='candidate':assert 'Ward' not in status.inner_text()
+            if ver=='candidate':assert 'Ward' not in status.text_content()
             j('p.hp=life();injury(100,null)')
             data['expiredInjury']=j('life()-p.hp')
             assert data['expiredInjury']==100
