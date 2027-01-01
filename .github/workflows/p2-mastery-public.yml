@@ -1,7 +1,7 @@
-name: P2 public mastery release verification
+name: P2 public technique feedback release verification
 on:
   push:
-    branches: [research/p2-mastery-public-20270101]
+    branches: [research/p2-feedback-public-20270102]
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [mastery-public-four]
+        script: [mastery-public-four, ward-public]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +20,7 @@ jobs:
         run: |
           CHROME=$(command -v google-chrome || command -v chromium || true)
           if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
-      - run: ASHVEIL_RELEASE=65f50d06 python research/${{ matrix.script }}.py
+      - run: ASHVEIL_RELEASE=f47bfd31 python research/${{ matrix.script }}.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
