@@ -1,0 +1,33 @@
+name: P2 technique feedback and ward readability
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  feedback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: |
+          mkdir -p /tmp/feedback-base
+          git show 65f50d061f006962b48987fbaa8ded78c974b2b0:index.html > /tmp/feedback-base/index.html
+          git show 65f50d061f006962b48987fbaa8ded78c974b2b0:knight.html > /tmp/feedback-base/knight.html
+          FEEDBACK_BASE=/tmp/feedback-base python weapon_feedback_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weapon-feedback-evidence
+          path: /tmp/ashveil-weapon-feedback/
