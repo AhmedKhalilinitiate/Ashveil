@@ -196,7 +196,7 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
  talisman.visible=!!focusTier;body.add(talisman)
  const ease=x=>(x=min(1,max(0,x)),x*x*(3-2*x))
  let poseClock=0,poseStride=stride,blendRun=0,bank=0
- function pose(){
+ function pose(ground){
   const delta=max(0,min(.12,max(time-poseClock,Math.abs(stride-poseStride)/12.88)));poseClock=time;poseStride=stride;blendRun+=(speed-blendRun)*(1-Math.exp(-delta*18))
   // Lean into direction changes with damped shoulders and a delayed cape.
   const lateral=(sin(heading)*vx-cos(heading)*vy)/205
@@ -220,7 +220,11 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
     // Project the stance displacement into model space. The torso can
     // move over the lead foot without dragging the ankle with it.
     z=travel*forward+6*s*(1-run)-shift-10*tuck,
-    len=h-4.8-14*lift-7*tuck,bend=acos(min(.998,hypot(z,len)/46)),angle=atan2(-z,len)
+    // Per-foot slope offset in rendering-space only. Never alter simulation position.
+    localX=s*5.4+across*travel,localZ=z+shift+4,
+    rise=ground&&dash<=0?(ground(p.x+1.19*(localX*sin(heading)+localZ*cos(heading)),p.y+1.19*(-localX*cos(heading)+localZ*sin(heading)))-ground(p.x,p.y))/1.39:0,
+    slope=max(-5,min(10,rise)),
+    len=h-4.8-14*lift-7*tuck-slope,bend=acos(min(.998,hypot(z,len)/46)),angle=atan2(-z,len)
    thigh.rotation.set(angle-bend,0,s*.05+(across*travel-1.55*support)/len);shin.rotation.x=2*bend;foot.rotation.set(-angle-bend+.62*lift,s*.09,-thigh.rotation.z)
    let reach=dual?(s===sign?force:.1*force):s>0?force:guard?.53+motion.brace*.35:mage?force*.87:0
    upper.rotation.set(.19+s*.58*step-.94*reach-.55*tuck,0,s*(.19+.23*force))

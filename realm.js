@@ -581,7 +581,7 @@ function begin(){
    silhouette.frustumCulled=false;silhouette.renderOrder=6
    model.body.add(silhouette)
  }
- model.pose()
+ model.pose(elevation)
  silhouette.visible=mobs.some(m=>m.hp>0&&m.arrival<=0&&m.y>=p.y-12&&m.y-p.y<135&&abs(m.x-p.x)<(m.type===4?68:44))
  model.body.position.y=elevation(p.x,p.y)+2
  if(!p.k&&dash>0){
