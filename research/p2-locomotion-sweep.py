@@ -25,6 +25,16 @@ def terrain(x,z):
     basin=max(0,min(1,(330-math.hypot(x,z-1340))/112))
     return base+(-66-base)*basin*basin*(3-2*basin)
 
+def terrain_mesh(x,z):
+    # PlaneGeometry(5400,4400,148,122).rotateX(-PI/2) has grid diagonals
+    # from lower-left to upper-right; terrainTiles copy original triangles.
+    dx,dz=5400/148,4400/122
+    ix,iz=math.floor((x+2700)/dx),math.floor((z+2200)/dz)
+    x0,z0=-2700+ix*dx,-2200+iz*dz
+    u,v=(x-x0)/dx,(z-z0)/dz
+    a,b,c,d=terrain(x0,z0),terrain(x0,z0+dz),terrain(x0+dx,z0+dz),terrain(x0+dx,z0)
+    return a*(1-u-v)+b*v+d*u if u+v<=1 else b*(1-u)+d*(1-v)+c*(u+v-1)
+
 def record(pg):
     v=pg.evaluate("""()=>{draw();let feet=!!view3()?Object.entries(window.motionFeet||{}).map(([s,b])=>{let v=b.getWorldPosition(b.position.clone());return [+s,v.x,v.z,v.y]}):Object.entries(window.classicFeet||{}).map(([s,{ankle:[x,y,z]}])=>[+s,p.x+x*sin(heading)+y*cos(heading),p.y+y*sin(heading)-x*cos(heading),z]);let soles=!!view3()?Object.entries(window.motionFeet||{}).map(([s,b])=>{let mesh=b;while(mesh&&!mesh.isSkinnedMesh)mesh=mesh.parent;let indices=mesh.geometry.attributes.skinIndex,weights=mesh.geometry.attributes.skinWeight;let ids=mesh._p2Motion??={};ids[b.idx]??=Array.from({length:indices.count},(_,i)=>i).filter(i=>indices.getX(i)===b.idx&&weights.getX(i)>.99);let v=b.position.clone();return [+s,ids[b.idx].map(i=>{mesh.getVertexPosition(i,v);mesh.localToWorld(v);return [v.x,v.z,v.y]})] }):[];return {soles,x:p.x,y:p.y,time,stride,speed,heading,swing,cd:cd.slice(),hits:mobs.map(m=>[m.hp,m.max]),feet,webgl:!!view3(),fault:runtimeFault||null}}""")
     assert len(v['feet'])==2,v
@@ -34,9 +44,9 @@ def record(pg):
         f.append(f[3]-terrain(f[1],f[2]) if v['webgl'] else f[3])
     for s,verts in v.pop('soles'):
         assert len(verts)>40
-        # Actual weighted boot vertices, approximate analytic ground as source formula.
-        # Mesh interpolation and local decorative props remain separate caveats.
-        gap=min(y-terrain(x,z) for x,z,y in verts)
+        # Actual weighted boot vertices against interpolated source mesh.
+        # Local decorative props remain separate caveat.
+        gap=min(y-terrain_mesh(x,z) for x,z,y in verts)
         f=next(f for f in v['feet'] if f[0]==s);f.append(gap)
     return v
 
@@ -86,8 +96,15 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
             slope=[];drive(pg,24,['w'],slope);drive(pg,16,['w','d'],slope);drive(pg,16,['d'],slope);drive(pg,16,[],slope)
             cases.append({'renderer':renderer,'class':klass,'style':style,'route':'slope-or-flat-classic','metrics':stats(slope),'trace':slope})
             pg.screenshot(path=str(ROOT/f'{renderer}-{klass}-slope.jpg'),quality=88)
+            if renderer=='webgl':
+                for label,x,y,direction in [('north-down',-410,-620,'s'),('west-cross',-920,-230,'d'),('east-cross',930,-230,'a'),('south-basin',240,1170,'s')]:
+                    pg.evaluate("([x,y])=>{p.x=cx=x;p.y=cy=y;heading=face=0;vx=vy=speed=0;stride=0;swing=0;mobs=[];target=focus=null;shield=999}",[x,y])
+                    route=[];drive(pg,24,[direction],route);drive(pg,16,[],route)
+                    cases.append({'renderer':renderer,'class':klass,'style':style,'route':label,'metrics':stats(route),'trace':route})
+                    pg.screenshot(path=str(ROOT/f'{renderer}-{klass}-{label}.jpg'),quality=88)
+
         pg.close()
  b.close()
 (ROOT/'locomotion.json').write_text(json.dumps(cases,indent=2))
 for c in cases: print({k:v for k,v in c.items() if k!='trace'},flush=True)
-assert len(cases)==18
+assert len(cases)==26
