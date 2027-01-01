@@ -67,10 +67,11 @@ with sync_playwright() as pw:
   for k in range(2):
    a=b.new_page(viewport={'width':960,'height':600},accept_downloads=True)
    a.on('dialog',lambda d:d.accept())
+   a.add_init_script('window.requestAnimationFrame=()=>0;Math.random=()=>.7')
    a.goto(HOST+('/index.html' if mode=='webgl' else '/knight.html'))
    a.evaluate(f'start({k});sound=false;frame(0)')
    a.locator('#starting').wait_for(state='hidden')
-   raw=a.evaluate("""()=>{let a={...p,l:5,x:0,y:0,kills:12,boss:1,hunt:0,gold:315,bell:{v:1,accepted:true,bound:false,found:127,tracking:true},pack:[[0,1,3,0],[0,5,24,p.k?1:0]],abyss:{v:1,cleared:3,claimed:true},moonwell:{v:1,step:3,claimed:true}};return encode(a)}""").encode()
+   raw=a.evaluate("""()=>{let a={...p,l:5,hp:p.k?148:198,mp:100,x:0,y:0,kills:12,boss:1,hunt:0,gold:315,bell:{v:1,accepted:true,bound:false,found:127,tracking:true},pack:[[0,1,3,0],[0,5,24,p.k?1:0]],abyss:{v:1,cleared:3,claimed:true},moonwell:{v:1,step:3,claimed:true}};return encode(a)}""").encode()
    a.set_input_files('#file',dict(name='pre-bind.json',mimeType='application/json',buffer=raw))
    a.wait_for_function('p?.bell?.found===127')
    a.evaluate('menu("journey")')
