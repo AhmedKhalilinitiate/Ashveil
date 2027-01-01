@@ -23,7 +23,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
       - run: node build.mjs && node mobile.mjs && git diff --exit-code -- index.html knight.html
       - run: node timing_test.mjs
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
       - run: python lane_a_test.py
       - run: python resonance_test.py
       - run: python phase7_first_hunt_test.py
@@ -35,3 +35,22 @@ jobs:
         run: |
           git show "$BASE:index.html" > /tmp/lane-a-base.html
           python lane_a_parity.py /tmp/lane-a-base.html
+
+      - name: Directional contact, both renderers and all weapon styles
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git show "$BASE:index.html" > /tmp/recoil-base.html
+          git show "$BASE:knight.html" > /tmp/recoil-base-knight.html
+          if grep -q "function enemyRecoil" /tmp/recoil-base.html; then
+            python directional_recoil_test.py
+          else
+            python directional_recoil_test.py /tmp/recoil-base.html /tmp/recoil-base-knight.html
+          fi
+      - name: Preserve comparative frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: directional-recoil-before-after
+          path: recoil-screenshots/
+          if-no-files-found: warn

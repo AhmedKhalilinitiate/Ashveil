@@ -1308,7 +1308,20 @@ const clamp=(n,a,b)=>min(max(n,a),b),turn=(a,b)=>atan2(sin(b-a),cos(b-a))
 const ringX=Array.from({length:7},(_,i)=>cos(i*.8976)),ringY=Array.from({length:7},(_,i)=>sin(i*.8976))
 function regionalFoe(m){return m&&!m.divine&&!m.trial&&[4,6,7,8].includes(m.type)}
 function regionalPose(m){let a=m.cast,fall=m.died===undefined?0:clamp((time-m.died)/.43,0,1),wind=a?clamp(1-a.t/(a.duration||1),0,1):0;return {fall,coil:wind,hit:clamp(m.hit/.12,0,1),arc:0,swing:0}}
+// Render-only, planted-foot directional recoil from the actual hit origin.
+// Suppress during telegraphs, dashes, guards, elites and reduced motion.
+function enemyRecoil(m){
+ if(!m||reduced||m.hp<=0||m.arrival>0||m.cast||m.dashTime>0||m.guard>time||m.elite||m.divine||m.trial||m.type===4||m.died!==undefined||!m.contact)return null
+ const age=time-m.contact.at
+ if(age<0||age>=.18||!Number.isFinite(m.contact.angle))return null
+ const phase=age/.18,force=phase<.25?sin(phase/.25*M.PI/2):(1-(phase-.25)/.75)**2
+ const mass=m.type===2||m.type===6?.58:m.type===5?.9:1
+ const strength=(m.contact.critical?15:9)*mass*force
+ const localX=sin(m.facing-m.contact.angle)*strength,localY=cos(m.facing-m.contact.angle)*strength
+ return ([x,y,z])=>{const rise=clamp(z/72,0,1);return [x+localX*rise,y+localY*rise,z-rise*force*mass*2.7]}
+}
 function hero(m=null){
+ const recoil=enemyRecoil(m)
  // Equipped Focus calls limb and poly before the body is drawn.
  let pose=huntFoe(m)?posture(m):regionalFoe(m)?regionalPose(m):null,jump=pose?pose.arc*38:0
  let mage=m?m.type===3||m.type===7||m.trial&&duel?.style===1:p.k,f=m?m.facing:heading,run=m?m.pace:speed,t=m?m.step:stride,attack=m?(m.cast?clamp(m.cast.t/.43,0,1):0):clamp(swing/.36,0,1),wind=sin(attack*3.14),rise=2*absSin(t)*run+sin(time*3)*.72-4*wind,
@@ -1329,11 +1342,12 @@ function hero(m=null){
  function poly(points,color,shade=1,depth=0){
  if(pose?.hit)shade+=pose.hit*.55
  if(jump)points=points.map(([x,y,z])=>[x,y,z+jump])
+ if(recoil)points=points.map(recoil)
  if(meshFace){meshFace(points,color,shade);return}
  let pts=points.map(project)
  faces.push([pts.reduce((a,b)=>a+b[2],0)/pts.length+depth,pts,'rgb('+color.map(n=>floor(n*shade)).join(',')+')'])}
  function limb(a,b,r,s,col,flat=1){
- if(meshFace&&m)return meshFace.limb(a,b,r,s,col,flat,jump,pose?.hit*.55||0)
+ if(meshFace&&m)return meshFace.limb(recoil?recoil(a):a,recoil?recoil(b):b,r,s,col,flat,jump,pose?.hit*.55||0)
  let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=hypot(dx,dy,dz)||1,h=hypot(dy,dz)||1
  let u=[0,dz/h,-dy/h],v=[-h/l,dx*dy/h/l,dx*dz/h/l]
  function ring(c,r){
