@@ -3,6 +3,7 @@ import hashlib,json,math,os,statistics
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 BASE=Path(os.environ['ASHVEIL_BASELINE'])
+HIST=Path(os.environ['ASHVEIL_HISTORICAL_FROST_BASELINE'])
 ROOT=Path(__file__).resolve().parent
 OUT=Path(os.environ.get('ASHVEIL_FROST_EVIDENCE','/tmp/ashveil-frost-evidence'))
 OUT.mkdir(parents=True,exist_ok=True)
@@ -96,7 +97,8 @@ def main():
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
         for red,landscape,name in [(True,False,'index.html'),(False,True,'knight.html')]:
-            old,new=cue_matrix(b,BASE,name,landscape,red),cue_matrix(b,ROOT,name,landscape,red)
+            old,current,new=cue_matrix(b,HIST,name,landscape,red),cue_matrix(b,BASE,name,landscape,red),cue_matrix(b,ROOT,name,landscape,red)
+            assert current==new,'Current merge-base Classic status scope changed'
             for x,y in zip(old,new):
                 hunt=x['t'] in [2,3,5];slowed=x['slow']>0 and not x['arrival']
                 assert y['filter']=='none' and y['alpha']==1
@@ -107,15 +109,18 @@ def main():
         perf_results=[]
         for rep in [1,2]:
             r={}
-            for d in ([BASE,ROOT] if rep==1 else [ROOT,BASE]):
+            for d in ([HIST,BASE,ROOT] if rep==1 else [ROOT,BASE,HIST]):
                 r[d.name]=combat(b,d,'index.html',5,True,True,False,rep)
-            old,new=r[BASE.name],r[ROOT.name]
-            assert old['hit']==new['hit'],(old['hit'],new['hit'])
+            old,current,new=r[HIST.name],r[BASE.name],r[ROOT.name]
+            assert old['hit']==current['hit']==new['hit'],(old['hit'],current['hit'],new['hit'])
             assert old['state']['hue']>0 and new['state']['hue']==0 and new['state']['cue']==1
-            assert old['perf']['hp']==new['perf']['hp']
+            assert current['state']==new['state'],(current['state'],new['state'])
+            assert old['perf']['hp']==current['perf']['hp']==new['perf']['hp']
             assert new['perf']['n']>=15 and new['perf']['p95']<=max(35,old['perf']['p95']*.6),(old['perf'],new['perf'])
+            assert current['perf']['n']>=15 and current['perf']['p95']<=35,(current['perf'],new['perf'])
+            assert new['perf']['p95']<=max(35,current['perf']['p95']*1.25),(current['perf'],new['perf'])
             perf_results.append(r)
-            print("PASS actual advancing wolf",rep,old['perf']['p95'],new['perf']['p95'],"samples",old['perf']['n'],new['perf']['n'],flush=True)
+            print("PASS actual advancing wolf",rep,old['perf']['p95'],new['perf']['p95'],"current",current['perf']['p95'],"samples",old['perf']['n'],current['perf']['n'],new['perf']['n'],flush=True)
         for name,t,classic,red,landscape,k in [('knight.html',2,True,False,True,1),('index.html',3,True,False,False,1),('index.html',5,True,True,False,0),('index.html',5,False,True,False,1)]:
             x=combat(b,BASE,name,t,classic,red,landscape,3,k,False)
             y=combat(b,ROOT,name,t,classic,red,landscape,3,k,False)

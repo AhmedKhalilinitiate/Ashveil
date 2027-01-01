@@ -25,9 +25,14 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           ASHVEIL_BASELINE: /tmp/ashveil-frost-base
+          ASHVEIL_HISTORICAL_FROST_BASELINE: /tmp/ashveil-pre-frost
           ASHVEIL_FROST_EVIDENCE: /tmp/ashveil-frost-evidence
         run: |
-          mkdir -p "$ASHVEIL_BASELINE"
+          mkdir -p "$ASHVEIL_BASELINE" "$ASHVEIL_HISTORICAL_FROST_BASELINE"
+          git show 81af524dee0cf36a2ebbf53b92e018ce3fa3e8fb:index.html > "$ASHVEIL_HISTORICAL_FROST_BASELINE/index.html"
+          git show 81af524dee0cf36a2ebbf53b92e018ce3fa3e8fb:knight.html > "$ASHVEIL_HISTORICAL_FROST_BASELINE/knight.html"
+          grep -q 'const BellJournal' "$ASHVEIL_HISTORICAL_FROST_BASELINE/index.html"
+          grep -q 'const BellJournal' "$ASHVEIL_HISTORICAL_FROST_BASELINE/knight.html"
           git show "$BASE:index.html" > "$ASHVEIL_BASELINE/index.html"
           git show "$BASE:knight.html" > "$ASHVEIL_BASELINE/knight.html"
           grep -q 'const BellJournal' "$ASHVEIL_BASELINE/index.html"
