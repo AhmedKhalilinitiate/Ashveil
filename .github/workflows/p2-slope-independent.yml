@@ -1,0 +1,36 @@
+name: Independent P2 slope QC
+on:
+  push:
+    branches: [research/p2-slope-independent-20270101]
+permissions:
+  contents: read
+jobs:
+  independent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Exact bytes and independent variants
+        run: |
+          mkdir -p /tmp/classic-independent/{base,new}
+          for f in index.html knight.html; do
+            git show 12cb3262ed2014b36b1d54b8f09592fa715adf48:$f > /tmp/classic-independent/base/$f
+            git show 1b84d9299d1a1ea88018c71af6483d968bdd7817:$f > /tmp/classic-independent/new/$f
+          done
+          cmp /tmp/classic-independent/base/knight.html /tmp/classic-independent/new/knight.html
+          python research/p2-slope-independent.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-slope
+          path: /tmp/classic-independent/out
