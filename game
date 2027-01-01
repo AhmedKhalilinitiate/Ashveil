@@ -1376,11 +1376,12 @@ function adventurer(){
  const panels=(set,transform)=>{for(const {tone,v} of set)poly(v.map(transform),tones[tone],1.05)}
  // A planted foot passes the hip at ground speed. The trailing leg folds on recovery.
  for(let s of [-1,1]){
- let u=((phase/(2*M.PI)+(s<0?.5:0))%1),k=clamp((u-.42)/.58,0,1),lift=sin(k*M.PI)*run,
- reach=(u<.42?21-100*u:-21+42*ease(k))*run+5*s*(1-run)+s*motion.brace*8*(1-run),
- ankle=[s*(6+2*(1-run)),reach-9*tuck,5+lift*15+10*tuck],root=[s*5.5,walk*s*2,hip],
+ let u=((phase/(2*M.PI)+(s<0?.5:0))%1),k=clamp((u-.42)/.58,0,1),lift=sin(k*M.PI)**2*run,
+ reach=(u<.42?21-100*u:-21+42*ease(k))*run+6*s*(1-run),
+ along=(vx*cos(f)+vy*sin(f))/(hypot(vx,vy)||1),cross=(vx*sin(f)-vy*cos(f))/(hypot(vx,vy)||1),
+ ankle=[s*(6+2*(1-run))+cross*(reach-6*s*(1-run)),6*s*(1-run)+along*(reach-6*s*(1-run))-9*tuck,5+lift*15+10*tuck],root=[s*5.5+sin(phase+.24)*run*1.55,walk*s*2+motion.lead*.65,hip],
  dy=ankle[1]-root[1],dz=ankle[2]-root[2],len=hypot(dy,dz)||1,bend=M.sqrt(max(4,23**2-len*len/4)),
- knee=[s*6,root[1]+dy/2-dz*bend/len,hip+dz/2+dy*bend/len],
+ knee=[(ankle[0]+root[0])/2,root[1]+dy/2-dz*bend/len,hip+dz/2+dy*bend/len],
  toe=[ankle[0]+s,ankle[1]+9,ankle[2]-2-lift*4]
  limb(root,knee,5.6,4.4,leather);limb(knee,ankle,5.1,3.3,metal)
  limb(mix(knee,ankle,.16),mix(knee,ankle,.26),5.4,5,trim)
@@ -1425,7 +1426,7 @@ function adventurer(){
  limb([hand[0],hand[1]+6,hand[2]+7],[hand[0],hand[1]+8,hand[2]+7],15,11,metal)
  }
  if(s<0&&!twins())continue
- let arc=.84+1.51*sweep-.84*drive,pitch=mage?1.38-.64*drive:.58+.13*walk+.37*sweep-.4*drive,
+ let arc=.84+1.51*sweep-.84*drive-(mage?0:side*.45*sin(M.PI*ease((progress-.36)/.42))),pitch=mage?1.38-.64*drive:.58+.13*walk+.37*sweep-.4*drive,
  at=(d,w=0,v=0)=>[hand[0]+d*cos(pitch)*sin(arc)+w*cos(arc),hand[1]+d*cos(pitch)*cos(arc)-w*sin(arc),hand[2]+d*sin(pitch)+v],
  L=twins()?42:59+min(9,bonus(0))
  if(relicBound())limb([hand[0],hand[1]+1,hand[2]+3],[hand[0],hand[1]+1,hand[2]+10],3.6,0,[238,205,104]);if(gun()){limb(hand,[hand[0],hand[1]+32,hand[2]+7],5,4,metal);limb([hand[0],hand[1]+30,hand[2]+7],[hand[0],hand[1]+35,hand[2]+8],5,5,trim);if(godEquipped())for(let n of [-1,1])limb([hand[0]+n*5,hand[1]+15,hand[2]+7],[hand[0]+n*5,hand[1]+34,hand[2]+8],1.3,.2,light);continue}
@@ -1610,6 +1611,13 @@ if(!m)adventurer();else if(m.abyss){
  limb([0,lean,85+z],[0,lean-9,102+z],4,0,edge)
  }
  }else if(huntFoe(m)&&m.type===5){
+ if(sunfallArt(m)){
+  const high=36+rise-16*pose.coil-10*pose.rest+5*pose.hit-27*pose.fall
+  for(let j=0;j<5;j++)for(const side of [-1,1]){
+   const y=19-j*5
+   poly([[side*7,y,high],[side*9,y-7,high+2],[side*(11-j),y-13,high+22-2*j]],j%2?[143,102,65]:[101,72,52])
+  }
+ }
  BriarArt.drawBriarWolf({limb,poly,pose,run,stride:t,rise,time,elite:!!m.elite,reduced});
  }else if(huntFoe(m)&&m.type===2){
  // Iron Guard. Keep the lead foot under the raised shield, drive from the rear knee.
@@ -1627,6 +1635,10 @@ if(!m)adventurer();else if(m.abyss){
   limb([s*8,1,45+z],[s*13,3,29+z],6,8,plate)
   limb([s*14,lean,61+z],[s*20,lean,62+z],11,9,plate)
   limb([s*19,lean,62+z],[s*22,lean,62+z],10,9,edge)
+  if(sunfallArt(m)){
+   // Overlapping hammered bronze shoulder lames.
+   for(let j=0;j<3;j++)limb([s*(16+j*3),lean,66+z-j*3],[s*(24+j*3),lean-2,68+z-j*5],6-j,4-j,j===1?edge:plate,.7)
+  }
   limb([s*16,lean,66+z],[s*21,lean-5,78+z],4,0,steel)
  }
  limb([0,0,35+z],[0,lean,63+z],10,16,plate,.83)
@@ -1659,6 +1671,11 @@ if(!m)adventurer();else if(m.abyss){
  const {coil,swing,hit,fall}=pose,veil=[61,37,91],silk=[103,53,135],gold=m.elite?[255,192,75]:[177,136,99],
  bone=[220,195,170],voidCol=[25,17,36],fire=[216,112,255],white=[255,228,255],
  z=rise+coil*8-swing*10-51*fall,lean=6+run*8+swing*10-hit*10
+ if(sunfallArt(m))for(const side of [-1,1]){
+  // Split crescent behind the hood, with cold enamel tips.
+  limb([side*9,lean-6,63+z],[side*19,lean-9,84+z],4,2.6,gold)
+  limb([side*19,lean-9,84+z],[side*13,lean-6,96+z],2.6,.25,fire)
+ }
  limb([0,0,39+z],[0,lean,63+z],9,13,veil)
  limb([0,0,45+z],[0,0,48+z],11,11,gold)
  for(let j=0;j<10;j++){
@@ -2228,6 +2245,29 @@ function overlay(){
  if(d&&!(atAsh()&&d.cast)&&(M.abs(d.x-cx)*Z>W*.44||M.abs(d.y-cy)*Z>H*.39)){let a=atan2(d.y-cy,d.x-cx);g.save();g.translate(W/2,H/2);g.rotate(a);g.translate(min(W,H)*.33,0);g.fillStyle='#ffcf71';g.font='23px Georgia';g.fillText('➤',0,6);g.restore()}
 }
 // Derive the first-hunt beat from existing progress; no new save flags or mandatory tutorial.
+function sunfallArt(m){
+ return p.vale&&!duel&&!crypt()&&!m.divine&&!m.trial&&hypot(m.x+160,m.y+75)<420
+}
+function roadLight(){
+ if(!sunfallArt(p))return
+ const fade=clamp((420-hypot(p.x+160,p.y+75))/130,0,1)
+ g.save();g.globalAlpha=fade
+ // Broken shafts across the moss road. No gameplay random draws.
+ for(let i=0;i<3;i++){
+  const x=-320+i*116,y=-190+i*47,[u,v]=place(x,y,2)
+  glow(u,v,84*Z,'#ffc37425')
+  const lamp=g.createLinearGradient(u-92,v-185,u,v)
+  lamp.addColorStop(0,'#ffe7ae00');lamp.addColorStop(1,'#ffd59013')
+  g.fillStyle=lamp;g.beginPath();g.moveTo(u-92,v-185);g.lineTo(u-53,v-185);g.lineTo(u+53,v);g.lineTo(u-15,v);g.fill()
+  if(!reduced)for(let j=0;j<7;j++){
+   const age=(time*.21+j*.381+i*.17)%1
+   g.globalAlpha=fade*sin(age*M.PI)*.64
+   circle(...place(x+44*sin(j*5+i+age),y+31*cos(j*3),age*72),1.15,'#ffdf9e')
+  }
+  g.globalAlpha=fade
+ }
+ g.restore()
+}
 function openingRoad(){
  return p.vale&&!duel&&!crypt()&&!p.boss&&p.kills<=1&&p.l<=2&&!p.night&&p.x>=-300&&p.x<=60&&p.y>=-180&&p.y<=100
 }
@@ -2863,7 +2903,12 @@ let A=W/Z/2,B=H/Z/2,X=cx,Y=cy
 g.save();g.translate(W/2,H/2);g.scale(Z,Z);g.translate(-X,-Y)
 g.fillStyle="#091216";g.fillRect(X-A,Y-B,A*2,B*2);if(p.vale){if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++)g.drawImage(ground,i*480,j*480,481,481);if(!duel&&!crypt())saltClassic();if(vale.width)g.drawImage(vale,-966,-600,1950,1300);for(let a of fields)circle(a.x,a.y,a.r,'#8bdd2477');if(duel){g.fillStyle=['#061a3377','#2e043f80','#42110c70'][duel.style];g.fillRect(X-A,Y-B,A*2,B*2);circle(0,0,340,'#ffe39d',false)}else{if(!crypt())sunfallClassic();glow(0,0,118,"#8fbab337");circle(0,0,111,"#ffdf9955",false)}}else{if(ground.width)for(let i=floor((X-A)/480);i<=(X+A)/480;i++)for(let j=floor((Y-B)/480);j<=(Y+B)/480;j++){g.save();g.translate(i*480+240,j*480+240);g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(ground,-241,-241,482,482);g.restore()}
 g.fillStyle='#05091166';g.fillRect(X-A,Y-B,A*2,B*2);g.fillStyle=colors[zone()]+'38';g.fillRect(X-A,Y-B,A*2,B*2)
-}let arr=[p,...mobs.filter(m=>m.hp>0&&M.abs(m.x-X)<A+80&&m.y-Y<B+160&&m.y-Y> -B-48)]
+if(sunfallArt(p))for(let i=0;i<26;i++){
+ const x=-66-i*10,y=x*.52+9*sin(i*.55)
+ g.fillStyle=i%2?'#a7a19935':'#baa77f36'
+ g.beginPath();g.ellipse(x,y,7+i%5,4+i%4,.4,0,6.29);g.fill()
+ }
+ }let arr=[p,...mobs.filter(m=>m.hp>0&&M.abs(m.x-X)<A+80&&m.y-Y<B+160&&m.y-Y> -B-48)]
 p.type=p.k
 if(!p.vale)for(let i=floor((X-A-180)/195);i<=(X+A+180)/195;i++)for(let j=floor((Y-B-180)/195);j<=(Y+B+180)/195;j++){
 let x=i*195+hash(i,j,4)*150,y=j*195+hash(i,j,5)*150
@@ -2905,7 +2950,7 @@ if(steering){
  let [ax,ay]=place(p.x,p.y),ang=atan2(steering.y-ay,steering.x-ax)
  g.save();g.translate(ax,ay);g.rotate(ang);g.translate(38,0);g.strokeStyle='#ffdd90';g.lineWidth=2;g.beginPath();g.moveTo(-5,-5);g.lineTo(1,0);g.lineTo(-5,5);g.stroke();g.restore()
 }
-saltArt();Resonance.paint();warnings();FrostStep.paint();GateHunt.draw();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt();moonArt()
+roadLight();saltArt();Resonance.paint();warnings();FrostStep.paint();GateHunt.draw();eclipseArt();archiveArt();trailArt();ridgeArt();ashArt();ashCompass();shotArt();stormArt();battlePaint();lootView();overlay();firstHuntMarker();abyssArt();moonArt()
 if(time-lastUI>.085){lastUI=time;hudText()}else dodgeCue()
 }
 // Bound per-frame recovery to 500 ms. The normal simulation still uses <=20 ms steps.

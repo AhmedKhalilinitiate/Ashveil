@@ -205,26 +205,33 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
     slash=motion.twist,force=motion.reach,sign=combo%2?1:-1,
     run=blendRun,t=stride,step=cos(t)*run,roll=dash>0&&!mage?1-dash/.235:0,tuck=sin(PI*roll),
     pitch=.055+.24*run+.25*motion.weight+.46*tuck-.19*motion.recoil,twist=-step*.22+sign*slash*(mage?.24:.56),
-    h=48-run*(2+1.65*cos(2*t))-motion.weight*4-10*tuck
-  pelvis.position.set(1.25*step,h,motion.lead*.73-motion.recoil*5);pelvis.rotation.y=-step*.11
-  chest.rotation.set(pitch,twist,.035*step+.05*slash-.16*bank);chest.position.y=5+.43*sin(3*time)
+    support=sin(t+.24)*run, shift=motion.lead*.67-motion.recoil*4,
+    h=48-run*(3.25+1.55*cos(2*t))-motion.weight*4-10*tuck
+  pelvis.position.set(1.55*support,h,shift);pelvis.rotation.y=0
+  chest.rotation.set(pitch,twist-.11*step,.055*support+.05*slash-.16*bank);chest.position.y=5+.43*sin(3*time)
   neck.rotation.set(-pitch*.65+.045*sin(2*time),-.72*twist,.04*step+.09*bank)
   cape.rotation.set(.12+.08*sin(time*4)+run*.24,-twist*.45+.22*bank,-.1*step)
   tail.rotation.set(.18+.19*sin(6*time)+.14*run,.14*cos(4*time),.09*sin(5*time))
   for(let {s,thigh,shin,foot,upper,arm,hand} of limbs){
-   let u=(t/(2*PI)+(s<0?.5:0))%1,k=max(0,(u-.42)/.58),lift=sin(k*PI)*run,
-    travel=(u<.42?21-100*u:-21+42*ease(k))*run,
+   let u=(t/(2*PI)+(s<0?.5:0))%1,k=max(0,(u-.42)/.58),lift=sin(k*PI)**2*run,
+    travel=(u<.42?21-100*u:-21+42*ease(k))*run/1.19,
     forward=run>.03?(cos(heading)*vx+sin(heading)*vy)/(hypot(vx,vy)||1):1,
     across=run>.03?(sin(heading)*vx-cos(heading)*vy)/(hypot(vx,vy)||1):0,
-    z=travel*forward+(5+motion.brace*8)*s*(1-run)-10*tuck,
+    // Project the stance displacement into model space. The torso can
+    // move over the lead foot without dragging the ankle with it.
+    z=travel*forward+6*s*(1-run)-shift-10*tuck,
     len=h-4.8-14*lift-7*tuck,bend=acos(min(.998,hypot(z,len)/46)),angle=atan2(-z,len)
-   thigh.rotation.set(angle-bend,0,s*.05+across*travel*.013);shin.rotation.x=2*bend;foot.rotation.set(-angle-bend+.62*lift+.17*sin(PI*min(1,u/.42))*run,s*.09,-across*travel*.013)
+   thigh.rotation.set(angle-bend,0,s*.05+(across*travel-1.55*support)/len);shin.rotation.x=2*bend;foot.rotation.set(-angle-bend+.62*lift,s*.09,-thigh.rotation.z)
    let reach=dual?(s===sign?force:.1*force):s>0?force:guard?.53+motion.brace*.35:mage?force*.87:0
    upper.rotation.set(.19+s*.58*step-.94*reach-.55*tuck,0,s*(.19+.23*force))
    arm.rotation.x=-.76-.21*run-.36*reach-.65*tuck
    if(pistol&&s===1){upper.rotation.x=-.3-1.06*force;arm.rotation.x=-.95+.72*force+.71*motion.recoil+.12*sin(PI*ease((a-.37)/.21))}
    if(lance&&s===1){upper.rotation.x-=.24*force;arm.rotation.x+=.28*force}
-   hand.rotation.x=.1
+   // Lead with the shoulder and let the wrist settle after contact.
+   const snap=sin(PI*ease((a-.36)/.38))*((dual?s===sign:s>0)?1:0)
+   hand.rotation.x=.1+.19*snap
+   upper.rotation.z+=s*(.14*reach-.09*snap)
+   arm.rotation.x+=.20*snap-.12*motion.brace*reach
   }
   // Keep the blade axis independent of forearm flexion.
   body.rotation.set(roll*2*PI,PI/2-heading,0,'YXZ')
@@ -234,6 +241,11 @@ export function champion(mage,armor,weapon,focusTier,style,relic=false){
    const isShield=side<0&&guard,active=!dual||side===sign,f=active?force:0
    let pitchWeapon=mage?.16+.72*f:1.04+.38*f-.34*sign*slash
    let yawWeapon=mage?.48*side:dual?1.29*side*(1-f)+1.54*sign*slash*(active?1:.1):.79*side*(1-f)+1.85*sign*slash
+   if(!mage&&!pistol&&active){
+    const finish=sin(PI*ease((a-.36)/.42))
+    yawWeapon-=sign*finish*(dual?.43:guard?.22:.55)
+    pitchWeapon-=finish*.25
+   }
    if(pistol){pitchWeapon=.62+.94*ease(a/.3)*(1-ease((a-.51)/.49))-.26*sin(PI*ease((a-.37)/.21));yawWeapon=.18-.22*force}
    if(lance){pitchWeapon=.48+1.05*f;yawWeapon=.4*(1-f)}
    const desired=new T.Quaternion().setFromEuler(isShield?new T.Euler(-.15,-.36,-.14):new T.Euler(pitchWeapon,yawWeapon,mage?-.12:.28*sign,'YXZ'))

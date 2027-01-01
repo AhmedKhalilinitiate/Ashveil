@@ -3954,7 +3954,7 @@ function hero(m = null) {
       for (const { tone, v } of set) poly(v.map(transform), tones[tone], 1.05);
     };
     for (let s of [-1, 1]) {
-      let u = (phase / (2 * M.PI) + (s < 0 ? 0.5 : 0)) % 1, k = clamp((u - 0.42) / 0.58, 0, 1), lift = sin(k * M.PI) * run2, reach = (u < 0.42 ? 21 - 100 * u : -21 + 42 * ease(k)) * run2 + 5 * s * (1 - run2) + s * motion.brace * 8 * (1 - run2), ankle = [s * (6 + 2 * (1 - run2)), reach - 9 * tuck, 5 + lift * 15 + 10 * tuck], root = [s * 5.5, walk * s * 2, hip], dy = ankle[1] - root[1], dz = ankle[2] - root[2], len = hypot(dy, dz) || 1, bend = M.sqrt(max(4, 23 ** 2 - len * len / 4)), knee = [s * 6, root[1] + dy / 2 - dz * bend / len, hip + dz / 2 + dy * bend / len], toe = [ankle[0] + s, ankle[1] + 9, ankle[2] - 2 - lift * 4];
+      let u = (phase / (2 * M.PI) + (s < 0 ? 0.5 : 0)) % 1, k = clamp((u - 0.42) / 0.58, 0, 1), lift = sin(k * M.PI) ** 2 * run2, reach = (u < 0.42 ? 21 - 100 * u : -21 + 42 * ease(k)) * run2 + 6 * s * (1 - run2), along = (vx * cos(f) + vy * sin(f)) / (hypot(vx, vy) || 1), cross = (vx * sin(f) - vy * cos(f)) / (hypot(vx, vy) || 1), ankle = [s * (6 + 2 * (1 - run2)) + cross * (reach - 6 * s * (1 - run2)), 6 * s * (1 - run2) + along * (reach - 6 * s * (1 - run2)) - 9 * tuck, 5 + lift * 15 + 10 * tuck], root = [s * 5.5 + sin(phase + 0.24) * run2 * 1.55, walk * s * 2 + motion.lead * 0.65, hip], dy = ankle[1] - root[1], dz = ankle[2] - root[2], len = hypot(dy, dz) || 1, bend = M.sqrt(max(4, 23 ** 2 - len * len / 4)), knee = [(ankle[0] + root[0]) / 2, root[1] + dy / 2 - dz * bend / len, hip + dz / 2 + dy * bend / len], toe = [ankle[0] + s, ankle[1] + 9, ankle[2] - 2 - lift * 4];
       limb(root, knee, 5.6, 4.4, leather);
       limb(knee, ankle, 5.1, 3.3, metal);
       limb(mix(knee, ankle, 0.16), mix(knee, ankle, 0.26), 5.4, 5, trim);
@@ -4014,7 +4014,7 @@ function hero(m = null) {
         limb([hand[0], hand[1] + 6, hand[2] + 7], [hand[0], hand[1] + 8, hand[2] + 7], 15, 11, metal);
       }
       if (s < 0 && !twins()) continue;
-      let arc = 0.84 + 1.51 * sweep - 0.84 * drive, pitch = mage ? 1.38 - 0.64 * drive : 0.58 + 0.13 * walk + 0.37 * sweep - 0.4 * drive, at = (d, w = 0, v = 0) => [hand[0] + d * cos(pitch) * sin(arc) + w * cos(arc), hand[1] + d * cos(pitch) * cos(arc) - w * sin(arc), hand[2] + d * sin(pitch) + v], L = twins() ? 42 : 59 + min(9, bonus(0));
+      let arc = 0.84 + 1.51 * sweep - 0.84 * drive - (mage ? 0 : side * 0.45 * sin(M.PI * ease((progress - 0.36) / 0.42))), pitch = mage ? 1.38 - 0.64 * drive : 0.58 + 0.13 * walk + 0.37 * sweep - 0.4 * drive, at = (d, w = 0, v = 0) => [hand[0] + d * cos(pitch) * sin(arc) + w * cos(arc), hand[1] + d * cos(pitch) * cos(arc) - w * sin(arc), hand[2] + d * sin(pitch) + v], L = twins() ? 42 : 59 + min(9, bonus(0));
       if (relicBound()) limb([hand[0], hand[1] + 1, hand[2] + 3], [hand[0], hand[1] + 1, hand[2] + 10], 3.6, 0, [238, 205, 104]);
       if (gun()) {
         limb(hand, [hand[0], hand[1] + 32, hand[2] + 7], 5, 4, metal);
@@ -4283,6 +4283,13 @@ function hero(m = null) {
       limb([0, lean, 85 + z], [0, lean - 9, 102 + z], 4, 0, edge);
     }
   } else if (huntFoe(m) && m.type === 5) {
+    if (sunfallArt(m)) {
+      const high = 36 + rise - 16 * pose.coil - 10 * pose.rest + 5 * pose.hit - 27 * pose.fall;
+      for (let j = 0; j < 5; j++) for (const side of [-1, 1]) {
+        const y = 19 - j * 5;
+        poly([[side * 7, y, high], [side * 9, y - 7, high + 2], [side * (11 - j), y - 13, high + 22 - 2 * j]], j % 2 ? [143, 102, 65] : [101, 72, 52]);
+      }
+    }
     BriarArt.drawBriarWolf({ limb, poly, pose, run, stride: t, rise, time, elite: !!m.elite, reduced });
   } else if (huntFoe(m) && m.type === 2) {
     const { coil, swing: swing2, rest, hit: hit2, fall, u } = pose, bash = ((_a = m.cast) == null ? void 0 : _a.bash) || rest && m.lastBash, brace = bash ? coil : 0, drive = bash ? u + rest : 0, cut = bash ? 0 : swing2, windup = bash ? 0 : coil, z = rise - 9 * brace - 5 * drive - 32 * fall, lean = 4 + run * 6 + drive * 10 + cut * 7 - hit2 * 11 - 19 * fall, plate = m.hit > 0 ? [212, 182, 145] : [81, 87, 100], edge = m.elite ? [249, 180, 75] : [193, 158, 106], mail = [37, 35, 41], sash = [133, 34, 24], steel = [174, 186, 199], rune = brace || drive ? [96, 231, 255] : [230, 102, 43];
@@ -4295,6 +4302,9 @@ function hero(m = null) {
       limb([s * 8, 1, 45 + z], [s * 13, 3, 29 + z], 6, 8, plate);
       limb([s * 14, lean, 61 + z], [s * 20, lean, 62 + z], 11, 9, plate);
       limb([s * 19, lean, 62 + z], [s * 22, lean, 62 + z], 10, 9, edge);
+      if (sunfallArt(m)) {
+        for (let j = 0; j < 3; j++) limb([s * (16 + j * 3), lean, 66 + z - j * 3], [s * (24 + j * 3), lean - 2, 68 + z - j * 5], 6 - j, 4 - j, j === 1 ? edge : plate, 0.7);
+      }
       limb([s * 16, lean, 66 + z], [s * 21, lean - 5, 78 + z], 4, 0, steel);
     }
     limb([0, 0, 35 + z], [0, lean, 63 + z], 10, 16, plate, 0.83);
@@ -4328,6 +4338,10 @@ function hero(m = null) {
     limb([hand[0] - 7, hand[1], hand[2]], [hand[0] + 7, hand[1], hand[2] + 0.1], 2, 2, edge);
   } else if (huntFoe(m) && m.type === 3) {
     const { coil, swing: swing2, hit: hit2, fall } = pose, veil = [61, 37, 91], silk = [103, 53, 135], gold = m.elite ? [255, 192, 75] : [177, 136, 99], bone = [220, 195, 170], voidCol = [25, 17, 36], fire = [216, 112, 255], white = [255, 228, 255], z = rise + coil * 8 - swing2 * 10 - 51 * fall, lean = 6 + run * 8 + swing2 * 10 - hit2 * 10;
+    if (sunfallArt(m)) for (const side of [-1, 1]) {
+      limb([side * 9, lean - 6, 63 + z], [side * 19, lean - 9, 84 + z], 4, 2.6, gold);
+      limb([side * 19, lean - 9, 84 + z], [side * 13, lean - 6, 96 + z], 2.6, 0.25, fire);
+    }
     limb([0, 0, 39 + z], [0, lean, 63 + z], 9, 13, veil);
     limb([0, 0, 45 + z], [0, 0, 48 + z], 11, 11, gold);
     for (let j = 0; j < 10; j++) {
@@ -5331,6 +5345,36 @@ function overlay() {
     g.fillText("\u27A4", 0, 6);
     g.restore();
   }
+}
+function sunfallArt(m) {
+  return p.vale && !duel && !crypt() && !m.divine && !m.trial && hypot(m.x + 160, m.y + 75) < 420;
+}
+function roadLight() {
+  if (!sunfallArt(p)) return;
+  const fade = clamp((420 - hypot(p.x + 160, p.y + 75)) / 130, 0, 1);
+  g.save();
+  g.globalAlpha = fade;
+  for (let i = 0; i < 3; i++) {
+    const x = -320 + i * 116, y = -190 + i * 47, [u, v] = place(x, y, 2);
+    glow(u, v, 84 * Z, "#ffc37425");
+    const lamp = g.createLinearGradient(u - 92, v - 185, u, v);
+    lamp.addColorStop(0, "#ffe7ae00");
+    lamp.addColorStop(1, "#ffd59013");
+    g.fillStyle = lamp;
+    g.beginPath();
+    g.moveTo(u - 92, v - 185);
+    g.lineTo(u - 53, v - 185);
+    g.lineTo(u + 53, v);
+    g.lineTo(u - 15, v);
+    g.fill();
+    if (!reduced) for (let j = 0; j < 7; j++) {
+      const age = (time * 0.21 + j * 0.381 + i * 0.17) % 1;
+      g.globalAlpha = fade * sin(age * M.PI) * 0.64;
+      circle(...place(x + 44 * sin(j * 5 + i + age), y + 31 * cos(j * 3), age * 72), 1.15, "#ffdf9e");
+    }
+    g.globalAlpha = fade;
+  }
+  g.restore();
 }
 function openingRoad() {
   return p.vale && !duel && !crypt() && !p.boss && p.kills <= 1 && p.l <= 2 && !p.night && p.x >= -300 && p.x <= 60 && p.y >= -180 && p.y <= 100;
@@ -6608,6 +6652,13 @@ function draw() {
       g.fillRect(X - A, Y - B, A * 2, B * 2);
       g.fillStyle = colors[zone()] + "38";
       g.fillRect(X - A, Y - B, A * 2, B * 2);
+      if (sunfallArt(p)) for (let i = 0; i < 26; i++) {
+        const x = -66 - i * 10, y = x * 0.52 + 9 * sin(i * 0.55);
+        g.fillStyle = i % 2 ? "#a7a19935" : "#baa77f36";
+        g.beginPath();
+        g.ellipse(x, y, 7 + i % 5, 4 + i % 4, 0.4, 0, 6.29);
+        g.fill();
+      }
     }
     let arr = [p, ...mobs.filter((m) => m.hp > 0 && M.abs(m.x - X) < A + 80 && m.y - Y < B + 160 && m.y - Y > -B - 48)];
     p.type = p.k;
@@ -6736,6 +6787,7 @@ function draw() {
     g.stroke();
     g.restore();
   }
+  roadLight();
   saltArt();
   Resonance.paint();
   warnings();
