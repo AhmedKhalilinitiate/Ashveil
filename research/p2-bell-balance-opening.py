@@ -18,7 +18,7 @@ SCRIPT=r"""({k,style,seed,night,bound,react,rank,opening})=>{
     // Existing rank-one boss is used because Aftertone cannot be earned before first boss.
     mobs=[];shots=[];fx=[];respawn=[];for(let i=0;i<camps.length;i++)respawn[i]=1000;
     spawn(0,-266,4,'king');let m=mobs[0];shield=0;keys={};target=null;
-    let casts=[],last=null,reward=0,evades=0,damage=0,low=p.hp,spellUses=0,counter=0,aftertone=0;
+    let casts=[],last=null,reward=0,evades=0,damage=0,low=p.hp,spellUses=0,counter=0,aftertone=0,firstSpecial=null;
     let beforeHP=p.hp,oldCd=0,mark=false;
     const tap=(key)=>{window.dispatchEvent(new KeyboardEvent('keydown',{key}));window.dispatchEvent(new KeyboardEvent('keyup',{key}))};
     const inside=(a)=>a&&(a.spots||[a]).some(z=>Math.hypot(p.x-z.x,p.y-z.y)<z.r&&Math.hypot(p.x-z.x,p.y-z.y)>=(z.inner||0));
@@ -40,20 +40,20 @@ SCRIPT=r"""({k,style,seed,night,bound,react,rank,opening})=>{
       const anchored=!!Resonance.anchor();
       if(opening&&!counter&&i<350){const prior=p.hp;step(.02);if(p.hp<prior)damage+=prior-p.hp;low=Math.min(low,p.hp);if(riposte>0){counter++;mark=true}continue}
       if(m.arrival<=0&&dist(m)<range()+35&&(!m.cast||!react||m.cast.t>.35)){
-        if(cd[2]<=0&&p.mp>=spellCost()&&(anchored||!riposte))tap('k');
+        if(cd[2]<=0&&p.mp>=spellCost()&&(opening||anchored||!riposte))tap('k');
         if(cd[3]<=0&&(!opening||counter===0||spellUses>0||cd[2]>0))tap('j');
       }
       const prior=p.hp;step(.02);
       if(p.hp<prior)damage+=prior-p.hp;
       low=Math.min(low,p.hp);
-      if(cd[2]>oldCd+.1)spellUses++;
+      if(cd[2]>oldCd+.1){spellUses++;if(firstSpecial===null)firstSpecial={time,mhp:m.hp,priorCounter:counter,anchored}}
       oldCd=cd[2];
       if(riposte>0&&!mark){counter++;mark=true}else if(riposte<=0)mark=false;
       if(anchored&&!Resonance.anchor())aftertone++;
     }
     return {k,style,seed,night,bound,react,rank,won:m.hp<=0&&p.boss===rank+1,live,seconds:Math.round(time*100)/100,
       hp:Math.round(p.hp),lowest:Math.round(low),damage:Math.round(damage),evades,counter,spellUses,aftertone,
-      casts,remaining:Math.max(0,Math.round(m.hp)),flask:p.flask,gold:p.gold,xp:p.xp,protected:p.floorLoot.filter(d=>d.seconds===undefined).length}
+      casts,firstSpecial,remaining:Math.max(0,Math.round(m.hp)),flask:p.flask,gold:p.gold,xp:p.xp,protected:p.floorLoot.filter(d=>d.seconds===undefined).length}
 }"""
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader','--no-sandbox'])
@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     b.close()
     assert len(out)==336,len(out)
     print(json.dumps(out),flush=True)
-    Path(os.environ.get('RESULT','/tmp/ashveil-p2-balance.json')).write_text(json.dumps(out,indent=2))
+    Path(os.environ.get('RESULT','/tmp/ashveil-p2-balance-opening.json')).write_text(json.dumps(out,indent=2))
     for classic in [False,True]:
       for night in [False,True]:
         for react in [False,True]:
