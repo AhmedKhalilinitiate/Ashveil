@@ -17,7 +17,7 @@ def run(browser, mode, k, style, size, reduction):
     for ver in ['base','candidate']:
         version[0]=ver;page.goto(url)
         j=page.evaluate
-        j("""([k,i])=>{start(k);sound=false;frame(0);time=10;p.x=cx=-110;p.y=cy=-97;p.l=8;p.skill=24;p.hp=life();p.mp=100;shield=0;heading=face=Math.PI;p.style=i;paintActions();mobs=[];shots=[];fx=[];queued=null;swing=dash=0;target=null;p.night=false;for(const [x,y,id] of [[-170,-97,1],[-210,-97,2],[-250,-97,3]]){spawn(x,y,5,id);let m=mobs.at(-1);m.hp=m.max=1000;m.wait=99;m.home={x,y};m.arrival=0}target=mobs[0];hudText();draw();document.querySelector('#starting')?.setAttribute('hidden','')}""",[k,style])
+        j("""([k,i])=>{slots[k]=null;start(k);sound=false;frame(0);time=10;p.x=cx=-110;p.y=cy=-97;p.l=8;p.skill=24;p.hp=life();p.mp=100;shield=0;heading=face=Math.PI;p.style=i;paintActions();mobs=[];shots=[];fx=[];queued=null;swing=dash=0;target=null;p.night=false;for(const [x,y,id] of [[-170,-97,1],[-210,-97,2],[-250,-97,3]]){spawn(x,y,5,id);let m=mobs.at(-1);m.hp=m.max=1000;m.wait=99;m.home={x,y};m.arrival=0}target=mobs[0];hudText();draw();document.querySelector('#starting')?.setAttribute('hidden','')}""",[k,style])
         assert j('!!view3()')==(mode=='webgl')
         btn=page.locator('#weaponTechnique'); status=btn.locator('small')
         j('p.mp=0;hudText()')
@@ -61,10 +61,10 @@ def run(browser, mode, k, style, size, reduction):
         results.append(data)
     assert results[0]==results[1],(mode,k,style,results)
     # Same origin save across exact prior version, preserving complete bound Bell record.
-    j("p.boss=true;p.kills=4;p.bell={v:1,accepted:true,found:127,bound:true,tracking:false};p.skill=24;save()")
+    j("p.boss=1;p.kills=4;p.bell={v:1,accepted:true,found:127,bound:true,tracking:false};p.skill=24;if(!save())throw Error('fixture save failed')")
     saved=j('encode(snapshot())')
     for version[0] in ['base','candidate']:
-        page.goto(url);j(f'start({k});save()');assert j('encode(snapshot())')==saved,(mode,version[0])
+        page.goto(url);j(f"start({k});if(!save())throw Error('rollback save failed')");assert j('encode(snapshot())')==saved,(mode,version[0])
     assert not errors,errors
     print('PASS',mode,k,style,size,reduction,json.dumps(results[1]),flush=True)
     page.close()
