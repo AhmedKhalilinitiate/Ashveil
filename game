@@ -1126,7 +1126,7 @@ panel.addEventListener('keydown',e=>{
 })
 function audioSettings(){show('<h2>Audio settings</h2><p>Sound cues help identify enemy attacks. Choose a comfortable volume; visual warnings remain available.</p>'+[0,.25,.5,.75,1].map(v=>'<button aria-pressed="'+(v===audioLevel)+'" onclick="setAudioLevel('+v+')">'+(v===0?'Mute':Math.round(v*100)+'%')+'</button>').join('')+'<button onclick="menu()">Back</button><button onclick="resume()">Resume</button>')}
 function setAudioLevel(v){audioLevel=v;sound=v>0;try{localStorage.setItem('ashAudio',String(v))}catch{};audioSettings();if(sound)beep(440)}
-function help(){show('<h2>How to play</h2><p><b>Break the seal</b> · Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero → Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · L weapon technique (Lv 2) · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Ordinary drops expire after 30 seconds of play. ◆ marks protected loot. Collect it in Hero → Pack → Lost loot. Head south through the Barrows to fight Vesper at the Salt Meridian. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
+function help(){show('<h2>How to play</h2><p><b>Break the seal</b> · Hit one foe twice within 2.8 seconds or land a counter. For four seconds, use the glowing spell (K). Line up enemies for Sunder or chain Shatter through a cluster. The dotted path shows who is in reach. Your normal area spell still fires.</p><p><b>Start here:</b> choose your weapon in Hero → Armory. Hunt wolves near Sunfall, avoid their marked leap, collect the loot and return to the central mosaic to heal. At level 5, unlock the Court of First Light. The Hero menu contains your next steps and Save vault.</p><p>Visit Hero → Court of First Light at level 5 to unlock a spell for Inferno or Nova. Explore Witchwood to the far west, Cinder Ridge east, Frost Abbey north and the Barrows south. Sidestep charges, leave poison pools and dodge across ice lines.</p><p>Hunt wolves west, guards east and hexcallers north. Defeat eight to call the Crownless. Vale enemies return after 14 seconds when you step away. The central mosaic heals you. Log out there for up to six rested kills (+50% XP, one per minute). See Hero → Difficulty for elite attacks and the optional Nightfall mode. Dodge in the last 0.21 seconds of a marked strike to recover 15 mana and double your next basic attack within 2.5 seconds. Step inside the eye of a ring or sidestep the line. Each victory calls a stronger lord.</p><p>Drag the left stick, hold the right mouse button to steer, or use WASD or the arrow keys. Open Hero → Armory or press B to change weapons. Change camera distance with the mouse wheel or Hero → Camera. Tap the ground to walk, or tap a foe to pursue and attack. Hold attack while standing still to close on nearby visible foes. Release to stop pursuit. Tap a foe to lock on.</p><p>J attack · K special · L weapon technique (Lv 2; evolves at 24 mastery marks) · Space evade · Q heal<br>I hero and saves · Esc pause or resume</p><p>Chain kills within 7 seconds for up to 40% bonus XP. Every 12 mastery marks add 3 damage. Bosses give 4 marks. Open Hero for your pack, skill paths and the Hollow Crypt. Defeat all enemies in a chamber to claim a cache. Tap a drop label or press E nearby. Ordinary drops expire after 30 seconds of play. ◆ marks protected loot. Collect it in Hero → Pack → Lost loot. Head south through the Barrows to fight Vesper at the Salt Meridian. Unique chance per gear drop is 1% for normal foes and 12% for bosses. Every fourth kill restores a flask charge. Spend gold at the forge and choose a talent each level.</p><button onclick="p?menu():resume()">Back</button>')}
 const life=()=> (p.k?100:150)+12*(p.l-1)+20*p.t[1]+6*p.gear[1]+9*bonus(1),power=()=> (p.k?17:25)+3*p.l+4*p.gear[0]+5*p.t[0]+3*rank()+2*p.trials+3*bonus(0),need=()=>50+p.l*20,points=()=>p.l-1-p.t.reduce((a,b)=>a+b,0),cost=i=>20+10*p.gear[i]
 let menuPage='character'
 function menuCard(label,detail,action){return '<div class="pause-card"><button onclick="'+action+'">'+label+'</button><p>'+detail+'</p></div>'}
@@ -1198,22 +1198,27 @@ const techniques=[
   {name:'Twin surge',cost:22,cool:7,mode:'split',reach:282,limit:2,scale:1.25,detail:'Strike two separate targets · refund 12 mana on hit'},
   {name:'Ice impale',cost:30,cool:9,mode:'line',reach:465,width:32,limit:3,scale:1.65,detail:'Long piercing line · up to three foes'}]
 ]
-const activeTechnique=()=>techniques[p.k][p.style]
+const skillMastery=[
+ [{guardBreak:true,mastery:'Break an ordinary Iron Guard shield before the cut'},{reach:150,mastery:'Wider control zone, 150 radius'},{wardHit:2.75,mastery:'Land a bash to extend protection to 2.75 seconds'},{limit:3,mastery:'Pierce up to three aligned enemies'}],
+ [{radius:120,mastery:'Wider burst around the target, 120 radius'},{dualRefund:18,mastery:'Hit two foes to recover 18 mana instead of 12'},{width:43,mastery:'Wider piercing corridor'}]
+]
+const techniqueFor=(k,i)=>rank()>=2?{...techniques[k][i],...skillMastery[k][i],mastered:true}:techniques[k][i]
+const activeTechnique=()=>techniqueFor(p.k,p.style)
 function techniqueHUD(){
  const t=activeTechnique(),b=$('weaponTechnique'),wait=max(0,techniqueReady-time),locked=p.l<2
- b.hidden=!!duel;const label=t.name,status=locked?'Unlock at Lv 2':wait>.05?wait.toFixed(1)+'s · L':t.cost+' mana · L'
+ b.hidden=!!duel;const label=t.name+(t.mastered?' II':''),status=locked?'Unlock at Lv 2':wait>.05?wait.toFixed(1)+'s · L':t.cost+' mana · L'
  if(b.querySelector('b').textContent!==label)b.querySelector('b').textContent=label
  if(b.querySelector('small').textContent!==status)b.querySelector('small').textContent=status
  b.classList.toggle('locked',locked);b.classList.toggle('cooling',wait>.05||p.mp<t.cost)
- b.setAttribute('aria-label',label+'; '+status+'; '+t.detail)
- b.title=t.detail
+ b.setAttribute('aria-label',label+'; '+status+'; '+t.detail+(t.mastered?'; Mastery: '+t.mastery:''))
+ b.title=t.detail+(t.mastered?' · Mastery: '+t.mastery:'')
 }
 function techniqueTargets(t,angle){
  const visible=mobs.filter(m=>m.hp>0&&!(m.arrival>0)&&dist(m)<t.reach&&!obstruction(p,m)).sort((a,b)=>dist(a)-dist(b))
  const primary=visible.includes(target)?target:visible[0]
  if(t.mode==='bloom'){
   if(!primary)return []
-  return [primary,...mobs.filter(m=>m!==primary&&m.hp>0&&!(m.arrival>0)&&dist(m,primary)<96&&!obstruction(p,m)&&!obstruction(primary,m)).sort((a,b)=>dist(a,primary)-dist(b,primary))].slice(0,t.limit)
+  return [primary,...mobs.filter(m=>m!==primary&&m.hp>0&&!(m.arrival>0)&&dist(m,primary)<(t.radius||96)&&!obstruction(p,m)&&!obstruction(primary,m)).sort((a,b)=>dist(a,primary)-dist(b,primary))].slice(0,t.limit)
  }
  if(t.mode==='line')return visible.filter(m=>{let dx=m.x-p.x,dy=m.y-p.y;return dx*cos(angle)+dy*sin(angle)>0&&M.abs(-dx*sin(angle)+dy*cos(angle))<t.width}).slice(0,t.limit)
  if(t.mode==='cone')return visible.filter(m=>cos(atan2(m.y-p.y,m.x-p.x)-angle)>.25).slice(0,t.limit)
@@ -1233,15 +1238,16 @@ function castTechnique(){
 }
 function releaseTechnique(q){
  const t=q.technique,color=p.k?'#8be9ff':'#ffd592',targets=techniqueTargets(t,q.angle)
- if(t.mode==='ward'){techWardUntil=time+2;if(!reduced)effect(p,70,'#c5eeff',.6,'Aegis · 2s')}
+ if(t.mode==='ward'){techWardUntil=time+(targets.length?(t.wardHit||2):2);if(!reduced)effect(p,70,'#c5eeff',.6,'Aegis · '+(targets.length?(t.wardHit||2):2)+'s')}
  else if(!reduced)effect(t.mode==='bloom'&&targets[0]?targets[0]:p,t.mode==='bloom'?96:t.mode==='line'?60:t.reach,color,.44,t.name)
- fx.push({techArt:true,x:p.x,y:p.y,mode:t.mode,angle:q.angle,reach:t.reach,targets:targets.map(m=>({x:m.x,y:m.y})),color,t:.4,max:.4})
+ fx.push({techArt:true,x:p.x,y:p.y,mode:t.mode,angle:q.angle,reach:t.reach,radius:t.radius,mastered:t.mastered,targets:targets.map(m=>({x:m.x,y:m.y})),color,t:.4,max:.4})
  for(const m of targets){
+  if(t.guardBreak&&m.type===2&&m.guard>time&&!m.trial&&!m.divine){m.guard=0;if(!reduced)effect(m,35,'#ffd592',.4,'Guard opened')}
   effect(m,28,color,.36)
   hit(m,power()*t.scale,false,CombatArt.profileKey(p.k,p.style))
   if(p.k&&t.mode==='bloom'&&m.hp>0)m.slow=max(m.slow,3)
  }
- if(t.mode==='split'&&targets.length)p.mp=min(100,p.mp+12)
+ if(t.mode==='split'&&targets.length)p.mp=min(100,p.mp+(targets.length>=2?(t.dualRefund||12):12))
  soundFx(p.k?1100:620,p.k?330:92,.32,.22);say(t.name+(targets.length?' · '+targets.length+' hit':''))
 }
 function levelCelebration(before){
@@ -1263,7 +1269,7 @@ function crest(k,i){
 }
 function armory(){
  if(!p||duel)return
- show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity. At level 2, each style unlocks its own technique (L). All techniques share one cooldown.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+(p.k&&i===2?'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.':desc)+'</i>'+'<i><b>'+techniques[p.k][i].name+'</b> · '+techniques[p.k][i].detail+' · '+techniques[p.k][i].cost+' mana / '+techniques[p.k][i].cool+'s</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
+ show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity. At level 2, each style unlocks its own technique (L). All techniques share one cooldown. Mastery rank 2 (24 marks) evolves every weapon technique.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+(p.k&&i===2?'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.':desc)+'</i>'+'<i><b>'+techniques[p.k][i].name+'</b> · '+techniques[p.k][i].detail+' · '+techniques[p.k][i].cost+' mana / '+techniques[p.k][i].cool+'s</i><i><b>Mastery II '+(rank()>=2?'unlocked':'· 24 marks')+'</b> · '+skillMastery[p.k][i].mastery+'</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
 }
 function stylePick(i){
  if(duel||!arsenals[p.k][i])return
@@ -2095,6 +2101,7 @@ function reward(m,boss){
  if(rank()>before) say((p.k?'Frost':'Blade')+' mastery '+rank()+' ◆ +3 damage')
  effect({x:m.x,y:m.y+64},0,'#ffe499',1.45,'+'+earned+' XP   +'+gold+' G'+(bonus?'  Rested':''))
  gain(earned)
+ if(before<2&&rank()>=2){const box=$('levelCelebration');if(!box.hidden&&levelUntil>time){box.querySelector('small').textContent+=' · Weapon mastery II unlocked'}else{box.querySelector('b').textContent='Weapon mastery II';box.querySelector('small').textContent='All weapon techniques evolve · L';box.hidden=false;box.classList.toggle('flash',!reduced);levelUntil=time+2.5}techniqueHUD()}
  BellJournal.credit(m)
 }
 function strike(){
@@ -2867,11 +2874,11 @@ function outline(x,y,r,color,fill,start=0,end=M.PI*2,h=2,inner=0){
 function techniqueArt(){
  for(const f of fx){if(!f.techArt)continue
   const q=max(0,f.t/f.max),alpha=reduced?.85:min(.88,q*1.35)
-  g.save();g.globalAlpha=alpha;g.lineCap='round';g.lineWidth=3;g.strokeStyle=f.color
+  g.save();g.globalAlpha=alpha;g.lineCap='round';g.lineWidth=f.mastered?4:3;g.strokeStyle=f.color
   if(f.mode==='line'||f.mode==='split'){
    for(const e of f.targets){g.beginPath();g.moveTo(...place(f.x,f.y,42));g.lineTo(...place(e.x,e.y,37));g.stroke()}
   }else{
-   const a=f.mode==='bloom'&&f.targets[0]?f.targets[0]:f,r=f.mode==='ward'?64:f.mode==='bloom'?96:f.reach
+   const a=f.mode==='bloom'&&f.targets[0]?f.targets[0]:f,r=f.mode==='ward'?64:f.mode==='bloom'?(f.radius||96):f.reach
    outline(a.x,a.y,r,f.color,null,f.mode==='cone'?f.angle-1.3:0,f.mode==='cone'?f.angle+1.3:2*M.PI,4)
    if(f.mode==='ward')outline(a.x,a.y,51,'#e2f8ff',null,0,2*M.PI,6)
   }
