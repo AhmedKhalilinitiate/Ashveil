@@ -15,7 +15,7 @@ for before,after in edits:
     changed=changed.replace(before,after)
 mastered=changed.encode()
 SCRIPT=r"""({k,i,rank})=>{
-slots[k]=null;start(k);sound=false;frame(0);time=4;p.x=cx=-110;p.y=cy=-97;p.l=8;p.skill=rank*12;p.style=i;p.mp=100;shield=0;heading=face=Math.PI;paintActions();mobs=[];shots=[];fx=[];queued=null;swing=dash=0;target=null;
+slots[k]=null;start(k);sound=false;frame(0);time=4;p.x=cx=-110;p.y=cy=-97;p.l=8;p.skill=rank*12;p.style=i;p.mp=100;shield=0;heading=face=Math.PI;paintActions();mobs=[];shots=[];fx=[];queued=null;swing=dash=0;target=null;respawn=[];for(let ii=0;ii<camps.length;ii++)respawn[ii]=1000;
 for(const [x,y,id] of [[-170,-97,1],[-210,-97,2],[-250,-97,3],[-110,-230,4],[-170,-137,5],[-170,-207,6]]){spawn(x,y,id===1?2:5,id);let m=mobs.at(-1);m.hp=m.max=1000;m.wait=99;m.home={x,y};m.arrival=0;if(id===1)m.guard=time+99}
 spawn(-160,-97,5,9);mobs.at(-1).arrival=2;mobs.at(-1).hp=1000;target=mobs[0];
 const t=activeTechnique(),before=mobs.map(m=>({id:m.id,hp:m.hp,guard:m.guard||0}));
