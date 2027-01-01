@@ -26,7 +26,7 @@ def terrain(x,z):
     return base+(-66-base)*basin*basin*(3-2*basin)
 
 def record(pg):
-    v=pg.evaluate("""()=>{draw();let feet=!!view3()?Object.entries(window.motionFeet||{}).map(([s,b])=>{let v=b.getWorldPosition(b.position.clone());return [+s,v.x,v.z,v.y]}):Object.entries(window.classicFeet||{}).map(([s,{ankle:[x,y,z]}])=>[+s,p.x+x*sin(heading)+y*cos(heading),p.y+y*sin(heading)-x*cos(heading),z]);return {x:p.x,y:p.y,time,stride,speed,heading,swing,cd:cd.slice(),feet,webgl:!!view3(),fault:runtimeFault||null}}""")
+    v=pg.evaluate("""()=>{draw();let feet=!!view3()?Object.entries(window.motionFeet||{}).map(([s,b])=>{let v=b.getWorldPosition(b.position.clone());return [+s,v.x,v.z,v.y]}):Object.entries(window.classicFeet||{}).map(([s,{ankle:[x,y,z]}])=>[+s,p.x+x*sin(heading)+y*cos(heading),p.y+y*sin(heading)-x*cos(heading),z]);return {x:p.x,y:p.y,time,stride,speed,heading,swing,cd:cd.slice(),hits:mobs.map(m=>[m.hp,m.max]),feet,webgl:!!view3(),fault:runtimeFault||null}}""")
     assert len(v['feet'])==2,v
     assert not v['fault'],v
     for f in v['feet']:
@@ -63,10 +63,17 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
         pg.add_init_script('window.requestAnimationFrame=()=>0; Math.random=()=>.6')
         pg.goto(dst.as_uri())
         pg.evaluate("""([k,s])=>{start(k);sound=false;p.style=s;time=4;frame(0);p.x=cx=-110;p.y=cy=-97;heading=face=Math.PI;shield=999;mobs=[];notice.textContent='';document.querySelector('#starting')?.setAttribute('hidden','');draw()}""",[klass,style])
-        trace=[];drive(pg,20,['a'],trace);drive(pg,16,['a','w'],trace);drive(pg,16,['w'],trace);drive(pg,16,['d'],trace);drive(pg,16,[],trace);drive(pg,16,['d','j'],trace);drive(pg,12,[],trace)
+        trace=[];drive(pg,20,['a'],trace);drive(pg,16,['a','w'],trace);drive(pg,16,['w'],trace);drive(pg,16,['d'],trace);drive(pg,16,[],trace)
+        # Explicit in-range inert practice foe; actual attack key must produce
+        # cooldown and swing, melee contact/projectile impact measured separately.
+        pg.evaluate("()=>{mobs=[];spawn(p.x+65,p.y,5,0);let m=mobs[0];m.arrival=0;m.wait=m.leapWait=999;m.stun=time+20;m.home={x:m.x,y:m.y};m.hp=m.max=9999;focus=m;target=null;face=heading=0;cd[3]=0;shield=999}")
+        attack=[];drive(pg,16,['d','j'],attack);drive(pg,28,[],attack)
+        assert any(v['swing']>0 and v['cd'][3]>0 for v in attack),attack
+        assert min((m[0] for v in attack for m in v['hits'] if m[1]==9999),default=9999)<9999,attack
+        trace.extend(attack)
         assert all(v['webgl']==(renderer=='webgl') for v in trace)
         assert math.hypot(trace[0]['x']-trace[-1]['x'],trace[0]['y']-trace[-1]['y'])>5
-        cases.append({'renderer':renderer,'class':klass,'style':style,'route':'flat-turn-start-stop-attack','metrics':stats(trace),'trace':trace})
+        cases.append({'renderer':renderer,'class':klass,'style':style,'route':'flat-turn-start-stop-attack','metrics':stats(trace),'attack_contact':min(m[0] for v in attack for m in v['hits'] if m[1]==9999)<9999,'attack_max_swing':max(v['swing'] for v in attack),'trace':trace})
         if style==0:
             pg.screenshot(path=str(ROOT/f'{renderer}-{klass}-flat.jpg'),quality=88)
             pg.evaluate("""()=>{p.x=cx=-410;p.y=cy=-440;heading=face=-Math.PI/2;vx=vy=speed=0;stride=0;swing=0;mobs=[];target=focus=null}""")
