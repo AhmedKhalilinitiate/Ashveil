@@ -20,7 +20,7 @@ jobs:
       - run: |
           CHROME=$(command -v google-chrome || command -v chromium || true)
           if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
-      - run: npm ci
+      - run: npm install --no-save --package-lock=false esbuild@0.28.2 three@0.178.0
       - name: Exact production baseline
         run: |
           test "$(git hash-object index.html)" = a5ede63357b286e1e07302ab61359cca0e89e818
