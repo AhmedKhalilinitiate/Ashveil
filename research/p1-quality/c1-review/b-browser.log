@@ -1,0 +1,10 @@
+source index.html 8cce63383a606a44ef6a453639ffb5b687315f0e
+PASS index.html 0 WebGL
+source index.html 8cce63383a606a44ef6a453639ffb5b687315f0e
+PASS index.html 0 Classic
+source index.html 8cce63383a606a44ef6a453639ffb5b687315f0e
+PASS index.html 1 WebGL
+source index.html 8cce63383a606a44ef6a453639ffb5b687315f0e
+PASS index.html 1 Classic
+source knight.html c5ad293541ff8ff1e875c086c782f1ca401f8d29
+PASS knight.html 0 Classic

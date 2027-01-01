@@ -1,0 +1,8 @@
+source index.html 8cce63383a606a44ef6a453639ffb5b687315f0e
+0 False {"unbound": true, "arrival": true, "dead": true, "far": true, "blocked": true, "domain": true, "allowed": true, "prior": true, "noRefresh": true, "classic": false}
+source index.html 8cce63383a606a44ef6a453639ffb5b687315f0e
+1 False {"unbound": true, "arrival": true, "dead": true, "far": true, "blocked": true, "domain": true, "allowed": true, "prior": true, "noRefresh": true, "classic": false}
+source index.html 8cce63383a606a44ef6a453639ffb5b687315f0e
+0 True {"unbound": true, "arrival": true, "dead": true, "far": true, "blocked": true, "domain": true, "allowed": true, "prior": true, "noRefresh": true, "classic": true}
+source index.html 8cce63383a606a44ef6a453639ffb5b687315f0e
+1 True {"unbound": true, "arrival": true, "dead": true, "far": true, "blocked": true, "domain": true, "allowed": true, "prior": true, "noRefresh": true, "classic": true}
