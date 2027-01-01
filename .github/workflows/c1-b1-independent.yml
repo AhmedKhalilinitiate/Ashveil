@@ -1,0 +1,34 @@
+name: Independent B1 release evidence
+on:
+  push:
+    branches: ['research/c1-b1-integrated-20270101']
+permissions:
+  contents: read
+jobs:
+  independent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Verify exact reviewed page blobs
+        run: |
+          for p in index.html knight.html game; do test "$(git hash-object "$p")" = "$(git rev-parse f7efb60dccd6cae00b1fe11971710cff5073caaa:"$p")"; done
+      - name: Independent actual projectile impact and gate negatives
+        run: python research/c1-b1-impact.py
+      - name: Re-run integrated save recovery and old save compatibility
+        run: |
+          mkdir -p /tmp/c1b1-old
+          git show 4b5ea764:index.html > /tmp/c1b1-old/index.html
+          git show 4b5ea764:knight.html > /tmp/c1b1-old/knight.html
+          python p1-journey/browser_test.py
+          ASHVEIL_BASELINE=/tmp/c1b1-old python p1-journey/compare.py
