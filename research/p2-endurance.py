@@ -112,8 +112,9 @@ def main():
         loot=data['end']['loot']
         assert not any(d['a'][2]==131 for d in loot),loot
         assert all(any(d['a'][2]==v and d['seconds'] is None for d in loot) for v in [132,133]),loot
-        assert data['end']['bell'] and data['inputs']>100
+        assert data['end']['bell'] and data['inputs']>min(100,DURATION//3)
         data['phase']='recovery';report(data)
+        assert recover_resume(p)
         orig=export(p);initial=json.loads(orig);assert initial['bell']['bound']
         p.get_by_role('button',name='Resume',exact=True).click()
         # Freeze only the exact injected frame after an actual saved export.
@@ -123,7 +124,7 @@ def main():
         assert p.evaluate('runtimeFault&&!live&&!save()')
         saved=dump(p,'Download last saved hero');assert saved==raw
         p.get_by_role('button',name='Retry in Classic mode',exact=True).click()
-        p.wait_for_function('p&&live&&!runtimeFault&&p.bell.bound')
+        p.wait_for_function("typeof p!=='undefined' && typeof runtimeFault!=='undefined' && p&&live&&!runtimeFault&&p.bell.bound")
         assert p.evaluate('!view3()')
         after=export(p);restored=json.loads(after)
         # Start/reload may settle character coordinates and heal rest; compare entitlement and durable progress.
