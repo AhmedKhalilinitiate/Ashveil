@@ -29,13 +29,16 @@ with sync_playwright() as pw:
   def tapaction(i):
    r=a.locator('#actions button').nth(i).bounding_box()
    if r:a.touchscreen.tap(r['x']+r['width']/2,r['y']+r['height']/2)
-  def move(dx,ms):
+  def move(dx,ms,dy=0):
    if name=='desktop':
-    key='a' if dx<0 else 'd';a.keyboard.down(key);a.wait_for_timeout(ms);a.keyboard.up(key)
+    keys=(['a' if dx<0 else 'd'] if abs(dx)>.25 else [])+(['w' if dy<0 else 's'] if abs(dy)>.25 else [])
+    for key in keys:a.keyboard.down(key)
+    a.wait_for_timeout(ms)
+    for key in keys:a.keyboard.up(key)
    else:
     rect=a.locator('#stick').bounding_box();x=rect['x']+rect['width']/2;y=rect['y']+rect['height']/2
     c=a.context.new_cdp_session(a);c.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
-    c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+dx*47,'y':y,'id':1}]})
+    c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+dx*47,'y':y+dy*47,'id':1}]})
     a.wait_for_timeout(ms);c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});c.detach()
   try:
    a.goto(url,wait_until='load',timeout=60000)
@@ -82,10 +85,11 @@ with sync_playwright() as pw:
    a.get_by_role('button',name='Atlas & field guide',exact=True).click();shot('atlas')
    note('atlas menu')
    a.get_by_role('button',name='Resume',exact=True).click()
-   for i in range(6):
+   for i in range(14):
     v=state(a)
     if v['here'] or not v['active']:break
-    move(1 if v['x']<0 else -1,300)
+    dist=(v['x']**2+v['y']**2)**.5 or 1
+    move(-v['x']/dist,230,-v['y']/dist)
    a.wait_for_timeout(500);v=note('sanctuary return');shot('return')
    diag=None
    if v['active'] and v['here']:
