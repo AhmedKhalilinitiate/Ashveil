@@ -1,0 +1,33 @@
+name: C2 first-hunt discovery detour research
+on:
+  push:
+    branches: [research/p2-discovery-detour-20270101]
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Execute real-input detour against pinned candidate (no code mutations)
+        run: |
+          test "$(git hash-object index.html)" = a5ede63357b286e1e07302ab61359cca0e89e818
+          test "$(git hash-object knight.html)" = b61c1c1eb260b8a5757e0500e517034c89c45ae6
+          ASHVEIL_DISCOVERY_ROOT="$PWD" python research/p2-discovery-detour.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discovery-detour
+          path: /tmp/ashveil-discovery-evidence/
+          if-no-files-found: warn
