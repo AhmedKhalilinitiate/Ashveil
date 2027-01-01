@@ -12,7 +12,7 @@ def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
 def state(a):
- return a.evaluate("""()=>{if(!p)return {active:false};return {active:live,renderer:view3()?'WebGL':'Classic',x:Math.round(p.x),y:Math.round(p.y),level:p.l,hp:Math.ceil(p.hp),maxhp:life(),kills:p.kills,pack:p.pack.length,ground:p.floorLoot.length,gold:p.gold,xp:p.xp,here:here(),riposte:riposte>0,dodgeCue:!!document.querySelector('.evade-now'),fault:runtimeFault,modal:modal.hidden?'':panel.innerText.slice(0,180),simulationTime:+time.toFixed(2),hazard:!!mobs.find(m=>m.cast),visibleLoot:tagsOnFloor.map(v=>({x:v.X,y:v.Y})),goal:goal.innerText,frameDropped:+frameDropped.toFixed(3)}}""")
+ return a.evaluate("""()=>{if(!p)return {active:false};return {active:live,renderer:view3()?'WebGL':'Classic',x:Math.round(p.x),y:Math.round(p.y),level:p.l,hp:Math.ceil(p.hp),maxhp:life(),kills:p.kills,pack:p.pack.length,bell:!!p.bell,wolfScreen:(()=>{const m=mobs.find(m=>m.id===0&&m.hp>0);return m?place(m.x,m.y,34):null})(),ground:p.floorLoot.length,gold:p.gold,xp:p.xp,here:here(),riposte:riposte>0,dodgeCue:!!document.querySelector('.evade-now'),fault:runtimeFault,modal:modal.hidden?'':panel.innerText.slice(0,180),simulationTime:+time.toFixed(2),hazard:!!mobs.find(m=>m.cast),visibleLoot:tagsOnFloor.map(v=>({x:v.X,y:v.Y})),goal:goal.innerText,frameDropped:+frameDropped.toFixed(3)}}""")
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  results=[]
@@ -51,7 +51,12 @@ with sync_playwright() as pw:
    attack_start=time.monotonic();dodges=0;firstCue=False
    while time.monotonic()-attack_start<40:
     v=state(a)
-    if v['fault'] or v['kills']>=1 or not v['active']:break
+    if v['fault'] or v['bell'] or not v['active']:break
+    if v.get('wolfScreen'):
+     x,y=v['wolfScreen'][:2]
+     if 12<x<w-12 and 100<y<h-135:
+      if name=='desktop':a.mouse.click(x,y)
+      else:a.touchscreen.tap(x,y)
     if v['dodgeCue']:
      if not firstCue:shot('danger');firstCue=True
      if name=='desktop':a.keyboard.press('Space')
@@ -61,6 +66,7 @@ with sync_playwright() as pw:
     a.wait_for_timeout(100)
    if name=='desktop':a.keyboard.up('j')
    v=note('first encounter ended');shot('combat')
+   assert v['bell'], 'The route did not actually kill the named Briar Wolf'
    if v['ground'] and v['active']:
     for tries in range(6):
      v=state(a);visible=[q for q in v['visibleLoot'] if 0<q['x']<w and 0<q['y']<h]
