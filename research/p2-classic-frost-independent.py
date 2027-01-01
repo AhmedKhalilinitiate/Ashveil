@@ -35,7 +35,7 @@ def launch(b,path,k,classic=True,red=True,freeze=True):
     enter()
     return c,p,state,errors,enter
 def scene(p,t,red):
-    p.evaluate(f"""()=>{{time=4; p.x=cx=-110;p.y=cy=-97;heading=face=Math.PI;shield=8;cd=[0,0,0,0];shots=[];fx=[];queued=focus=null;keys={};held={};swing=0;p.mp=100;world=()=>{{}};mobs=[]; spawn(-185,-97,{t},0);let m=mobs[0];m.arrival=0;m.wait=9;m.leapWait=9;m.blockWait=9;m.hp=m.max=500;m.home={{x:m.x,y:m.y}};draw();hudText()}}""")
+    p.evaluate(f"""()=>{{time=4; p.x=cx=-110;p.y=cy=-97;heading=face=Math.PI;shield=8;cd=[0,0,0,0];shots=[];fx=[];queued=focus=null;keys={{}};held={{}};swing=0;p.mp=100;world=()=>{{}};mobs=[]; spawn(-185,-97,{t},0);let m=mobs[0];m.arrival=0;m.wait=9;m.leapWait=9;m.blockWait=9;m.hp=m.max=500;m.home={{x:m.x,y:m.y}};draw();hudText()}}""")
 def act(p,classic):
     if classic: p.locator('#actions button').nth(3).tap()
     else: p.keyboard.down('j')
