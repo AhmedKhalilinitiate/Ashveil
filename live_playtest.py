@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
 root=Path('live-playtest');root.mkdir(exist_ok=True)
 BASE='https://ahmedkhalilinitiate.github.io/Ashveil/'
-routes=[('desktop','index.html',844,540,'Cinder Knight','f38e44a3bb18161ba808e8beed801527f82194ca'),('touch','index.html',390,844,'Frostweaver','f38e44a3bb18161ba808e8beed801527f82194ca'),('classic','knight.html',390,844,'Cinder Knight','22b6aabb8ffdbde4f72d0a26c8c3a4997b9cd2c5')]
+routes=[('desktop','index.html',844,540,'Cinder Knight','7351b67beb4b758e21d9546e314d8756fdbbed1c'),('touch','index.html',390,844,'Frostweaver','7351b67beb4b758e21d9546e314d8756fdbbed1c'),('classic','knight.html',390,844,'Cinder Knight','b0f7565b6726bc96d412852e331ecd2b5c6db135')]
 def fetch_hash(url):
  with urllib.request.urlopen(url,timeout=40) as r:raw=r.read()
  return hashlib.sha1(b'blob '+str(len(raw)).encode()+bytes([0])+raw).hexdigest()
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
  results=[]
  for name,page,w,h,hero,expected in routes:
-  url=BASE+page+'?v=614b17e';actual=fetch_hash(url)
+  url=BASE+page+'?v=ef54438473e37200b4c143ee1e836f057dba1e5b';actual=fetch_hash(url)
   if actual!=expected:raise RuntimeError(f'Live page changed from planned base: {page} {actual}')
   a=b.new_page(viewport={'width':w,'height':h},has_touch=name!='desktop',is_mobile=name!='desktop')
   errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
