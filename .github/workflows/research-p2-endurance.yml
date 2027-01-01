@@ -1,0 +1,48 @@
+name: Research P2 endurance and fault recovery
+on:
+  push:
+    branches: ['research/p2-endurance-20270101']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: webgl-knight, hero: 0, classic: 0, mobile: 0, rate: 1}
+          - {label: webgl-frost-mobile-cpu2, hero: 1, classic: 0, mobile: 1, rate: 2}
+          - {label: classic-knight-mobile, hero: 0, classic: 1, mobile: 1, rate: 1}
+          - {label: classic-frost-mobile-cpu2, hero: 1, classic: 1, mobile: 1, rate: 2}
+    env:
+      HERO: ${{ matrix.hero }}
+      CLASSIC: ${{ matrix.classic }}
+      MOBILE: ${{ matrix.mobile }}
+      RATE: ${{ matrix.rate }}
+      DURATION: 600
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Verify production bytes and compile driver
+        run: |
+          test "$(git rev-parse HEAD:index.html)" = a5ede63357b286e1e07302ab61359cca0e89e818
+          test "$(git rev-parse HEAD:knight.html)" = b61c1c1eb260b8a5757e0500e517034c89c45ae6
+          python -m py_compile research/p2-endurance.py
+      - name: Ten-minute real-clock browser run
+        run: |
+          python -m http.server 8791 >/tmp/p2-http.log 2>&1 &
+          python research/p2-endurance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: endurance-${{ matrix.label }}
+          path: /tmp/p2-endurance/
+          if-no-files-found: warn
