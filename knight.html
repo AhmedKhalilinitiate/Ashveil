@@ -3838,8 +3838,8 @@ function releaseTechnique(q) {
   const t = q.technique, color = p.k ? "#8be9ff" : "#ffd592", targets = techniqueTargets(t, q.angle);
   if (t.mode === "ward") {
     techWardUntil = time + 2;
-    effect(p, 70, "#c5eeff", 0.6, "Aegis \xB7 2s");
-  } else effect(t.mode === "bloom" && targets[0] ? targets[0] : p, t.mode === "bloom" ? 96 : t.mode === "line" ? 60 : t.reach, color, 0.44, t.name);
+    if (!reduced) effect(p, 70, "#c5eeff", 0.6, "Aegis \xB7 2s");
+  } else if (!reduced) effect(t.mode === "bloom" && targets[0] ? targets[0] : p, t.mode === "bloom" ? 96 : t.mode === "line" ? 60 : t.reach, color, 0.44, t.name);
   fx.push({ techArt: true, x: p.x, y: p.y, mode: t.mode, angle: q.angle, reach: t.reach, targets: targets.map((m) => ({ x: m.x, y: m.y })), color, t: 0.4, max: 0.4 });
   for (const m of targets) {
     effect(m, 28, color, 0.36);
@@ -5149,8 +5149,8 @@ function gain(xp) {
     if (!reduced) {
       effect(p, 94, "#ffebad", 1.15);
       effect(p, 156, "#ffc65a", 0.85);
+      effect(p, 0, "#ffdf90", 1.4, "LEVEL " + p.l);
     }
-    effect(p, 0, "#ffdf90", 1.4, "LEVEL " + p.l);
     techniqueHUD();
   }
 }

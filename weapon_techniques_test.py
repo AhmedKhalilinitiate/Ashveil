@@ -26,6 +26,7 @@ def sample(a,k,i):
  j('for(let i=0;i<45&&p.l<2;i++)step(.02);hudText();draw()')
  assert j("p.l===2&&!$('levelCelebration').hidden&&$('levelCelebration').textContent.includes('Weapon technique unlocked')")
  assert j("getComputedStyle($('levelCelebration')).pointerEvents==='none'&&modal.hidden")
+ assert j("!reduced||(!fx.some(f=>f.label?.startsWith('LEVEL '))&&!$('levelCelebration').classList.contains('flash'))")
  a.screenshot(path=str(ROOT/f'level-{k}-{i}-{a.viewport_size["width"]}.png'))
  # Clear fixture and stage four targets: three in line/nearby + blocked or arrival control.
  j("""()=>{mobs=[];fx=[];p.mp=100;techniqueReady=0;target=null;queued=null;swing=dash=0;for(const [x,y,id] of [[-170,-97,1],[-210,-97,2],[-250,-97,3],[-110,-180,4]]){spawn(x,y,5,id);let m=mobs.at(-1);m.hp=m.max=1000;m.wait=99;m.home={x,y};m.arrival=0}spawn(-160,-97,5,9);mobs.at(-1).arrival=2;mobs.at(-1).hp=1000;target=mobs[0];hudText();draw()}""")
