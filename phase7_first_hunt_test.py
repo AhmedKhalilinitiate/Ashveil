@@ -51,3 +51,38 @@ with sync_playwright() as pw:
   print(path,k,'PASS opening, tell, attack threshold, reward, pickup, reload, return')
   a.close()
  b.close()
+
+# Full scene probe: exact game step, collision, spawn, damage and obstruction.
+# Teleport fixtures isolate the edge; route fixtures use matched key input.
+from json import dumps
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
+ for path,k,w,h in [('index.html',0,1366,768),('index.html',1,390,844),('knight.html',0,390,844)]:
+  for name,x,y,keyspec in [('west',-155,-65,''),('edge-west',59,-100,''),('edge-east',61,-100,''),('east',160,0,''),('walk-west',0,0,'aw'),('walk-ne',0,0,'dw'),('walk-east',0,0,'d')]:
+   a=b.new_page(viewport={'width':w,'height':h},has_touch=w<500)
+   a.add_init_script("window.requestAnimationFrame=()=>{};let seed=731;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}")
+   errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
+   a.goto(Path(path).resolve().as_uri())
+   result=a.evaluate("""([k,x,y,keyspec])=>{
+    if(!p)start(k);sound=false;world();p.x=x;p.y=y;cx=x;cy=y;
+    let maxAll=0,maxHit=0,first=null,firstClear=null,prev=0,peak=[],lastPoint=null,steps=0,damageTaken=0;
+    for(let i=0;i<240;i++){
+     let before=p.hp;
+     for(let key of keyspec)keys[key]=i<45?1:0;
+     step(1/60);steps++;
+     damageTaken+=Math.max(0,before-p.hp);
+     const all=mobs.flatMap(m=>m.hp>0&&m.arrival<=0?[m.cast,m.bolt].filter(Boolean).map(a=>[m,a]):[]),
+       h=all.filter(([m,a])=>!obstruction(m,p)&&!a.blocked&&(a.spots||[a]).some(z=>dist(z)<z.r&&dist(z)>=(z.inner||0)));
+     if(h.length&&first===null)first=(i+1)/60;
+     if(!h.length&&prev&&firstClear===null)firstClear=(i+1)/60;
+     prev=h.length;
+     if(h.length>maxHit){maxHit=h.length;peak=h.map(([m,a])=>[m.id,m.type,a.label||'bolt']);lastPoint=[p.x,p.y]}
+     maxAll=Math.max(maxAll,all.length);
+     if(!live)break;
+    }
+    draw();return {maxAll,maxHit,first,firstClear,peak,peakPosition:lastPoint,end:[p.x,p.y],HP:p.hp,live,steps,damageTaken,kills:p.kills}
+   }""",[k,x,y,keyspec])
+   assert result['steps']>0 and not errors,errors
+   print('FIRST_HUNT_PROBE',dumps({'page':path,'class':k,'route':name,**result}),flush=True)
+   a.close()
+ b.close()
