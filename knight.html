@@ -408,6 +408,7 @@ function dodgeTest(m, zones) {
   }
   say("Perfect evade  \u25C6  Counter ready");
   soundFx(440, 5700, 0.44, 0.28);
+  BellJournal.perfect(m);
 }
 function battleFrame(dt) {
   if (time > bleedUntil) wounds = 0;
@@ -632,7 +633,7 @@ const ArchiveRules = /* @__PURE__ */ (() => {
   return { ARCHIVE, freshArchive, readArchive, advanceArchive, serpentRipples, keeperCast, dangerAt, nearestShelf, resolveArchiveCast };
 })();
 const BriarArt = /* @__PURE__ */ (() => {
-  function drawBriarWolf({ limb, poly, pose, run, stride: stride2, rise, time: time2, elite, reduced: reduced2 }) {
+  function drawBriarWolf({ sunfall = false, limb, poly, pose, run, stride: stride2, rise, time: time2, elite, reduced: reduced2 }) {
     const { arc, coil, rest, hit: hit2, fall, swing: swing2 } = pose, { sin: sin2, cos: cos2, PI, max: max2, min: min2 } = Math;
     const grey = elite ? [139, 102, 71] : [103, 112, 122], saddle = elite ? [83, 49, 37] : [49, 54, 64], belly = [177, 157, 131], dark = [39, 35, 38], rust = elite ? [218, 151, 67] : [148, 75, 57], fang = [236, 217, 179], eye = [255, 132, 63];
     const hip = 32 + rise - 8 * coil - 7 * rest - 22 * fall, shoulder = 36 + rise - 16 * coil - 10 * rest + 5 * hit2 - 27 * fall;
@@ -674,8 +675,8 @@ const BriarArt = /* @__PURE__ */ (() => {
       poly([[s * 4.9, reach + 13, headZ - 5], [s * 5.3, reach + 15, headZ - 6], [s * 4.8, reach + 14, headZ - 8 - jawOpen * 0.55]], fang, 1.08);
       for (let j = 0; j < (reduced2 ? 2 : 4); j++) {
         let y = 21 - j * 8, z = shoulder + 9 + 2 * coil, x = s * (7 + j * 0.7);
-        poly([[x, y, z], [x + s * 6, y - 7, z - 1], [x + s * 3, y - 10, z + 9 - j * 1.6]], j % 2 ? rust : saddle, 1.04);
-        poly([[x, y, z], [x + s * 3, y - 10, z + 9 - j * 1.6], [x - s * 4, y - 7, z - 2]], grey, 0.9);
+        poly([[x, y, z], [x + s * 6, y - 7, z - 1], [x + s * (sunfall ? 6 : 3), y - 10, z + (sunfall ? 15 : 9) - j * 1.6]], j % 2 ? rust : saddle, 1.04);
+        poly([[x, y, z], [x + s * (sunfall ? 6 : 3), y - 10, z + (sunfall ? 15 : 9) - j * 1.6], [x - s * 4, y - 7, z - 2]], grey, 0.9);
       }
     }
     const wave = 7 * sin2(time2 * 3.4 + stride2 * 0.35) * (1 - fall);
@@ -894,6 +895,194 @@ const Resonance = /* @__PURE__ */ (() => {
 function spellCost() {
   return (p.rune === 2 ? 15 : 30) + (p.dawns ? currentSpell().cost : 0);
 }
+const SunfallBell = /* @__PURE__ */ (() => {
+  const id = "sunfall.bell";
+  const reward2 = "sunfall.aftertone";
+  const WEST = 1, EAST = 2, KING = 4, ABBEY = 8;
+  const home2 = { x: 0, y: 0 }, abbey = { x: 0, y: -940 };
+  const sites = [
+    {
+      bit: 16,
+      need: WEST,
+      x: -991,
+      y: 55,
+      name: "Witchwood",
+      hint: "Follow the collar west to the old roots.",
+      ask: "Inside the knot you find a tiny tongue of bronze. Which way did the child want the bell to ring?",
+      choices: ["Toward the gate", "Inward", "Out to sea"],
+      answer: 1,
+      clue: "Read the words inside the iron collar."
+    },
+    {
+      bit: 32,
+      need: EAST,
+      x: 1185,
+      y: -210,
+      name: "Cinder Ridge",
+      hint: "The guard\u2019s orders lead northeast to the slag.",
+      ask: "You find the captain\u2019s seal baked into the slag. Whose tally did the captain order the guards to omit?",
+      choices: ["The dead", "The living", "The guards"],
+      answer: 0,
+      clue: "Find the guard\u2019s order in the sailcloth below."
+    },
+    {
+      bit: 64,
+      need: 48,
+      x: 30,
+      y: 660,
+      name: "The Barrows",
+      hint: "Two prints point south to the burial ground.",
+      ask: "You find the ninth grave. One object can give the nameless dead a voice. What fits the hollow in the bell?",
+      choices: ["The iron collar", "The captain\u2019s seal", "The bronze tongue"],
+      answer: 2,
+      clue: "A tongue was hidden in the roots of Witchwood."
+    }
+  ];
+  const available = (q, t) => (q == null ? void 0 : q.accepted) && !(q.found & t.bit) && (q.found & t.need) === t.need;
+  const near = (c2, t) => Math.hypot(c2.x - t.x, c2.y - t.y) < 125;
+  const riddle = (q, c2) => c2.surface && sites.find((t) => available(q, t) && near(c2, t));
+  const pages = [
+    [0, "Three brass teeth", "A scrap of bell rope hangs from the wolf\u2019s jaw. Three brass inlays point back to Sunfall. Someone filed the same name off each one."],
+    [WEST, "West \u2022 The collar", "Inside the iron collar, a child scratched a bell with no tongue. Two words survive beneath it. \u201CRing inward.\u201D"],
+    [16, "Witchwood \u2022 Bronze", "Roots have grown through the hole in a bronze tongue. A child pushed it deep into the tree to keep it from the king."],
+    [EAST, "East \u2022 The orders", "A strip of sailcloth under the guard\u2019s mail reads \u201CBar the gate. If the bell sounds, count only the living.\u201D A smaller hand has added one more tally."],
+    [32, "Cinder Ridge \u2022 Wax", "The wax seal carries the same thumbprint twice. Once in the wax, once in blood. A small print beside it points south."],
+    [64, "Barrows \u2022 A voice", "The bell shivers against your palm. From an empty grave you hear a door slam, then three slow knocks from the abbey in the north."],
+    [ABBEY, "Frost Abbey \u2022 The lintel", "The stone is worn smooth at a child\u2019s height. You press your ear to the groove. From below the abbey a voice counts the spaces between the blows."],
+    [KING, "North Gate \u2022 The name", "The crown splits along an old weld. Its inner rim bears the missing name. Ilyen, keeper of the bell, aged nine. The king wore the silence he ordered."]
+  ];
+  function read(q, hero2) {
+    if (q === void 0) return;
+    if (!q || Object.keys(q).sort().join() !== "accepted,bound,found,tracking,v" || q.v !== 1 || !Number.isInteger(q.found) || q.found < 0 || q.found > 127 || typeof q.accepted !== "boolean" || !q.accepted && q.found !== 0 || typeof q.bound !== "boolean" || typeof q.tracking !== "boolean" || q.bound && (q.found !== 127 || q.tracking) || sites.some((t) => q.found & t.bit && (q.found & t.need) !== t.need) || q.found & ABBEY && !(q.found & 64) || q.found & KING && !hero2.boss || hero2.kills < 1 + [WEST, EAST, KING].filter((bit) => q.found & bit).length)
+      throw Error("Invalid Sunfall bell record");
+    return { ...q };
+  }
+  function defeat(q, m, surface) {
+    if (!surface || !(m.hp <= 0) || (q == null ? void 0 : q.bound)) return q;
+    if (!q) return m.id === 0 && m.type === 5 ? { v: 1, accepted: false, found: 0, bound: false, tracking: true } : void 0;
+    if (!q.accepted) return q;
+    const bit = m.id === 2 && m.type === 5 && m.elite ? WEST : m.id === 9 && m.type === 2 && m.elite ? EAST : m.id === "king" && m.type === 4 ? KING : 0;
+    return !bit || q.found & bit ? q : { ...q, found: q.found | bit };
+  }
+  function action(q, op, ctx) {
+    if (!q || q.bound || !ctx.surface) return null;
+    if (op === "track") return { ...q, tracking: !q.tracking };
+    if (op === "accept" && !q.accepted && ctx.here) return { ...q, accepted: true, tracking: true };
+    const t = riddle(q, ctx);
+    if (t && op === "answer-" + t.bit + "-" + t.answer) return { ...q, found: q.found | t.bit };
+    if (op === "listen" && q.found & 64 && !(q.found & ABBEY) && Math.hypot(ctx.x, ctx.y + 940) < 150) return { ...q, found: q.found | ABBEY };
+    if (op === "bind" && q.found === 127 && ctx.here) return { ...q, bound: true, tracking: false };
+    return null;
+  }
+  function objective(q, c2) {
+    const beat = (title, hint, point) => ({ title, hint, point });
+    const f = q.found;
+    if (!q.accepted)
+      return beat(c2.here ? "A name filed away" : "Carry the rope home", c2.here ? "Hero \u2192 Journey \u2192 Bell \u2192 Take the oath." : "Gold diamond \u2022 Rest at Sunfall.", home2);
+    const field = (t) => beat(t.name + " \u2022 Trace", near(c2, t) ? "Hero \u2192 Journey \u2192 Bell \u2192 Read the clue." : t.hint, t);
+    if (available(q, sites[0])) return field(sites[0]);
+    for (const [bit, i, title, hint] of [
+      [WEST, 2, "West \u2022 The iron collar", "Hunt the elite wolf. Read its collar in Journey."],
+      [EAST, 9, "East \u2022 The last tally", "Defeat the elite guard southeast of Sunfall."]
+    ]) if (!(f & bit)) return beat(title, hint, c2.enemy(i) || c2.camp(i));
+    const pending = sites.find((t) => available(q, t));
+    if (pending) return field(pending);
+    if (!(f & ABBEY) && !(f & KING) && c2.hunt >= 8 && c2.enemy("king") && Math.hypot(c2.x - c2.enemy("king").x, c2.y - c2.enemy("king").y) < 290)
+      return beat("The Crownless blocks the road", "Step clear of the ring. Strike on recovery.", c2.enemy("king"));
+    if (!(f & ABBEY)) return beat(
+      "Frost Abbey \u2022 Listen",
+      Math.hypot(c2.x, c2.y + 940) < 150 ? "Hero \u2192 Journey \u2192 Bell \u2192 Listen." : "Find the crypt door in the far north.",
+      abbey
+    );
+    if (!(f & KING)) {
+      if (c2.hunt < 8) return beat("Wake the Crownless \u2022 " + c2.hunt + "/8", "Hunt in the Vale. Follow the nearest trail.", c2.prey || home2);
+      return beat("North Gate \u2022 The Crownless", "Leave the warning ring. Strike after the blow.", c2.enemy("king") || { x: 0, y: -266 });
+    }
+    return beat(c2.here ? "Bind the keeper\u2019s gift" : "Sunfall \u2022 Ring inward", c2.here ? "Hero \u2192 Journey \u2192 Bell \u2192 Bind Aftertone." : "Return to the gold compass. Rest inside.", home2);
+  }
+  return { id, reward: reward2, read, defeat, action, objective, pages, riddle, sites };
+})();
+if (typeof module !== "undefined") module.exports = SunfallBell;
+const BellJournal = /* @__PURE__ */ (() => {
+  const surface = () => (p == null ? void 0 : p.vale) && !duel && !crypt() && domain() === 0;
+  function context() {
+    return {
+      surface: surface(),
+      here: here(),
+      x: p.x,
+      y: p.y,
+      kills: p.kills,
+      hunt: p.hunt,
+      camp: (i) => ({ x: camps[i][0], y: camps[i][1] }),
+      enemy: (i) => mobs.find((m) => m.id === i && m.hp > 0),
+      get prey() {
+        let best = null;
+        for (const m of mobs) if (m.hp > 0 && m.home && m.type !== 4 && !m.tidekeeper && (!best || dist(m) < dist(best))) best = m;
+        return best;
+      }
+    };
+  }
+  function beat(base) {
+    const q = p.bell;
+    if (!(q == null ? void 0 : q.tracking) || !surface() || moonNearby() || abyssNear()) return base;
+    if (!q.accepted && base) return base;
+    const b = SunfallBell.objective(q, context());
+    if (b.point && dist(b.point) < 38) b.point = null;
+    if (b.point) b.point = { x: b.point.x, y: b.point.y };
+    return { ...b, bell: true };
+  }
+  function credit(m) {
+    const next = SunfallBell.defeat(p.bell, m, surface());
+    if (next !== p.bell) p.bell = next;
+  }
+  function perfect(m) {
+    var _a;
+    if (!((_a = p.bell) == null ? void 0 : _a.bound) || !surface() || !mobs.includes(m) || !(m.hp > 0) || m.arrival > 0 || dist(m) >= 430 || obstruction(p, m)) return;
+    Resonance.mark(m, true);
+    say("Aftertone \u25C6 " + Resonance.label() + " marked \u2022 or counter");
+  }
+  function change(op) {
+    const next = SunfallBell.action(p.bell, op, context());
+    if (!next) {
+      const t = SunfallBell.riddle(p.bell, context());
+      if (t && op.startsWith("answer-")) journal(t.clue);
+      return false;
+    }
+    const candidate = { ...p, bell: next };
+    try {
+      if (runtimeFault) throw Error();
+      commit(candidate);
+    } catch {
+      journal("Save failed. Your last step is still available. Export before leaving.");
+      return false;
+    }
+    p.bell = next;
+    slots[p.k] = copyHeroData(p);
+    journal();
+    return true;
+  }
+  function card() {
+    const q = p.bell;
+    const detail = !q ? "Find the wolf on the brass road west of Sunfall." : q.bound ? "Aftertone \u2022 Perfect evades mark the attacker" : surface() ? SunfallBell.objective(q, context()).title : "Return to the Vale to continue";
+    return '<div class="quiet" style="margin-bottom:8px"><button style="margin:0;min-height:44px" onclick="BellJournal.journal()">Bell \u2022 The lost keeper</button><p style="margin:4px 0">' + detail + "</p></div>";
+  }
+  function journal(error = "") {
+    const q = p.bell, ctx = context();
+    const next = !q ? "Follow the three brass inlays west of Sunfall. Hunt the Briar Wolf." : q.bound ? "Ilyen answers. Every window in Sunfall lights up, one by one." : !ctx.surface ? "Return to the Vale. The bell waits." : SunfallBell.objective(q, ctx).hint;
+    const unlocked = q ? SunfallBell.pages.filter(([bit]) => !bit || q.found & bit) : [];
+    const choices = [["accept", "Take the oath"], ["listen", "Listen"], ["bind", "Bind Aftertone"], ["track", (q == null ? void 0 : q.tracking) ? "Hide guide" : "Show guide"]];
+    const puzzle = SunfallBell.riddle(q, ctx);
+    if (puzzle) choices.unshift(...puzzle.choices.map((name, i) => ["answer-" + puzzle.bit + "-" + i, name]));
+    const spell = p.k ? "Shatter" : "Sunder";
+    const lesson = "In the Vale, perfectly evade a blow to mark its source. Use " + spell + " within four seconds if ready, or take the normal counter. No pack slot needed.";
+    const current = puzzle ? puzzle.ask : q && !q.accepted && ctx.here ? "Veyra holds out the rope. \u201CSwear you\u2019ll bring back a name, even if it\u2019s the king\u2019s.\u201D" : q && !q.bound && ctx.here && q.found === 127 ? "A ninth stroke is missing. Tie the rope to the gold compass and give Ilyen the last word." : q && !q.bound && SunfallBell.action(q, "listen", ctx) ? "The crypt door hums. Put your ear to the mark before going below." : next;
+    const clues = unlocked.map(([bit, name, s]) => '<details style="border-top:1px solid #554735;padding:10px 0" open><summary style="cursor:pointer;color:#e3c597">' + name + '</summary><div style="margin-top:5px;color:#ddd7ca">' + s + "</div></details>").join("");
+    const buttons = choices.filter(([op]) => op.startsWith("answer-") || SunfallBell.action(q, op, ctx)).map(([op, title]) => '<button style="margin:0;' + (op === "track" ? "" : "grid-column:1/-1;background:linear-gradient(#75422d,#47271c);border-color:#d6a972") + `" onclick="BellJournal.change('` + op + `')">` + title + "</button>").join("");
+    const ticks = SunfallBell.pages.map(([bit], i) => '<path fill="' + (q && (!bit || q.found & bit) ? "#f5cb81" : "#201e20") + '" stroke="#aa8757" d="M' + (36 + i * 24) + ' 8l5 6 -5 6 -5 -6Z"/>').join("");
+    show('<section style="text-align:left;font:14px/1.45 Arial;color:#ddd7ca"><center><small>Sunfall \u2022 ' + unlocked.length + ' / 8 traces</small><h2 style="font:22px Georgia;color:#ffdfaa">The bell that rang inward</h2><svg width="240" height="25" aria-hidden="true" viewBox="0 0 240 25"><path d="M0 14H240" stroke="#876c4b"/>' + ticks + "</svg></center>" + (error ? '<p role="alert">' + error + "</p>" : "") + '<div style="font:italic 16px/1.4 Georgia;color:#ffebc9;margin:6px 0 14px">' + current + '</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + buttons + '<button style="margin:0" onclick="resume()">Resume</button></div><div style="border-left:2px solid #d4aa68;background:#0b101780;padding:10px 12px;margin:14px 0"><b style="color:#f3ca85">' + ((q == null ? void 0 : q.bound) ? "Aftertone \u2022 Bound" : "Earn Aftertone") + "</b><br>" + lesson + "</div>" + clues + "<p>" + ((q == null ? void 0 : q.bound) ? "Try it on the road to Frost Abbey. Beyond the door, clear three chambers. Keep a slot for each cache." : "Elite and boss loot waits in Pack \u2192 Lost loot. Ordinary drops fade in 30 active seconds.") + `</p><button onclick="menu('journey')">Journey</button></section>`);
+  }
+  return { beat, credit, perfect, change, card, journal };
+})();
 const HeroForm = /* @__PURE__ */ (() => {
   function facePanels(mage) {
     let p2 = [];
@@ -3147,8 +3336,9 @@ function decode(raw, k) {
   a.charm ?? (a.charm = 0);
   if (!Array.isArray(a.jobs) || a.jobs.length !== 4 || !a.jobs.every((x) => n(x)) || !n(a.claimed, 15) || !n(a.charm, 4) || a.charm && !(a.claimed & 1 << a.charm - 1)) throw Error("Invalid relics");
   extras(a, n);
+  if ("bell" in a) a.bell = SunfallBell.read(a.bell, a);
   let b = {};
-  for (let t of [...Object.keys(fresh(a.k)), "dawns", "light", "archive", "craft", "ash", "trail", "abyss", "moonwell", "style", "night", "floorLoot", "pack", "worn", "room", "runs", "fallen", "tree", "origin", "skill", "rest", "vale", "intro", "jobs", "claimed", "charm", "trials"]) if (t in a) b[t] = a[t];
+  for (let t of [...Object.keys(fresh(a.k)), "dawns", "light", "archive", "craft", "ash", "trail", "abyss", "moonwell", "style", "night", "floorLoot", "pack", "worn", "room", "runs", "fallen", "tree", "origin", "skill", "rest", "vale", "intro", "jobs", "claimed", "charm", "trials", "bell"]) if (t in a) b[t] = a[t];
   if (b.v === 1 && !("vale" in b)) {
     b.vale = false;
     b.intro = true;
@@ -3524,7 +3714,7 @@ function menu(page = menuPage) {
     ];
   }
   const tabs = [["character", "Character"], ["journey", "Journey"], ["settings", "Settings"]].map(([id, label]) => '<button aria-pressed="' + (menuPage === id) + `" onclick="menu('` + id + `')">` + label + "</button>").join("");
-  show('<section class="pause-root"><header class="pause-head"><div class="pause-kicker">Ashveil \xB7 Paused</div><h2>' + names[p.k] + ' <span style="font-size:.65em;color:#d4b47f">Lv ' + p.l + "</span></h2><p>" + (p.vale ? biome() : regions[zone()]) + " \xB7 " + stance()[0] + " \xB7 " + (p.night ? "Nightfall" : "Hunt") + '</p><div class="pause-stats"><span>Life <b>' + M.ceil(p.hp) + " / " + life() + "</b></span><span>Damage <b>" + power() + "</b></span><span>Gold <b>" + p.gold + "</b></span><span>XP <b>" + p.xp + "/" + need() + '</b></span></div></header><nav class="pause-tabs" aria-label="Hero sections">' + tabs + '</nav><div class="pause-body"><h3>' + title + '</h3><div class="pause-grid">' + cards.join("") + "</div>" + (menuPage === "character" ? '<p class="quiet">Mastery ' + rank() + " \xB7 " + p.skill % 12 + "/12 marks \xB7 " + p.rest + " rested kills</p>" : "") + '</div><footer class="pause-footer"><span>' + (saved ? "Saved in this browser" : "Save paused. Export before leaving.") + '</span><button onclick="resume()">Resume</button></footer></section>');
+  show('<section class="pause-root"><header class="pause-head"><div class="pause-kicker">Ashveil \xB7 Paused</div><h2>' + names[p.k] + ' <span style="font-size:.65em;color:#d4b47f">Lv ' + p.l + "</span></h2><p>" + (p.vale ? biome() : regions[zone()]) + " \xB7 " + stance()[0] + " \xB7 " + (p.night ? "Nightfall" : "Hunt") + '</p><div class="pause-stats"><span>Life <b>' + M.ceil(p.hp) + " / " + life() + "</b></span><span>Damage <b>" + power() + "</b></span><span>Gold <b>" + p.gold + "</b></span><span>XP <b>" + p.xp + "/" + need() + '</b></span></div></header><nav class="pause-tabs" aria-label="Hero sections">' + tabs + '</nav><div class="pause-body"><h3>' + title + "</h3>" + (menuPage === "journey" ? BellJournal.card() : "") + '<div class="pause-grid">' + cards.join("") + "</div>" + (menuPage === "character" ? '<p class="quiet">Mastery ' + rank() + " \xB7 " + p.skill % 12 + "/12 marks \xB7 " + p.rest + " rested kills</p>" : "") + '</div><footer class="pause-footer"><span>' + (saved ? "Saved in this browser" : "Save paused. Export before leaving.") + '</span><button onclick="resume()">Resume</button></footer></section>');
 }
 function progressionMenu() {
   let saved = save();
@@ -3954,7 +4144,7 @@ function hero(m = null) {
       for (const { tone, v } of set) poly(v.map(transform), tones[tone], 1.05);
     };
     for (let s of [-1, 1]) {
-      let u = (phase / (2 * M.PI) + (s < 0 ? 0.5 : 0)) % 1, k = clamp((u - 0.42) / 0.58, 0, 1), lift = sin(k * M.PI) * run2, reach = (u < 0.42 ? 21 - 100 * u : -21 + 42 * ease(k)) * run2 + 5 * s * (1 - run2) + s * motion.brace * 8 * (1 - run2), ankle = [s * (6 + 2 * (1 - run2)), reach - 9 * tuck, 5 + lift * 15 + 10 * tuck], root = [s * 5.5, walk * s * 2, hip], dy = ankle[1] - root[1], dz = ankle[2] - root[2], len = hypot(dy, dz) || 1, bend = M.sqrt(max(4, 23 ** 2 - len * len / 4)), knee = [s * 6, root[1] + dy / 2 - dz * bend / len, hip + dz / 2 + dy * bend / len], toe = [ankle[0] + s, ankle[1] + 9, ankle[2] - 2 - lift * 4];
+      let u = (phase / (2 * M.PI) + (s < 0 ? 0.5 : 0)) % 1, k = clamp((u - 0.42) / 0.58, 0, 1), lift = sin(k * M.PI) ** 2 * run2, reach = (u < 0.42 ? 21 - 100 * u : -21 + 42 * ease(k)) * run2 + 6 * s * (1 - run2), along = (vx * cos(f) + vy * sin(f)) / (hypot(vx, vy) || 1), cross = (vx * sin(f) - vy * cos(f)) / (hypot(vx, vy) || 1), ankle = [s * (6 + 2 * (1 - run2)) + cross * (reach - 6 * s * (1 - run2)), 6 * s * (1 - run2) + along * (reach - 6 * s * (1 - run2)) - 9 * tuck, 5 + lift * 15 + 10 * tuck], root = [s * 5.5 + sin(phase + 0.24) * run2 * 1.55, walk * s * 2 + motion.lead * 0.65, hip], dy = ankle[1] - root[1], dz = ankle[2] - root[2], len = hypot(dy, dz) || 1, bend = M.sqrt(max(4, 23 ** 2 - len * len / 4)), knee = [(ankle[0] + root[0]) / 2, root[1] + dy / 2 - dz * bend / len, hip + dz / 2 + dy * bend / len], toe = [ankle[0] + s, ankle[1] + 9, ankle[2] - 2 - lift * 4];
       limb(root, knee, 5.6, 4.4, leather);
       limb(knee, ankle, 5.1, 3.3, metal);
       limb(mix(knee, ankle, 0.16), mix(knee, ankle, 0.26), 5.4, 5, trim);
@@ -4014,7 +4204,7 @@ function hero(m = null) {
         limb([hand[0], hand[1] + 6, hand[2] + 7], [hand[0], hand[1] + 8, hand[2] + 7], 15, 11, metal);
       }
       if (s < 0 && !twins()) continue;
-      let arc = 0.84 + 1.51 * sweep - 0.84 * drive, pitch = mage ? 1.38 - 0.64 * drive : 0.58 + 0.13 * walk + 0.37 * sweep - 0.4 * drive, at = (d, w = 0, v = 0) => [hand[0] + d * cos(pitch) * sin(arc) + w * cos(arc), hand[1] + d * cos(pitch) * cos(arc) - w * sin(arc), hand[2] + d * sin(pitch) + v], L = twins() ? 42 : 59 + min(9, bonus(0));
+      let arc = 0.84 + 1.51 * sweep - 0.84 * drive - (mage ? 0 : side * 0.45 * sin(M.PI * ease((progress - 0.36) / 0.42))), pitch = mage ? 1.38 - 0.64 * drive : 0.58 + 0.13 * walk + 0.37 * sweep - 0.4 * drive, at = (d, w = 0, v = 0) => [hand[0] + d * cos(pitch) * sin(arc) + w * cos(arc), hand[1] + d * cos(pitch) * cos(arc) - w * sin(arc), hand[2] + d * sin(pitch) + v], L = twins() ? 42 : 59 + min(9, bonus(0));
       if (relicBound()) limb([hand[0], hand[1] + 1, hand[2] + 3], [hand[0], hand[1] + 1, hand[2] + 10], 3.6, 0, [238, 205, 104]);
       if (gun()) {
         limb(hand, [hand[0], hand[1] + 32, hand[2] + 7], 5, 4, metal);
@@ -4283,9 +4473,9 @@ function hero(m = null) {
       limb([0, lean, 85 + z], [0, lean - 9, 102 + z], 4, 0, edge);
     }
   } else if (huntFoe(m) && m.type === 5) {
-    BriarArt.drawBriarWolf({ limb, poly, pose, run, stride: t, rise, time, elite: !!m.elite, reduced });
+    BriarArt.drawBriarWolf({ sunfall: sunfallArt(m), limb, poly, pose, run, stride: t, rise, time, elite: !!m.elite, reduced });
   } else if (huntFoe(m) && m.type === 2) {
-    const { coil, swing: swing2, rest, hit: hit2, fall, u } = pose, bash = ((_a = m.cast) == null ? void 0 : _a.bash) || rest && m.lastBash, brace = bash ? coil : 0, drive = bash ? u + rest : 0, cut = bash ? 0 : swing2, windup = bash ? 0 : coil, z = rise - 9 * brace - 5 * drive - 32 * fall, lean = 4 + run * 6 + drive * 10 + cut * 7 - hit2 * 11 - 19 * fall, plate = m.hit > 0 ? [212, 182, 145] : [81, 87, 100], edge = m.elite ? [249, 180, 75] : [193, 158, 106], mail = [37, 35, 41], sash = [133, 34, 24], steel = [174, 186, 199], rune = brace || drive ? [96, 231, 255] : [230, 102, 43];
+    const { coil, swing: swing2, rest, hit: hit2, fall, u } = pose, bash = ((_a = m.cast) == null ? void 0 : _a.bash) || rest && m.lastBash, brace = bash ? coil : 0, drive = bash ? u + rest : 0, cut = bash ? 0 : swing2, windup = bash ? 0 : coil, z = rise - 9 * brace - 5 * drive - 32 * fall, lean = 4 + run * 6 + drive * 10 + cut * 7 - hit2 * 11 - 19 * fall, broad = sunfallArt(m) ? 1 : 0, plate = m.hit > 0 ? [212, 182, 145] : [81, 87, 100], edge = m.elite ? [249, 180, 75] : [193, 158, 106], mail = [37, 35, 41], sash = [133, 34, 24], steel = [174, 186, 199], rune = brace || drive ? [96, 231, 255] : [230, 102, 43];
     for (let s of [-1, 1]) {
       const step2 = s * cos(t) * run, lift = max(0, s * sin(t)) * run, x2 = s * (10 + fall * 5), toe = [x2, 12 * step2 - s * (6 + 6 * brace), 5 + 10 * lift], knee = [x2, 9 + step2 * 7 + brace * 8 + fall * 9, 24 + z * 0.48 + 5 * lift];
       limb([s * 8, 0, 43 + z], knee, 8, 6, mail);
@@ -4294,8 +4484,8 @@ function hero(m = null) {
       limb(toe, [x2, toe[1] + 10, toe[2] - 1], 5, 4, mail);
       limb([s * 8, 1, 45 + z], [s * 13, 3, 29 + z], 6, 8, plate);
       limb([s * 14, lean, 61 + z], [s * 20, lean, 62 + z], 11, 9, plate);
-      limb([s * 19, lean, 62 + z], [s * 22, lean, 62 + z], 10, 9, edge);
-      limb([s * 16, lean, 66 + z], [s * 21, lean - 5, 78 + z], 4, 0, steel);
+      limb([s * 19, lean, 62 + z], [s * (22 + 6 * broad), lean, 62 + z], 10, 9, edge);
+      limb([s * 16, lean, 66 + z], [s * (21 + 9 * broad), lean - 5, 78 + z + 4 * broad], 4 + broad, 0, steel);
     }
     limb([0, 0, 35 + z], [0, lean, 63 + z], 10, 16, plate, 0.83);
     limb([0, 0, 39 + z], [0, 0, 45 + z], 13, 13, mail);
@@ -4328,6 +4518,7 @@ function hero(m = null) {
     limb([hand[0] - 7, hand[1], hand[2]], [hand[0] + 7, hand[1], hand[2] + 0.1], 2, 2, edge);
   } else if (huntFoe(m) && m.type === 3) {
     const { coil, swing: swing2, hit: hit2, fall } = pose, veil = [61, 37, 91], silk = [103, 53, 135], gold = m.elite ? [255, 192, 75] : [177, 136, 99], bone = [220, 195, 170], voidCol = [25, 17, 36], fire = [216, 112, 255], white = [255, 228, 255], z = rise + coil * 8 - swing2 * 10 - 51 * fall, lean = 6 + run * 8 + swing2 * 10 - hit2 * 10;
+    const crown = sunfallArt(m) ? 6 : 0;
     limb([0, 0, 39 + z], [0, lean, 63 + z], 9, 13, veil);
     limb([0, 0, 45 + z], [0, 0, 48 + z], 11, 11, gold);
     for (let j = 0; j < 10; j++) {
@@ -4342,8 +4533,8 @@ function hero(m = null) {
     limb([0, lean + 14, 64 + z], [0, lean + 15, 74 + z], 1, 3, fire);
     if (!reduced) for (let s of [-1, 1]) poly([[s * 2, lean + 15, 71 + z], [s * 7, lean + 12, 74 + z], [s * 5, lean + 13, 66 + z]], bone);
     for (let s of [-1, 1]) {
-      limb([s * 8, lean, 75 + z], [s * 18, lean - 3, 89 + z], 4, 2, gold);
-      limb([s * 18, lean - 3, 89 + z], [s * 14, lean, 99 + z], 2, 0, bone);
+      limb([s * 8, lean, 75 + z], [s * (18 + crown), lean - 3, 89 + z], 4, 2, gold);
+      limb([s * (18 + crown), lean - 3, 89 + z], [s * 14, lean, 99 + z + crown], 2, 0, crown ? fire : bone);
       let elbow = [s * (22 + 7 * coil), lean + 2, 45 + z + 22 * coil], palm = [s * (29 + 9 * coil - 21 * swing2 + 8 * fall), lean + 14 + 19 * swing2, 53 + z + 33 * coil - 7 * swing2 - 8 * hit2];
       limb([s * 11, lean, 60 + z], elbow, 8, 6, veil);
       limb(elbow, palm, 7, 3, silk);
@@ -4879,6 +5070,7 @@ function reward(m, boss) {
   if (rank() > before) say((p.k ? "Frost" : "Blade") + " mastery " + rank() + " \u25C6 +3 damage");
   effect({ x: m.x, y: m.y + 64 }, 0, "#ffe499", 1.45, "+" + earned2 + " XP   +" + gold + " G" + (bonus2 ? "  Rested" : ""));
   gain(earned2);
+  BellJournal.credit(m);
 }
 function strike() {
   var _a;
@@ -5332,6 +5524,36 @@ function overlay() {
     g.restore();
   }
 }
+function sunfallArt(m) {
+  return p.vale && !duel && !crypt() && !m.divine && !m.trial && hypot(m.x + 160, m.y + 75) < 420;
+}
+function roadLight() {
+  if (!sunfallArt(p)) return;
+  const fade = clamp((420 - hypot(p.x + 160, p.y + 75)) / 130, 0, 1);
+  g.save();
+  g.globalAlpha = fade;
+  for (let i = 0; i < 3; i++) {
+    const x = -320 + i * 116, y = -190 + i * 47, [u, v] = place(x, y, 2);
+    glow(u, v, 84 * Z, "#ffc37425");
+    const lamp = g.createLinearGradient(u - 92, v - 185, u, v);
+    lamp.addColorStop(0, "#ffe7ae00");
+    lamp.addColorStop(1, "#ffd59013");
+    g.fillStyle = lamp;
+    g.beginPath();
+    g.moveTo(u - 92, v - 185);
+    g.lineTo(u - 53, v - 185);
+    g.lineTo(u + 53, v);
+    g.lineTo(u - 15, v);
+    g.fill();
+    if (!reduced) for (let j = 0; j < 7; j++) {
+      const age = (time * 0.21 + j * 0.381 + i * 0.17) % 1;
+      g.globalAlpha = fade * sin(age * M.PI) * 0.64;
+      circle(...place(x + 44 * sin(j * 5 + i + age), y + 31 * cos(j * 3), age * 72), 1.15, "#ffdf9e");
+    }
+    g.globalAlpha = fade;
+  }
+  g.restore();
+}
 function openingRoad() {
   return p.vale && !duel && !crypt() && !p.boss && p.kills <= 1 && p.l <= 2 && !p.night && p.x >= -300 && p.x <= 60 && p.y >= -180 && p.y <= 100;
 }
@@ -5471,8 +5693,11 @@ function firstHunt() {
   if (dist(wolf) < 180) return { title: "Hunt the Briar Wolf", hint: touch ? "Tap the wolf or hold your attack." : "Click the wolf or hold J to attack.", point: wolf };
   return { title: "Follow the old road", hint: touch ? "Use the stick or tap the ground." : "Use WASD or click the ground.", point: wolf };
 }
+function journeyBeat() {
+  return BellJournal.beat(firstHunt());
+}
 function firstHuntMarker() {
-  let beat = firstHunt();
+  let beat = journeyBeat();
   if (!beat || !beat.point || beat.point.cast || beat.point.a) return;
   let [x, y] = place(beat.point.x, beat.point.y, 5), edge = x < 36 || x > W - 36 || y < 100 || y > H - 130;
   x = clamp(x, 26, W - 26);
@@ -5537,11 +5762,11 @@ function hudText() {
   if (chill > 0) goal.innerHTML += "<br>\u2744 Chilled";
   if (p.night && !duel) goal.innerHTML += wounds ? '<br><b style="color:#ff9771">Wounds +' + 25 * wounds + "% \xB7 " + M.ceil(bleedUntil - time) + "s</b>" : "<br>\u25C6 Nightfall";
   if (duel) goal.innerHTML = "Trial " + duel.n + "<br>" + (((_a = focus == null ? void 0 : focus.cast) == null ? void 0 : _a.label) || "Watch the ground");
-  let opening = firstHunt();
+  let opening = journeyBeat();
   hud.classList.toggle("opening", !!opening);
   goal.classList.toggle("first-hunt", !!opening);
   orders.classList.toggle("first-hunt-link", !!opening);
-  if (opening) goal.innerHTML = "<small>First hunt \xB7 Sunfall</small><b>" + opening.title + "</b><span>" + opening.hint + "</span>" + (gun() ? "<span>Rounds " + (combo > 0 && combo % 3 === 0 && cd[3] > 0 ? "Reloading" : "\u25C6".repeat(3 - combo % 3) + "\u25C7".repeat(combo % 3)) + "</span>" : "");
+  if (opening) goal.innerHTML = "<small>" + (opening.bell ? "Sunfall \u2022 The lost keeper" : "First hunt \xB7 Sunfall") + "</small><b>" + opening.title + "</b><span>" + opening.hint + "</span>" + (gun() ? "<span>Rounds " + (combo > 0 && combo % 3 === 0 && cd[3] > 0 ? "Reloading" : "\u25C6".repeat(3 - combo % 3) + "\u25C7".repeat(combo % 3)) + "</span>" : "");
   jobtext.textContent = jobs.some((_, i) => ready(i)) ? "\u25C6 Forge now" : p.charm ? jobs[p.charm - 1][3] : "Contracts";
   bag.textContent = "\u2630 Hero" + (points() + unspent() ? " +" + (points() + unspent()) : "");
   GateHunt.update();
@@ -6608,6 +6833,13 @@ function draw() {
       g.fillRect(X - A, Y - B, A * 2, B * 2);
       g.fillStyle = colors[zone()] + "38";
       g.fillRect(X - A, Y - B, A * 2, B * 2);
+      if (sunfallArt(p)) for (let i = 0; i < 26; i++) {
+        const x = -66 - i * 10, y = x * 0.52 + 9 * sin(i * 0.55);
+        g.fillStyle = i % 2 ? "#a7a19935" : "#baa77f36";
+        g.beginPath();
+        g.ellipse(x, y, 7 + i % 5, 4 + i % 4, 0.4, 0, 6.29);
+        g.fill();
+      }
     }
     let arr = [p, ...mobs.filter((m) => m.hp > 0 && M.abs(m.x - X) < A + 80 && m.y - Y < B + 160 && m.y - Y > -B - 48)];
     p.type = p.k;
@@ -6736,6 +6968,7 @@ function draw() {
     g.stroke();
     g.restore();
   }
+  roadLight();
   saltArt();
   Resonance.paint();
   warnings();

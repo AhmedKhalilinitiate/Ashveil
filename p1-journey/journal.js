@@ -15,7 +15,7 @@ const BellJournal = (() => {
   function beat(base){
     const q=p.bell
     if(!q?.tracking || !surface() || moonNearby() || abyssNear()) return base
-    if(!q.accepted && base?.point?.a && !here()) return base
+    if(!q.accepted && base) return base
     const b=SunfallBell.objective(q,context())
     // Keep live attackers out of the marker interface.
     if(b.point && dist(b.point)<38) b.point=null
@@ -58,7 +58,7 @@ const BellJournal = (() => {
     const detail=!q?'Find the wolf on the brass road west of Sunfall.':
       q.bound?'Aftertone • Perfect evades mark the attacker':
       surface()?SunfallBell.objective(q,context()).title:'Return to the Vale to continue'
-    return menuCard('Bell • The lost keeper',detail,'BellJournal.journal()')
+    return '<div class="quiet" style="margin-bottom:8px"><button style="margin:0;min-height:44px" onclick="BellJournal.journal()">Bell • The lost keeper</button><p style="margin:4px 0">'+detail+'</p></div>'
   }
   function journal(error=''){
     const q=p.bell, ctx=context()

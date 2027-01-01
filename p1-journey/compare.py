@@ -40,7 +40,7 @@ def trace(b,candidate):
         a.get_by_role('button',name='Take the oath').tap()
         a.get_by_role('button',name='Resume').tap()
         j('tick(1)')
-        assert j('p.bell.accepted && firstHunt().title.includes("West")')
+        assert j('p.bell.accepted && journeyBeat().title.includes("West")')
     assert not errors,errors
     a.close()
     return state

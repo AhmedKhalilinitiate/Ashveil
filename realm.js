@@ -54,6 +54,17 @@ floorMesh.material.onBeforeCompile=shader=>{
  vec3 stone=diffuseColor.rgb;
  vec3 ice=mix(stone,stone*vec3(1.08,1.18,1.34)+vec3(.035,.055,.075),frost*.52);
  diffuseColor.rgb=mix(mix(ice,stone*vec3(1.19,.87,.67),heat*.43),forest*1.45,vegetation*.84);
+ // Worn quarry flags on the northwest approach. Warp the seams with
+ // existing moss detail so the path erodes into the forest floor.
+ float approach=1.-smoothstep(90.,235.,length(p-vec2(-190.,-93.)));
+ vec2 course=vec2(dot(p,vec2(.894,.447)),dot(p,vec2(-.447,.894)));
+ float track=approach*(1.-smoothstep(22.,56.,abs(course.y)+edge*21.));
+ vec2 tileUV=course/vec2(53.,29.)+vec2(edge*.23,edge*.15);
+ tileUV.x+=.5*mod(floor(tileUV.y),2.);
+ vec2 joint=abs(fract(tileUV)-.5);
+ float cut=1.-smoothstep(.40,.50,max(joint.x,joint.y));
+ vec3 flag=stone*vec3(1.26,1.17,1.02)+vec3(.034,.027,.016);
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(forest*.78,flag,cut),track*.68);
  float pool=sin(.022*p.x+edge*7.)+sin(.039*p.y+.4*sin(.04*p.x));
  vec3 brine=mix(vec3(.014,.07,.105),vec3(.08,.29,.30),smoothstep(-1.5,1.8,pool));
  diffuseColor.rgb=mix(diffuseColor.rgb,brine+stone*.49+vec3(.14,.23,.22)*(1.-smoothstep(.01,.09,abs(pool-.48))),salt*.9);
@@ -616,6 +627,11 @@ function begin(){
  sky.groundColor.setHex(0x65595b).lerp(hearthGround,hearth)
  scene.fog.color.setHex(0x364756).lerp(hearthFog,hearth)
  if(!p.night){sun.color.lerp(hearthWarm,hearth*.25);sky.color.lerp(hearthSky,hearth*.35)}
+ if(!p.night&&!duel){
+  const road=clamp(1-hypot(cx+170,cy+84)/340,0,1)
+  sun.color.r+=.21*road;sky.color.b+=.16*road
+  torch.intensity+=road*(980+weaponBeat(swing).force*1450)
+ }
  if(p.night){sun.color.multiplyScalar(.69);sky.color.setRGB(.52,.46,.9)}
  }else {sky.color.setHex(0xc6defd);sky.groundColor.setHex(0x65595b);scene.fog.color.setHex(0x364756)}
  count=0

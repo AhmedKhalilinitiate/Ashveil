@@ -1,0 +1,46 @@
+name: P1 integrated journey
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node p1-journey/rules.test.cjs
+      - run: pip install playwright pillow
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Integrated journey, real menu, saves and loot
+        run: python p1-journey/browser_test.py
+      - name: Full fresh route
+        run: python p1-journey/route.py
+      - name: Matched baseline inputs and old save import
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p /tmp/b1-base
+          git show "$BASE:index.html" > /tmp/b1-base/index.html
+          git show "$BASE:knight.html" > /tmp/b1-base/knight.html
+          ASHVEIL_BASELINE=/tmp/b1-base python p1-journey/compare.py
+      - name: Aftertone combat parity
+        run: python p1-journey/aftertone_matrix.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-journey-frames
+          path: p1-journey/*.jpg

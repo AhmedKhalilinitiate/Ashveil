@@ -1,6 +1,6 @@
 # The Bell That Rang Inward
 
-Lane B1 draft for [#18](https://github.com/AhmedKhalilinitiate/Ashveil/issues/18). Tested against Combat Contact c784a47139047925122d6cf9cff67b6b51caf17a. This folder is an isolated playable contract. Neither production page loads it.
+Lane B1 draft for [#18](https://github.com/AhmedKhalilinitiate/Ashveil/issues/18). Tested against Combat Contact c784a47139047925122d6cf9cff67b6b51caf17a. The original fixture is retained only for history. This integration directly embeds bell.js and journal.js, not fixture.js, in both generated pages.
 
 ## Follow the keeper
 
@@ -27,13 +27,13 @@ python p1-journey/play.py
 
 The interactive last command needs a display. Add --classic for Classic. The temporary browser uses a private origin, normal input, real frame loop and regular game randomness. Closing it discards the test slot. Use test copies only. The current production decoder drops unknown fields. Never move a preview save back into production.
 
-The test harness reads the two original HTML files and attaches adapters only in the disposable response before slot loading. It verifies upstream Git blob IDs and never writes generated pages. The comparison script refreshes the three evidence images here. Baseline and candidate have identical 390 × 844 touch inputs and fixed 20 ms steps.
+The test harness reads integrated generated pages directly. For paired comparisons set ASHVEIL_BASELINE to a separate checkout of reviewed main; both origins are disposable. The comparison script refreshes the three evidence images here. Baseline and candidate have identical 390 × 844 touch inputs and fixed 20 ms steps.
 
 | Baseline after pickup and return | Candidate at the same instant | Candidate oath |
 |---|---|---|
 | ![Prior sanctuary](before.jpg) | ![Rope objective](after.jpg) | ![Oath and first clue](oath.jpg) |
 
-## Results and limits
+## Isolated contract baseline results and limits
 
 - Rules passed all six elite and king permutations, invalid state and wrong-domain rejection, site boundaries, replay and early binding attempts.
 - WebGL and Classic passed on both classes in index.html. The direct knight.html is Classic by design and also passed. These are software-browser fixtures. The deterministic browser tests use forced positions and lethal hits to isolate events, actual journal taps/clicks, and actual JSON download, reload and file input. Quota failure and a stale writer cannot grant the effect. A malformed import leaves the current hero intact. Checked a full pack, owned God weapon, completed Moonwell, relics, boss drops, paused ordinary timer and expiry past 30 active seconds. Elite, boss, Legendary, Unique and untimed legacy drops survived.
@@ -41,7 +41,7 @@ The test harness reads the two original HTML files and attaches adapters only in
 - Fresh Classic controller simulation used normal movement targets, spell, flask, combat, boss AI and healing. No position edits or forced damage. Knight reached sanctuary at 72.0 active seconds with 29 kills and two king victories. Frostweaver arrived at 70.1 seconds with 21 kills and one king victory. Both bound once and recovered to full life. This is an optimized path with instant answers and no reading time. Human 10–15 minute pacing remains unverified. Measure first objective, correct clue without hint, boss cue, reward comprehension and return with C1 before changing pacing. Do not gate progress with idle timers.
 - Unverified gates include physical devices, five uncoached players, integration against A1, exact integrated workflows and Pages. No production release requested.
 
-## Handoff after A1
+## Historical handoff after A1
 
 1. C verifies A1 merge, Pages and live smoke. Refresh main, register ownership for shared sources and outputs on #18, then recheck IDs against the new map. For deliberate pre-integration rehearsal only, REVIEW_NEW_BASE=1 prints the new blob IDs without enforcing the old pins. Refresh pins after review.
 2. Include bell.js and journal.js before slot loading. Move the fixture adapters into direct hooks. Validate optional bell with SunfallBell.read in decode and keep it in the v2 whitelist. Do not default missing fields or infer credit from lifetime kills. Call credit after base reward and before the kill save, perfect only in the accepted dodge branch, beat around first-hunt guidance, and card in Journey. Preserve the other quest priorities. Do not ship fixture.js.

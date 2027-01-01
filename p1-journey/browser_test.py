@@ -5,22 +5,17 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
 BASE = Path(os.environ.get('ASHVEIL_ROOT',ROOT.parent))
-BLOBS={'index.html':'8cce63383a606a44ef6a453639ffb5b687315f0e',
-       'knight.html':'c5ad293541ff8ff1e875c086c782f1ca401f8d29'}
-
-def attach(page, name, classic, candidate=True, scripted=True):
-    raw=(BASE/name).read_bytes()
+def attach(page,name,classic,candidate=True,scripted=True):
+    directory=BASE if candidate else Path(os.environ['ASHVEIL_BASELINE'])
+    raw=(directory/name).read_bytes()
     digest=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
-    print('source',name,digest,flush=True)
-    if os.getenv("REVIEW_NEW_BASE")!="1":
-        assert digest==BLOBS[name], 'refresh fixture against reviewed base'
+    print('integrated source' if candidate else 'baseline source',name,digest,flush=True)
     html=raw.decode()
-    start=html.index('\nloadSlots();')
-    hooks='\n'.join((ROOT/file).read_text() for file in ('bell.js','journal.js','fixture.js'))
-    # This disposable response exists only in the isolated Playwright context.
+    if candidate:
+        assert 'const BellJournal' in html and 'TEST ONLY. Attach' not in html
     def serve(route):
         if route.request.resource_type=='document':
-            route.fulfill(content_type='text/html; charset=utf-8',body=html if not candidate else html[:start]+'\n'+hooks+html[start:])
+            route.fulfill(content_type='text/html; charset=utf-8',body=html)
         else:
             route.abort()
     page.route('**/*',serve)
@@ -67,7 +62,7 @@ def run(b,name,k,classic):
     journal()
     click('Take the oath')
     click('Resume')
-    assert j('firstHunt().title.includes("West")')
+    assert j('journeyBeat().title.includes("West")')
     j('killAt(2);killAt(9)')
     for x,y,wrong,right in [(-991,55,'Out to sea','Inward'),(1185,-210,'The guards','The dead'),(30,660,'The iron collar','The bronze tongue')]:
         j(f'warpTo({x},{y})')
@@ -79,13 +74,13 @@ def run(b,name,k,classic):
         click(right)
         click('Resume')
     j('warpTo(0,-940)')
-    assert j('p.bell.found===115 && firstHunt().hint.includes("Listen")')
+    assert j('p.bell.found===115 && journeyBeat().hint.includes("Listen")')
     journal()
     click('Listen')
     click('Resume')
-    assert j('p.bell.found===123 && firstHunt().title.includes("3/8")')
+    assert j('p.bell.found===123 && journeyBeat().title.includes("3/8")')
     j('warpTo(0,0);[1,3,4,5,6].forEach(killAt);world();hudText()')
-    assert j('firstHunt().title.includes("Crownless")')
+    assert j('journeyBeat().title.includes("Crownless")')
     j('killAt("king");warpTo(0,-266)')
     assert j('p.boss===1 && p.bell.found===127 && !BellJournal.change("bind")')
     assert j('p.floorLoot.filter(d=>d.seconds===undefined).length>=3')
