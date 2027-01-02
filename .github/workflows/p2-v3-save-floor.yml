@@ -1,0 +1,33 @@
+name: P2 v3 save compatibility floor
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: |
+          mkdir -p /tmp/v3-base
+          git show 86f0246015a49815b13a61f9cebc0f79dbaab426:index.html > /tmp/v3-base/index.html
+          git show 86f0246015a49815b13a61f9cebc0f79dbaab426:knight.html > /tmp/v3-base/knight.html
+          V3_BASE=/tmp/v3-base python v3_save_floor_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-save-evidence
+          path: /tmp/ashveil-v3-evidence/

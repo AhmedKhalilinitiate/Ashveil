@@ -347,8 +347,8 @@ function battlePaint(){
 }
 function fresh(k){return {v:1,k,x:0,y:0,seed:floor(random()*1e6),hp:k?100:150,mp:100,l:1,xp:0,gold:0,kills:0,boss:0,hunt:0,flask:3,t:[0,0,0],gear:[0,0,0],rune:0,dead:[]}}
 function valid(a){let b=fresh(0),num=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e9
-return a&&[1,2].includes(a.v)&&[0,1].includes(a.k)&&['x','y','hp','mp'].every(k=>Number.isFinite(a[k])&&M.abs(a[k])<1e12)&&a.hp>0&&a.mp>=0&&a.mp<=100&&['seed','l','xp','gold','kills','boss','hunt','flask','rune'].every(k=>num(a[k]))&&a.l>0&&a.rune<=2&&a.flask<=3&&['t','gear','dead'].every(k=>Array.isArray(a[k]))&&[a.gear,a.t].every(r=>r.length===3&&r.every(num))&&a.t.reduce((s,n)=>s+n,0)<a.l&&a.dead.length<=300&&a.dead.every(s=>typeof s==='string'&&s.length<60)}
-// Keep v1 slots untouched. v2 stores only persistent character data.
+return a&&[1,2,3].includes(a.v)&&[0,1].includes(a.k)&&['x','y','hp','mp'].every(k=>Number.isFinite(a[k])&&M.abs(a[k])<1e12)&&a.hp>0&&a.mp>=0&&a.mp<=100&&['seed','l','xp','gold','kills','boss','hunt','flask','rune'].every(k=>num(a[k]))&&a.l>0&&a.rune<=2&&a.flask<=3&&['t','gear','dead'].every(k=>Array.isArray(a[k]))&&[a.gear,a.t].every(r=>r.length===3&&r.every(num))&&a.t.reduce((s,n)=>s+n,0)<a.l&&a.dead.length<=300&&a.dead.every(s=>typeof s==='string'&&s.length<60)}
+// Keep v1 slots untouched. v2/v3 share the existing active slot and CAS guard.
 const active=k=>'ashveil.2.'+k,previous=k=>active(k)+'.previous',prefix='ashveil.archive.',seen=[],blocked=[],failures=[]
 let records=[],busy=false
 const dawn=()=>p?.room===4
@@ -954,25 +954,43 @@ function extras(a,n){
  if(!a.room)a.origin=null
 }
 
+// Stage A: stable persisted IDs, independent of the arsenal's display order.
+const specializationIds=[['longsword','twin-sabers','sword-shield','ember-pistol'],['frost-staff','twin-wands','glacial-lance']]
+function readSpecializations(a){
+ const has=Object.prototype.hasOwnProperty.call(a,'specializations')
+ if(a.v!==3){if(has)throw Error('Specializations require save version 3');return}
+ const record=a.specializations,plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
+ if(a.skill>=1e9||!has||!plain(record)||Object.keys(record).length!==2||record.schema!==1||!plain(record.choices))throw Error('Invalid specialization record')
+ const ids=specializationIds[a.k],choices=record.choices
+ if(Object.keys(choices).length!==ids.length||!ids.every(id=>Object.prototype.hasOwnProperty.call(choices,id)&&[0,1,2].includes(choices[id])))throw Error('Invalid specialization choices')
+ if(ids.some(id=>choices[id]!==0)&&(a.l<2||a.skill<24))throw Error('Specialization before mastery')
+ return {schema:1,choices:Object.fromEntries(ids.map(id=>[id,choices[id]]))}
+}
 function decode(raw,k){
  if(typeof raw!=='string'||raw.length>100000)throw Error('Invalid save size')
  let a=JSON.parse(raw)
  if(!valid(a)||(k!=null&&a.k!==k))throw Error('Unsupported or damaged save')
  let n=(x,max=1e9)=>Number.isSafeInteger(x)&&x>=0&&x<=max
- if(a.v===2&&['skill','rest','vale','intro','jobs','claimed','charm'].some(t=>!(t in a)))throw Error('Incomplete save')
+ if(a.v>=2&&['skill','rest','vale','intro','jobs','claimed','charm'].some(t=>!(t in a)))throw Error('Incomplete save')
  if(('skill'in a&&!n(a.skill))||('rest'in a&&!n(a.rest,6))||['vale','intro'].some(t=>t in a&&typeof a[t]!=='boolean'))throw Error('Invalid progression')
  if('trials'in a&&!n(a.trials))throw Error('Invalid trial count');a.trials??=0
  a.jobs??=[0,0,0,0];a.claimed??=0;a.charm??=0
  if(!Array.isArray(a.jobs)||a.jobs.length!==4||!a.jobs.every(x=>n(x))||!n(a.claimed,15)||!n(a.charm,4)||(a.charm&&!(a.claimed&(1<<(a.charm-1)))))throw Error('Invalid relics')
  extras(a,n)
  if("bell" in a)a.bell=SunfallBell.read(a.bell,a)
+ let spec=readSpecializations(a)
  let b={}
  for(let t of [...Object.keys(fresh(a.k)),'dawns','light','archive','craft','ash','trail','abyss','moonwell','style','night','floorLoot','pack','worn','room','runs','fallen','tree','origin','skill','rest','vale','intro','jobs','claimed','charm','trials','bell'])if(t in a)b[t]=a[t]
+ if(a.v===3){b.specializations=spec;if(Object.keys(a).some(t=>!Object.prototype.hasOwnProperty.call(b,t)))throw Error('Unknown version 3 save field')}
  if(b.v===1&&!('vale'in b)){b.vale=false;b.intro=true}
- b.v=2;b.skill??=0;b.rest??=0;b.vale??=true;b.intro??=true
+ b.v=b.v===3?3:2;b.skill??=0;b.rest??=0;b.vale??=true;b.intro??=true
  return b
 }
-function encode(a){return JSON.stringify(decode(JSON.stringify(a)))}
+function encode(a){
+ // Classic rendering sets the transient hero sprite type; it is never save data.
+ if(a.v===3){const {type,...persistent}=a;return JSON.stringify(decode(JSON.stringify(persistent)))}
+ return JSON.stringify(decode(JSON.stringify(a)))
+}
 function writeChecked(k,raw){
  localStorage.setItem(k,raw)
  if(localStorage.getItem(k)!==raw)throw Error('Storage check failed')
@@ -998,7 +1016,7 @@ function commit(a){
  let k=a.k,raw=encode(a),old=localStorage.getItem(active(k))
  if(old!==seen[k])throw Error('Another tab changed this hero. Export your current progress and reload.')
  if(old===raw)return
- if(old!==null){decode(old,k);writeChecked(previous(k),old)}
+ if(old!==null){if(decode(old,k).v===3&&a.v!==3)throw Error('Cannot downgrade a version 3 hero');writeChecked(previous(k),old)}
  writeChecked(active(k),raw);seen[k]=raw
 }
 function snapshot(){return duel?{...p,...duel.home}:p}
@@ -1025,6 +1043,9 @@ function restore(raw,fromFile=false){
  if(p&&!save())throw Error()
  let old=localStorage.getItem(active(k)),legacy=localStorage.getItem(key(k))
  if(old!==seen[k])throw Error()
+ // Existing v3 progress may only be replaced by another v3 save, not an old-format file.
+ // Damaged/unsupported originals still use the existing archive-and-confirm recovery.
+ if(old!==null&&a.v!==3){let current;try{current=decode(old,k)}catch{}if(current?.v===3){alert('This hero uses save version 3. Import a version 3 backup to preserve its format; use Save vault to download your current copy.');return}}
  if(old!==null||legacy!==null||slots[k]){
  if(!confirm('Activate '+names[k]+' level '+a.l+'? Your previous save will remain in Save vault.'))return
  }
@@ -1060,7 +1081,7 @@ function vault(){
  }
  }catch{alert('Storage unavailable. Export your hero before leaving.');return}
  show('<h2>Save vault</h2><p>These copies stay in this browser. Download important saves before clearing site data or switching devices.</p><button onclick="file.click()">Import save</button><button onclick="p?menu():resume()">Back</button><hr>'+
- (records.map(({a,caption},i)=>'<div class="record"><small>'+caption+'</small><p>'+(a?names[a.k]+' · Lv '+a.l+' · '+a.kills+' slain · '+a.gold+' gold':'Unreadable or newer format')+'</p><button onclick="exportRaw(records['+i+'].raw,\'backup\')">Download</button>'+(a&&caption!=='Current'?'<button onclick="restore(records['+i+'].raw)">Restore</button>':'')+'</div>').join('')||'<p>No backups yet.</p>'))
+ (records.map(({a,caption},i)=>'<div class="record"><small>'+caption+'</small><p>'+(a?names[a.k]+' · Lv '+a.l+(a.v===3?' · Save v3':'')+' · '+a.kills+' slain · '+a.gold+' gold':'Unreadable or newer format')+'</p><button onclick="exportRaw(records['+i+'].raw,\'backup\')">Download</button>'+(a&&caption!=='Current'?'<button onclick="restore(records['+i+'].raw)">Restore</button>':'')+'</div>').join('')||'<p>No backups yet.</p>'))
 }
 const jobs=[
  [5,3,'Briar wolves · West','Wolfstep','Move 16% faster and evade more often','#79ebbc'],
@@ -2068,7 +2089,7 @@ function saltArt(){
 const titles=['','','Iron Guard','Hexcaller','The Crownless','Briar Wolf','Slag Tusk','Mire Witch','Rimewing'],rank=()=>floor(p.skill/12),here=()=>!duel&&!crypt()&&p.vale&&hypot(p.x,p.y)<111
 let respawn=[],streak=0,chain=0,focus=null,cx=0,cy=0,restTick=0
 function init(){
- fields=[];chill=0;lastRegion="";extras(p,(x,max=1e9)=>Number.isSafeInteger(x)&&x>=0&&x<=max);p.v=2;p.trials??=0;p.jobs??=[0,0,0,0];p.claimed??=0;p.charm??=0;
+ fields=[];chill=0;lastRegion="";extras(p,(x,max=1e9)=>Number.isSafeInteger(x)&&x>=0&&x<=max);p.v=p.v===3?3:2;p.trials??=0;p.jobs??=[0,0,0,0];p.claimed??=0;p.charm??=0;
  p.vale=p.vale!==false;p.skill=Number.isSafeInteger(p.skill)&&p.skill>=0&&p.skill<1e9?p.skill:0
  p.rest=Number.isInteger(p.rest)?clamp(p.rest,0,6):0
  if(p.vale&&(M.abs(p.x)>1550||p.y< -1110||p.y>southEdge+50))p.vale=false

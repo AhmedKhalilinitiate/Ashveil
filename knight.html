@@ -566,7 +566,7 @@ function fresh(k) {
 }
 function valid(a) {
   let b = fresh(0), num = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
-  return a && [1, 2].includes(a.v) && [0, 1].includes(a.k) && ["x", "y", "hp", "mp"].every((k) => Number.isFinite(a[k]) && M.abs(a[k]) < 1e12) && a.hp > 0 && a.mp >= 0 && a.mp <= 100 && ["seed", "l", "xp", "gold", "kills", "boss", "hunt", "flask", "rune"].every((k) => num(a[k])) && a.l > 0 && a.rune <= 2 && a.flask <= 3 && ["t", "gear", "dead"].every((k) => Array.isArray(a[k])) && [a.gear, a.t].every((r) => r.length === 3 && r.every(num)) && a.t.reduce((s, n) => s + n, 0) < a.l && a.dead.length <= 300 && a.dead.every((s) => typeof s === "string" && s.length < 60);
+  return a && [1, 2, 3].includes(a.v) && [0, 1].includes(a.k) && ["x", "y", "hp", "mp"].every((k) => Number.isFinite(a[k]) && M.abs(a[k]) < 1e12) && a.hp > 0 && a.mp >= 0 && a.mp <= 100 && ["seed", "l", "xp", "gold", "kills", "boss", "hunt", "flask", "rune"].every((k) => num(a[k])) && a.l > 0 && a.rune <= 2 && a.flask <= 3 && ["t", "gear", "dead"].every((k) => Array.isArray(a[k])) && [a.gear, a.t].every((r) => r.length === 3 && r.every(num)) && a.t.reduce((s, n) => s + n, 0) < a.l && a.dead.length <= 300 && a.dead.every((s) => typeof s === "string" && s.length < 60);
 }
 const active = (k) => "ashveil.2." + k, previous = (k) => active(k) + ".previous", prefix = "ashveil.archive.", seen = [], blocked = [], failures = [];
 let records = [], busy = false;
@@ -3332,12 +3332,26 @@ function extras(a, n) {
   if (!n(a.room, 11) || a.room === 4 && (![0, 1, 2, 3, 7].includes(a.fallen) || a.fallen === 7 && !a.dawns) || !n(a.runs) || !n(a.fallen, (1 << waves[a.room].length) - 1) || a.room && (!a.vale || !Array.isArray(a.origin) || a.origin.length !== 3 || !a.origin.slice(0, 2).every((v) => Number.isFinite(v) && M.abs(v) < 1e12) || typeof a.origin[2] !== "boolean" || M.abs(a.x) > 360 || M.abs(a.y) > 270)) throw Error("Invalid dungeon progress");
   if (!a.room) a.origin = null;
 }
+const specializationIds = [["longsword", "twin-sabers", "sword-shield", "ember-pistol"], ["frost-staff", "twin-wands", "glacial-lance"]];
+function readSpecializations(a) {
+  const has = Object.prototype.hasOwnProperty.call(a, "specializations");
+  if (a.v !== 3) {
+    if (has) throw Error("Specializations require save version 3");
+    return;
+  }
+  const record = a.specializations, plain = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  if (a.skill >= 1e9 || !has || !plain(record) || Object.keys(record).length !== 2 || record.schema !== 1 || !plain(record.choices)) throw Error("Invalid specialization record");
+  const ids = specializationIds[a.k], choices = record.choices;
+  if (Object.keys(choices).length !== ids.length || !ids.every((id) => Object.prototype.hasOwnProperty.call(choices, id) && [0, 1, 2].includes(choices[id]))) throw Error("Invalid specialization choices");
+  if (ids.some((id) => choices[id] !== 0) && (a.l < 2 || a.skill < 24)) throw Error("Specialization before mastery");
+  return { schema: 1, choices: Object.fromEntries(ids.map((id) => [id, choices[id]])) };
+}
 function decode(raw, k) {
   if (typeof raw !== "string" || raw.length > 1e5) throw Error("Invalid save size");
   let a = JSON.parse(raw);
   if (!valid(a) || k != null && a.k !== k) throw Error("Unsupported or damaged save");
   let n = (x, max2 = 1e9) => Number.isSafeInteger(x) && x >= 0 && x <= max2;
-  if (a.v === 2 && ["skill", "rest", "vale", "intro", "jobs", "claimed", "charm"].some((t) => !(t in a))) throw Error("Incomplete save");
+  if (a.v >= 2 && ["skill", "rest", "vale", "intro", "jobs", "claimed", "charm"].some((t) => !(t in a))) throw Error("Incomplete save");
   if ("skill" in a && !n(a.skill) || "rest" in a && !n(a.rest, 6) || ["vale", "intro"].some((t) => t in a && typeof a[t] !== "boolean")) throw Error("Invalid progression");
   if ("trials" in a && !n(a.trials)) throw Error("Invalid trial count");
   a.trials ?? (a.trials = 0);
@@ -3347,13 +3361,18 @@ function decode(raw, k) {
   if (!Array.isArray(a.jobs) || a.jobs.length !== 4 || !a.jobs.every((x) => n(x)) || !n(a.claimed, 15) || !n(a.charm, 4) || a.charm && !(a.claimed & 1 << a.charm - 1)) throw Error("Invalid relics");
   extras(a, n);
   if ("bell" in a) a.bell = SunfallBell.read(a.bell, a);
+  let spec = readSpecializations(a);
   let b = {};
   for (let t of [...Object.keys(fresh(a.k)), "dawns", "light", "archive", "craft", "ash", "trail", "abyss", "moonwell", "style", "night", "floorLoot", "pack", "worn", "room", "runs", "fallen", "tree", "origin", "skill", "rest", "vale", "intro", "jobs", "claimed", "charm", "trials", "bell"]) if (t in a) b[t] = a[t];
+  if (a.v === 3) {
+    b.specializations = spec;
+    if (Object.keys(a).some((t) => !Object.prototype.hasOwnProperty.call(b, t))) throw Error("Unknown version 3 save field");
+  }
   if (b.v === 1 && !("vale" in b)) {
     b.vale = false;
     b.intro = true;
   }
-  b.v = 2;
+  b.v = b.v === 3 ? 3 : 2;
   b.skill ?? (b.skill = 0);
   b.rest ?? (b.rest = 0);
   b.vale ?? (b.vale = true);
@@ -3361,6 +3380,10 @@ function decode(raw, k) {
   return b;
 }
 function encode(a) {
+  if (a.v === 3) {
+    const { type, ...persistent } = a;
+    return JSON.stringify(decode(JSON.stringify(persistent)));
+  }
   return JSON.stringify(decode(JSON.stringify(a)));
 }
 function writeChecked(k, raw) {
@@ -3396,7 +3419,7 @@ function commit(a) {
   if (old !== seen[k]) throw Error("Another tab changed this hero. Export your current progress and reload.");
   if (old === raw) return;
   if (old !== null) {
-    decode(old, k);
+    if (decode(old, k).v === 3 && a.v !== 3) throw Error("Cannot downgrade a version 3 hero");
     writeChecked(previous(k), old);
   }
   writeChecked(active(k), raw);
@@ -3449,6 +3472,17 @@ function restore(raw, fromFile = false) {
     if (p && !save()) throw Error();
     let old = localStorage.getItem(active(k)), legacy = localStorage.getItem(key(k));
     if (old !== seen[k]) throw Error();
+    if (old !== null && a.v !== 3) {
+      let current;
+      try {
+        current = decode(old, k);
+      } catch {
+      }
+      if ((current == null ? void 0 : current.v) === 3) {
+        alert("This hero uses save version 3. Import a version 3 backup to preserve its format; use Save vault to download your current copy.");
+        return;
+      }
+    }
     if (old !== null || legacy !== null || slots[k]) {
       if (!confirm("Activate " + names[k] + " level " + a.l + "? Your previous save will remain in Save vault.")) return;
     }
@@ -3511,7 +3545,7 @@ function vault() {
     alert("Storage unavailable. Export your hero before leaving.");
     return;
   }
-  show('<h2>Save vault</h2><p>These copies stay in this browser. Download important saves before clearing site data or switching devices.</p><button onclick="file.click()">Import save</button><button onclick="p?menu():resume()">Back</button><hr>' + (records.map(({ a, caption }, i) => '<div class="record"><small>' + caption + "</small><p>" + (a ? names[a.k] + " \xB7 Lv " + a.l + " \xB7 " + a.kills + " slain \xB7 " + a.gold + " gold" : "Unreadable or newer format") + '</p><button onclick="exportRaw(records[' + i + `].raw,'backup')">Download</button>` + (a && caption !== "Current" ? '<button onclick="restore(records[' + i + '].raw)">Restore</button>' : "") + "</div>").join("") || "<p>No backups yet.</p>"));
+  show('<h2>Save vault</h2><p>These copies stay in this browser. Download important saves before clearing site data or switching devices.</p><button onclick="file.click()">Import save</button><button onclick="p?menu():resume()">Back</button><hr>' + (records.map(({ a, caption }, i) => '<div class="record"><small>' + caption + "</small><p>" + (a ? names[a.k] + " \xB7 Lv " + a.l + (a.v === 3 ? " \xB7 Save v3" : "") + " \xB7 " + a.kills + " slain \xB7 " + a.gold + " gold" : "Unreadable or newer format") + '</p><button onclick="exportRaw(records[' + i + `].raw,'backup')">Download</button>` + (a && caption !== "Current" ? '<button onclick="restore(records[' + i + '].raw)">Restore</button>' : "") + "</div>").join("") || "<p>No backups yet.</p>"));
 }
 const jobs = [
   [5, 3, "Briar wolves \xB7 West", "Wolfstep", "Move 16% faster and evade more often", "#79ebbc"],
@@ -5100,7 +5134,7 @@ function init() {
   chill = 0;
   lastRegion = "";
   extras(p, (x, max2 = 1e9) => Number.isSafeInteger(x) && x >= 0 && x <= max2);
-  p.v = 2;
+  p.v = p.v === 3 ? 3 : 2;
   p.trials ?? (p.trials = 0);
   p.jobs ?? (p.jobs = [0, 0, 0, 0]);
   p.claimed ?? (p.claimed = 0);
