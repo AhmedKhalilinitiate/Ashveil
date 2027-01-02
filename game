@@ -1230,7 +1230,7 @@ const specializationVariants={
  {name:'Reaping circle',mode:'circle',reach:120,limit:4,scale:1.15,detail:'360° slash · 120 radius · up to four foes · weaker hits',mastery:'Ordinary guard break retained · reduced reach and hit damage'}],
  'frost-staff':[
  {name:'Glacial focus',mode:'bloom',radius:60,limit:1,scale:1.7,detail:'Single target · stronger hit · no splash',mastery:'Chill retained · sacrifices area control'},
- {name:'Winter field',mode:'bloom',radius:155,limit:4,scale:.95,cost:34,detail:'155 radius · up to four foes · weaker hits · 34 mana',mastery:'Chill retained · wider area at higher mana cost'}]
+ {name:'Winter field',mode:'bloom',radius:155,limit:4,scale:1.10,cost:32,detail:'155 radius · up to four foes · weaker hits · 32 mana',mastery:'Chill retained · wider area at higher mana cost'}]
 }
 const specializationId=(k,i)=>specializationIds[k][i]
 const specializationChoice=(k,i)=>p?.k===k?(p.specializations?.choices[specializationId(k,i)]||0):0
