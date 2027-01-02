@@ -49,7 +49,7 @@ def route(b,k,classic):
   else:pg.keyboard.press('l')
   assert j('!!queued?.technique')
   cost=j('queued.technique.cost');cool=j('queued.technique.cool');assert j('techniqueReady')==10+cool
-  assert cost==(34 if k and choice==2 else 28 if k else 26)
+  assert cost==(32 if k and choice==2 else 28 if k else 26)
   assert cool==(8 if k else 7)
   j('for(let i=0;i<50&&queued;i++)step(.02);hudText();draw()')
   if k:assert j('fx.find(f=>f.techArt)?.radius')==({1:32,2:155,0:120}[choice])
@@ -57,6 +57,7 @@ def route(b,k,classic):
   rows.append(j('({hp:mobs.map(m=>m.hp),targets:fx.find(f=>f.techArt)?.targets.length??0,ready:techniqueReady,mana:p.mp})'))
   pg.screenshot(path=str(OUT/f'{classic}-{k}-{choice}.png'))
  assert rows[0]['targets']==1 and rows[1]['targets']>rows[2]['targets']>=2 and rows[0]['hp'][0]<rows[2]['hp'][0]<rows[1]['hp'][0],rows
+ assert [10000-r['hp'][0] for r in rows]==([100,65,80] if k else [134,77,111]),rows
  # Actual choose again then exact same-origin floor rollback.
  j('p.x=cx=p.y=cy=0;queued=null;swing=dash=0;specializationMenu()')
  pg.get_by_role('button',name=choice2,exact=False).click()
