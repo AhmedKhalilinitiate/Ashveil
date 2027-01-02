@@ -1,0 +1,36 @@
+name: Independent PR41 Stage B exact pages
+on:
+  push:
+    branches: ['qc/pr41-specialization-exact-1dbc6ff']
+permissions:
+  contents: read
+jobs:
+  qc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: |
+          mkdir -p /tmp/qc41-base /tmp/qc41-candidate
+          for p in index.html knight.html; do
+            git show a2504ede5634081b08536964adc3b7e33899b1a9:$p > /tmp/qc41-base/$p
+            git show 1dbc6ffe8f1be83e534c476bc81d47419907d2ce:$p > /tmp/qc41-candidate/$p
+          done
+          git hash-object /tmp/qc41-candidate/index.html /tmp/qc41-candidate/knight.html
+          test "$(git hash-object /tmp/qc41-candidate/index.html | cut -c1-8)" = 34392c38
+          test "$(git hash-object /tmp/qc41-candidate/knight.html | cut -c1-8)" = b910b529
+          python qc41-independent.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qc41-exact-evidence
+          path: /tmp/qc41
