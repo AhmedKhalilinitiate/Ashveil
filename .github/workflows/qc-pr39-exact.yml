@@ -1,0 +1,100 @@
+name: Independent C exact Vesper weapon opening
+on:
+  push:
+    branches: [qc/pr39-vesper-exact-89de442]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: |
+          mkdir -p /tmp/c39/base /tmp/c39/cand /tmp/c39/out
+          for f in index.html knight.html; do
+            git show ad0b5863af18d34350ea355f4bae54d808a560ad:$f > /tmp/c39/base/$f
+            git show 89de442e65501e7d93f77509490084939361a5b4:$f > /tmp/c39/cand/$f
+            git hash-object /tmp/c39/base/$f
+            git hash-object /tmp/c39/cand/$f
+          done
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          root=Path('/tmp/c39')
+          setup="""([k,i,night])=>{slots[k]=null;start(k);sound=false;frame(0);time=12;p.vale=true;p.l=12;p.kills=4;p.boss=2;p.skill=24;p.tree=48;p.style=i;p.night=night;p.hp=life();p.mp=100;p.x=cx=0;p.y=cy=1440;world();window.boss=mobs.find(x=>x.tidekeeper);if(!boss)throw Error('missing boss');mobs=[boss];Object.assign(boss,{x:0,y:1380,home:{x:0,y:1380},hp:2000,max:5000,wait:0,arrival:0});shots=[];fx=[];target=boss;heading=face=-Math.PI/2;shield=0;for(let ix=0;ix<camps.length+12;ix++)respawn[ix]=1000;
+          tideFight(boss,.02);if(!boss.cast?.breaker||boss.openUntil>time)throw Error('wave1');p.x=65;p.y=1505;tideFight(boss,1.17);if(!boss.cast?.second||boss.openUntil>time)throw Error('wave2');tideFight(boss,.85);if(Math.abs(boss.openUntil-time-1.65)>1e-8)throw Error('opening');p.x=cx=0;p.y=cy=1440;boss.wait=999;target=boss;paintActions();hudText();draw();}"""
+          def action(pg,mode,k):
+              if mode=='webgl': pg.keyboard.press(k)
+              elif k=='l': pg.locator('#weaponTechnique').tap()
+              else: pg.locator('#actions button').nth({'k':2,'j':3}[k]).tap()
+          def release(j): j('for(let n=0;n<45&&(queued||shots.length);n++)step(.02);hudText();draw()')
+          def case(browser,mode,k,i,scenario):
+              pg=browser.new_page(viewport={'width':390,'height':844} if mode=='classic' else {'width':960,'height':600},is_mobile=mode=='classic',has_touch=mode=='classic',reduced_motion='reduce' if mode=='classic' else 'no-preference')
+              errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+              pg.add_init_script('window.requestAnimationFrame=()=>0;Math.random=()=>.7;window.labels=[];const orig=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s,...a){labels.push(String(s));return orig.call(this,s,...a)}')
+              name='knight.html' if mode=='classic' else 'index.html';url='http://c39.invalid/'+name+('?classic=1' if mode=='classic' else '')
+              version=['base'];pg.route('http://c39.invalid/**',lambda r:r.fulfill(status=200,content_type='text/html',body=(root/version[0]/name).read_bytes()) if r.request.resource_type=='document' else r.abort())
+              out=[]
+              for ver in ['base','cand']:
+                  version[0]=ver;pg.goto(url);j=pg.evaluate;j(setup,[k,i,mode=='classic'])
+                  assert j('!!view3()')==(mode=='webgl')
+                  assert j("labels.some(s=>s==="+json.dumps('Next J or L hit +50%' if ver=='cand' else 'Next weapon hit +50%')+")")
+                  rect=pg.locator('#weaponTechnique').bounding_box()
+                  assert rect and rect['height']>=44 and rect['x']>=0 and rect['x']+rect['width']<=(390 if mode=='classic' else 960)+1
+                  if scenario=='open' and ver=='cand':pg.screenshot(path=str(root/'out'/f'{mode}-{k}-{i}.png'))
+                  before=j('boss.hp')
+                  if scenario=='late':j('boss.openUntil=time+.001')
+                  if scenario=='miss':j('boss.x=1300;boss.home.x=1300;target=null')
+                  if scenario=='sealed':j('boss.vael=true;boss.phase=0;boss.hp=3750;window.old=3750');before=3750
+                  if scenario=='duel':j('duel={};hudText()');j('castTechnique()')
+                  else:action(pg,mode,{'basic':'j','spell':'k'}.get(scenario,'l'))
+                  accepted=j('!!queued')
+                  if scenario!='duel':release(j)
+                  row=j('({hp:boss.hp,opening:boss.openUntil,mp:p.mp,ready:techniqueReady,riposte,anchor:!!Resonance.anchor(),ward:techWardUntil})');row['damage']=before-row['hp'];row['accepted']=accepted
+                  if scenario=='open':
+                      # use actual J as the next attack in the remaining window in each matched run.
+                      j('swing=0;cd[3]=0;target=boss;boss.wait=999;window.hpBefore= boss.hp')
+                      action(pg,mode,'j');release(j)
+                      row['second']=j('hpBefore-boss.hp');row['secondOpen']=j('boss.openUntil')
+                      j("p.bell={v:1,accepted:true,found:127,bound:true,tracking:false};if(!save())throw Error('save failed')")
+                      saved=j('encode(snapshot())')
+                      for version[0] in ['base','cand']:
+                          pg.goto(url);j(f"start({k});if(!save())throw Error('rollback failed')");assert j('encode(snapshot())')==saved
+                  out.append(row)
+              a,c=out
+              if scenario=='open':
+                  assert a['accepted'] and c['accepted'] and a['damage']>0
+                  assert c['damage']==int(a['damage']*1.5+.5) and a['opening']>0 and c['opening']==0,(a,c)
+                  assert a['second']>0 and c['second']>0 and a['secondOpen']==0 and c['secondOpen']==0,(a,c)
+                  for s in ['mp','ready','riposte','anchor','ward']:assert a[s]==c[s],(s,a,c)
+              else:assert a==c,(scenario,a,c)
+              assert not errs,errs
+              pg.close()
+              return dict(mode=mode,k=k,i=i,scenario=scenario,base=a,candidate=c)
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader'])
+              rows=[]
+              for mode in ['webgl','classic']:
+                  for k,i in [(0,0),(0,2),(1,0),(1,2)]:
+                      for scenario in ['open','basic','spell','late','miss','sealed','duel']:
+                          row=case(b,mode,k,i,scenario);rows.append(row);print('PASS',row,flush=True)
+              b.close()
+          (root/'out'/'results.json').write_text(json.dumps(rows,indent=2))
+          print('PASS independently',len(rows),'paired cases')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-vesper-exact-evidence
+          path: /tmp/c39/out/
