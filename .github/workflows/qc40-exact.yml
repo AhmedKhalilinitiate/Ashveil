@@ -24,6 +24,7 @@ jobs:
           IDS=[["longsword","twin-sabers","sword-shield","ember-pistol"],["frost-staff","twin-wands","glacial-lance"]]
           def raw(x):return json.dumps(x,separators=(",",":"))
           def check(b,mode,k):
+            print("START",mode,k,flush=True)
             c=b.new_context(viewport={"width":390,"height":844} if mode=="classic" else {"width":960,"height":640},has_touch=mode=="classic")
             c.add_init_script("window.requestAnimationFrame=()=>0;Math.random=()=>0.7")
             errors=[];dialogs=[]
@@ -55,7 +56,8 @@ jobs:
             ov=get(other);assert json.loads(ov)["k"]==1-k
             upload(z,v3);saved=get(key);assert json.loads(saved)==v3
             assert get(other)==ov,("other slot changed",mode,k,json.loads(ov),json.loads(get(other)))
-            assert a.evaluate("p.gold++;save()")==False
+            a.wait_for_function("([key,value])=>localStorage.getItem(key)===value",arg=[key,saved]);oldState=a.evaluate("(k)=>({seen:seen[k],actual:localStorage.getItem(active(k)),hero:p.k})",k);assert oldState["seen"]==v2 and oldState["actual"]==saved and oldState["hero"]==k,oldState
+            oldResult=a.evaluate("p.gold++;save()");assert oldResult is False,("old stale write",oldResult,oldState)
             assert get(key)==saved
             a.reload();assert a.evaluate("(k)=>blocked[k]",k)
             a.evaluate("(k)=>{if(p)heroSelect();openHero(k)}",k);assert a.evaluate("(k)=>blocked[k]&&(!p||p.k!==k)",k)
@@ -102,7 +104,7 @@ jobs:
             ev("p.tree=0;paths()");assert json.loads(get(key))["v"]==3;zero=get(key)
             z.reload();ev("(k)=>{if(p?.k!==k){if(p)heroSelect();start(k)};if(p?.k!==k)throw Error('wrong class')}",k);assert get(key)==zero
             assert not errors,errors
-            c.close()
+            print("PASS",mode,k,flush=True);c.close()
             return {"mode":mode,"class":k,"malformed":len(bads),"cas":True,"prior_and_current_quota":True,"raw_vault":True,"other_slot_exact":True}
           with sync_playwright() as p:
             b=p.chromium.launch(args=["--enable-unsafe-swiftshader"])
