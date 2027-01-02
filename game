@@ -1223,7 +1223,43 @@ const skillMastery=[
  [{guardBreak:true,mastery:'Break an ordinary Iron Guard shield before the cut'},{reach:150,mastery:'Wider control zone, 150 radius'},{wardHit:2.75,mastery:'Land a bash to extend protection to 2.75 seconds'},{limit:3,mastery:'Pierce up to three aligned enemies'}],
  [{radius:120,mastery:'Wider burst around the target, 120 radius'},{dualRefund:18,mastery:'Hit two foes to recover 18 mana instead of 12'},{width:43,mastery:'Wider piercing corridor'}]
 ]
-const techniqueFor=(k,i)=>rank()>=2?{...techniques[k][i],...skillMastery[k][i],mastered:true}:techniques[k][i]
+// Stage B pilot: choices are stable saved IDs, not additional actions or universal buffs.
+const specializationVariants={
+ 'longsword':[
+ {name:'Judgment thrust',mode:'line',reach:205,width:20,limit:1,scale:2,detail:'Narrow thrust · 205 reach · one target · stronger hit',mastery:'Ordinary guard break retained · fewer targets'},
+ {name:'Reaping circle',mode:'circle',reach:120,limit:4,scale:1.15,detail:'360° slash · 120 radius · up to four foes · weaker hits',mastery:'Ordinary guard break retained · reduced reach and hit damage'}],
+ 'frost-staff':[
+ {name:'Glacial focus',mode:'bloom',radius:60,limit:1,scale:1.7,detail:'Single target · stronger hit · no splash',mastery:'Chill retained · sacrifices area control'},
+ {name:'Winter field',mode:'bloom',radius:155,limit:4,scale:.95,cost:34,detail:'155 radius · up to four foes · weaker hits · 34 mana',mastery:'Chill retained · wider area at higher mana cost'}]
+}
+const specializationId=(k,i)=>specializationIds[k][i]
+const specializationChoice=(k,i)=>p?.k===k?(p.specializations?.choices[specializationId(k,i)]||0):0
+const techniqueFor=(k,i)=>{
+ const t=rank()>=2?{...techniques[k][i],...skillMastery[k][i],mastered:true}:techniques[k][i]
+ const variant=t.mastered&&specializationVariants[specializationId(k,i)]?.[specializationChoice(k,i)-1]
+ return variant?{...t,...variant}:t
+}
+function specializationMenu(){
+ if(!p||duel)return
+ const variants=specializationVariants[specializationId(p.k,p.style)],choice=specializationChoice(p.k,p.style)
+ if(!variants)return armory()
+ const allowed=here()&&p.l>=2&&rank()>=2&&!queued&&dash<=0&&swing<=.17
+ show('<small>Armory · '+stance()[0]+'</small><h2>Technique specialization</h2><p>Choose one technique path per weapon. Mastery II requires 24 marks. Change or reset at Sunfall sanctuary only; the shared cooldown is retained. Other styles keep their existing techniques.</p>'+[techniques[p.k][p.style],...variants].map((v,i)=>'<button style="min-height:48px" '+(!allowed||choice===i?'disabled':'')+' onclick="chooseSpecialization('+i+')">'+(choice===i?'✓ ':'')+(i===0?'Neutral · '+v.name:v.name)+'<br><small>'+(i===0?'Original Mastery II · '+skillMastery[p.k][p.style].mastery:v.detail)+'</small></button>').join('')+(!allowed?'<p>Unavailable until Mastery II and safe sanctuary rest.</p>':'')+'<button onclick="armory()">Back to Armory</button><button onclick="resume()">Resume</button>')
+}
+function chooseSpecialization(value){
+ if(!p||duel||!here()||p.l<2||rank()<2||queued||dash>0||swing>.17||runtimeFault||![0,1,2].includes(value))return
+ const k=p.k,id=specializationId(k,p.style)
+ if(!specializationVariants[id]||specializationChoice(k,p.style)===value)return
+ const candidate=copyHeroData(snapshot())
+ candidate.v=3
+ candidate.specializations??={schema:1,choices:Object.fromEntries(specializationIds[k].map(key=>[key,0]))}
+ candidate.specializations.choices[id]=value
+ try{
+  commit(candidate)
+  p.v=3;p.specializations=copyHeroData(candidate.specializations);slots[k]=copyHeroData(snapshot());failures[k]=false;warning.hidden=true
+  paintActions();specializationMenu();say('Technique path saved')
+ }catch(e){failures[k]=true;warning.hidden=false;say('Path not saved · export and reload if another tab changed this hero')}
+}
 const activeTechnique=()=>techniqueFor(p.k,p.style)
 function techniqueHUD(){
  const t=activeTechnique(),b=$('weaponTechnique'),wait=max(0,techniqueReady-time),locked=p.l<2
@@ -1297,7 +1333,7 @@ function crest(k,i){
 }
 function armory(){
  if(!p||duel)return
- show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity. At level 2, each style unlocks its own technique (L). All techniques share one cooldown. Mastery rank 2 (24 marks) evolves every weapon technique. The second Evasion path talent lets a damaging technique spend your perfect-evade Counter for 2s less cooldown instead of doubling your next basic strike. Paths are cumulative and resettable.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+(p.k&&i===2?'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.':desc)+'</i>'+'<i><b>'+techniques[p.k][i].name+'</b> · '+techniques[p.k][i].detail+' · '+techniques[p.k][i].cost+' mana / '+techniques[p.k][i].cool+'s</i><i><b>Mastery II '+(rank()>=2?'unlocked':'· 24 marks')+'</b> · '+skillMastery[p.k][i].mastery+'</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
+ show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity. At level 2, each style unlocks its own technique (L). All techniques share one cooldown. Mastery rank 2 (24 marks) evolves every weapon technique. The second Evasion path talent lets a damaging technique spend your perfect-evade Counter for 2s less cooldown instead of doubling your next basic strike. Paths are cumulative and resettable.</p>'+(specializationVariants[specializationId(p.k,p.style)]?'<button style="min-height:48px" onclick="specializationMenu()">Specialize '+stance()[0]+' · '+(specializationChoice(p.k,p.style)?activeTechnique().name:'Neutral')+'</button>':'')+'<div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+(p.k&&i===2?'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.':desc)+'</i>'+'<i><b>'+techniques[p.k][i].name+'</b> · '+techniques[p.k][i].detail+' · '+techniques[p.k][i].cost+' mana / '+techniques[p.k][i].cool+'s</i><i><b>Mastery II '+(rank()>=2?'unlocked':'· 24 marks')+'</b> · '+skillMastery[p.k][i].mastery+'</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
 }
 function stylePick(i){
  if(duel||!arsenals[p.k][i])return
