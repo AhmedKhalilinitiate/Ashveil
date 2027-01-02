@@ -5,9 +5,9 @@ from playwright.sync_api import sync_playwright
 BASE=Path(os.environ["STATUS_BASE"])
 OUT=Path('/tmp/combat-status-evidence');OUT.mkdir(exist_ok=True)
 SETUP="""([k,boss])=>{slots[k]=null;start(k);sound=false;frame(0);p.vale=true;p.l=12;p.skill=24;p.night=true;p.kills=1;p.hunt=1;p.bell={v:1,accepted:true,found:0,bound:false,tracking:true};time=10;p.hp=life();p.mp=100;shield=0;craftWardUntil=0;chill=0;wounds=0;bleedUntil=0;queued=null;swing=dash=0;target=null;mobs=[];for(let i=0;i<camps.length;i++)respawn[i]=1000;
-if(boss){p.x=cx=0;p.y=cy=1440;respawn=[];world();let v=mobs.find(m=>m.tidekeeper);if(!v)throw Error('Vesper fixture');mobs=[v];v.x=0;v.y=1340;v.hp=v.max*.49;v.wait=v.arrival=0;window.foe=v}
-else{p.x=cx=-110;p.y=cy=-97;spawn(-170,-97,5,0);window.foe=mobs.at(-1);foe.wait=99;foe.arrival=0}
-target=foe;injury(10,foe);chill=1.4;craftWardUntil=time+2.4;paintActions();hudText();draw()}"""
+if(boss){p.x=cx=0;p.y=cy=1440;respawn=[];world();let v=mobs.find(m=>m.tidekeeper);if(!v)throw Error('Vesper fixture');mobs=[v];v.x=0;v.y=1340;v.hp=v.max*.49;v.wait=v.arrival=0;window.statusFoe=v}
+else{p.x=cx=-110;p.y=cy=-97;spawn(-170,-97,5,0);window.statusFoe=mobs.at(-1);statusFoe.wait=99;statusFoe.arrival=0}
+target=statusFoe;injury(10,statusFoe);chill=1.4;craftWardUntil=time+2.4;paintActions();hudText();draw()}"""
 def run(b,mode,k,w,h,boss):
  ctx=b.new_context(viewport={'width':w,'height':h},has_touch=w<1000,reduced_motion='reduce')
  ctx.add_init_script("window.requestAnimationFrame=()=>0;Math.random=()=>.7")
