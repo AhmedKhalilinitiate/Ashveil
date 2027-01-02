@@ -1,0 +1,29 @@
+name: Vesper matched pressure
+on: push
+permissions:
+  contents: read
+jobs:
+  pressure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: |
+          mkdir -p /tmp/vesper-pressure-base
+          git show ad0b5863af18d34350ea355f4bae54d808a560ad:index.html > /tmp/vesper-pressure-base/index.html
+          git show ad0b5863af18d34350ea355f4bae54d808a560ad:knight.html > /tmp/vesper-pressure-base/knight.html
+          VESPER_BASE=/tmp/vesper-pressure-base python vesper_pressure.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pressure
+          path: /tmp/vesper-pressure-results.json
