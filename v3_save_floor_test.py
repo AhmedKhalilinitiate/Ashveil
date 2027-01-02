@@ -76,7 +76,7 @@ def case(browser,mode,k):
         upload(b);assert stored()==v3raw
     upload(v2);assert stored()==v3raw
     # Failed writes protect active save; previous autosave is a valid v3.
-    j("window.realSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="+json.dumps(key)+")throw new DOMException('full','QuotaExceededError');return realSet.call(this,k,v)}")
+    j("(key)=>{window.realSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('full','QuotaExceededError');return realSet.call(this,k,v)}}",key)
     j('p.gold++');assert j('save()') is False;assert stored()==v3raw
     j('Storage.prototype.setItem=realSet;p.gold--')
     j('p.gold++;if(!save())throw Error("save fail")')
