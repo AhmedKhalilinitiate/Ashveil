@@ -6550,7 +6550,7 @@ const specializationChoice=(k,i)=>p?.k===k?(p.specializations?.choices[specializ
 const techniqueFor=(k,i)=>{
  const t=rank()>=2?{...techniques[k][i],...skillMastery[k][i],mastered:true}:techniques[k][i]
  const variant=t.mastered&&specializationVariants[specializationId(k,i)]?.[specializationChoice(k,i)-1]
- return variant?{...t,...variant}:t
+ return variant?{...t,...variant,variant:true}:t
 }
 function specializationMenu(){
  if(!p||duel)return
@@ -6614,8 +6614,8 @@ function releaseTechnique(q){
  const t=q.technique,color=p.k?'#8be9ff':'#ffd592',targets=techniqueTargets(t,q.angle),reprise=learned(5)&&riposte>0&&!duel,hero=p
  let landed=false
  if(t.mode==='ward'){techWardUntil=time+(targets.length?(t.wardHit||2):2);if(!reduced)effect(p,70,'#c5eeff',.6,'Aegis · '+(targets.length?(t.wardHit||2):2)+'s')}
- else if(!reduced)effect(t.mode==='bloom'&&targets[0]?targets[0]:p,t.mode==='bloom'?96:t.mode==='line'?60:t.reach,color,.44,t.name)
- fx.push({techArt:true,x:p.x,y:p.y,mode:t.mode,angle:q.angle,reach:t.reach,radius:t.radius,mastered:t.mastered,targets:targets.map(m=>({x:m.x,y:m.y})),color,t:.4,max:.4})
+ else if(!reduced)effect(t.mode==='bloom'&&targets[0]?targets[0]:p,t.mode==='bloom'?(t.variant?(t.limit===1?32:t.radius):96):t.mode==='line'?60:t.reach,color,.44,t.name)
+ fx.push({techArt:true,x:p.x,y:p.y,mode:t.mode,angle:q.angle,reach:t.reach,radius:t.variant&&t.mode==='bloom'&&t.limit===1?32:t.radius,mastered:t.mastered,targets:targets.map(m=>({x:m.x,y:m.y})),color,t:.4,max:.4})
  for(const m of targets){
   if(t.guardBreak&&m.type===2&&m.guard>time&&!m.trial&&!m.divine){m.guard=0;if(!reduced)effect(m,35,'#ffd592',.4,'Guard opened')}
   effect(m,28,color,.36)
