@@ -1,0 +1,110 @@
+name: Independent PR40 save floor exact QA
+on:
+  push:
+    branches: ['qc/pr40-v3-5759678']
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 86f0246015a49815b13a61f9cebc0f79dbaab426
+          path: base
+      - run: |
+          test "$(git hash-object index.html)" = 8aa184b962454d0e67114b146d228ec351296aa5
+          test "$(git hash-object knight.html)" = 0e89875df18526f01b422498a1155c27eee0a81f
+          git hash-object index.html knight.html
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          cat > /tmp/qc40.py <<'PY'
+          from playwright.sync_api import sync_playwright
+          import json,copy,os,pathlib
+          base=pathlib.Path("base"); can=pathlib.Path(".")
+          IDS=[["longsword","twin-sabers","sword-shield","ember-pistol"],["frost-staff","twin-wands","glacial-lance"]]
+          def raw(x):return json.dumps(x,separators=(",",":"))
+          def check(b,mode,k):
+            c=b.new_context(viewport={"width":390,"height":844} if mode=="classic" else {"width":960,"height":640},has_touch=mode=="classic")
+            c.add_init_script("window.requestAnimationFrame=()=>0;Math.random=()=>0.7")
+            errors=[];dialogs=[]
+            name="knight.html" if mode=="classic" else "index.html"
+            url="http://qa.local/"+name+("?classic=1" if mode=="classic" else "")
+            def open(ver):
+              p=c.new_page();p.on("pageerror",lambda e:errors.append(str(e)))
+              def dial(d):dialogs.append(d.message);d.accept()
+              p.on("dialog",dial)
+              p.route("http://qa.local/**",lambda r:r.fulfill(status=200,content_type="text/html",body=((base if ver=="base" else can)/name).read_bytes()) if r.request.resource_type=="document" else r.abort())
+              p.goto(url);return p
+            a=open("base");z=open("candidate");ev=z.evaluate
+            key="ashveil.2."+str(k)
+            other="ashveil.2."+str(1-k)
+            get=lambda key:ev("(k)=>localStorage.getItem(k)",key)
+            v1=a.evaluate("(k)=>fresh(k)",k)
+            v1.update(l=12,skill=24,boss=1,vale=True,intro=True,bell=dict(v=1,accepted=True,found=127,bound=True,tracking=False),abyss=dict(v=1,cleared=3,claimed=True),pack=[[0,5,24,k]],floorLoot=[dict(x=12,y=15,zone=0,a=[0,3,4,0])],gold=999)
+            v2=a.evaluate("(a)=>encode(a)",v1)
+            assert ev("(a)=>encode(a)",v1)==v2
+            assert ev("(k)=>JSON.parse(encode(fresh(k))).v",k)==2
+            v3=json.loads(v2);v3.update(v=3,specializations=dict(schema=1,choices={s:i%2+1 for i,s in enumerate(IDS[k])}))
+            def upload(p,s):
+              p.set_input_files("#file",dict(name="hero.json",mimeType="application/json",buffer=(s if isinstance(s,str) else raw(s)).encode()));p.wait_for_function("!busy")
+            ov=ev("(k)=>encode(fresh(k))",1-k)
+            ev("([k,s])=>localStorage.setItem(k,s)",[other,ov])
+            z.reload()
+            upload(z,v2);assert get(key)==v2
+            a.reload();a.evaluate("(k)=>{if(!p)start(k)}",k)
+            upload(z,v3);saved=get(key);assert json.loads(saved)==v3
+            assert get(other)==ov
+            assert a.evaluate("p.gold++;save()")==False
+            assert get(key)==saved
+            a.reload();assert a.evaluate("(k)=>blocked[k]",k)
+            a.evaluate("(k)=>openHero(k)",k);assert a.evaluate("!p")
+            assert get(key)==saved
+            assert a.evaluate("records.some(r=>!r.a&&r.raw.includes('specializations'))")
+            # Actual browser download from pre-floor vault retains bytes.
+            with a.expect_download() as dl:a.evaluate("exportRaw(records.find(r=>!r.a&&r.raw.includes('specializations')).raw,'backup')")
+            assert dl.value.path().read_text()==saved
+            z.reload();ev("(k)=>{if(!p)start(k)}",k);assert get(key)==saved
+            with z.expect_download() as dl:ev("downloadSave()")
+            assert dl.value.path().read_text()==saved
+            # Same candidate tabs conflict, even when both know v3.
+            s=open("candidate");s.evaluate("(k)=>{if(!p)start(k)}",k)
+            ev("p.gold++;if(!save())throw Error('save failed')")
+            updated=get(key);assert json.loads(updated)["gold"]==v3["gold"]+1
+            assert s.evaluate("p.gold+=7;save()")==False
+            assert get(key)==updated
+            s.close()
+            # Actual upload cannot replace valid v3 with canonical v2 or malformed v3.
+            upload(z,v2);assert get(key)==updated
+            bads=[]
+            for field,value in [("v",4),("skill",23),("rest",None),("mystery",42)]:
+              q=copy.deepcopy(v3);q[field]=value;bads.append(q)
+            for val in [True,2.1,"2",3,-1,None]:
+              q=copy.deepcopy(v3);q["specializations"]["choices"][IDS[k][0]]=val;bads.append(q)
+            q=copy.deepcopy(v3);q["specializations"]["choices"]["other"]=1;bads.append(q)
+            q=copy.deepcopy(v3);q["specializations"]["schema"]=2;bads.append(q)
+            q=copy.deepcopy(v3);q["v"]=2;bads.append(q)
+            for q in bads:
+              upload(z,q);assert get(key)==updated
+            # Previous snapshot and quota failure at previous, then current write.
+            for which in [key+".previous",key]:
+              ev("(key)=>{window.orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('full','QuotaExceededError');return orig.call(this,k,v)}}",which)
+              assert ev("p.gold++;save()")==False
+              assert get(key)==updated
+              ev("Storage.prototype.setItem=orig;p.gold--")
+            ev("vault()");assert ev("(s)=>records.some(r=>r.a?.v===3&&r.raw===s)",saved)
+            ev("(s)=>restore(records.find(r=>r.raw===s).raw)",saved);assert get(key)==saved
+            assert get(other)==ov
+            q=copy.deepcopy(v3);q["specializations"]["choices"]={s:0 for s in IDS[k]}
+            upload(z,q);zero=get(key);assert json.loads(zero)["v"]==3
+            ev("p.tree=0;paths()");assert get(key)==zero
+            z.reload();ev("(k)=>{if(!p)start(k)}",k);assert get(key)==zero
+            assert not errors,errors
+            c.close()
+            return {"mode":mode,"class":k,"malformed":len(bads),"cas":True,"prior_and_current_quota":True,"raw_vault":True,"other_slot_exact":True}
+          with sync_playwright() as p:
+            b=p.chromium.launch(args=["--enable-unsafe-swiftshader"])
+            rows=[check(b,m,k) for m in ["webgl","classic"] for k in [0,1]];b.close()
+            print("PASS independent",json.dumps(rows))
+          
+          PY
+          python /tmp/qc40.py
