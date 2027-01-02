@@ -23,11 +23,11 @@ jobs:
           mkdir -p /tmp/qc41-base /tmp/qc41-candidate
           for p in index.html knight.html; do
             git show a2504ede5634081b08536964adc3b7e33899b1a9:$p > /tmp/qc41-base/$p
-            git show 1dbc6ffe8f1be83e534c476bc81d47419907d2ce:$p > /tmp/qc41-candidate/$p
+            git show da333c4d269bc469e6b636a5c68a851b562e9c4e:$p > /tmp/qc41-candidate/$p
           done
           git hash-object /tmp/qc41-candidate/index.html /tmp/qc41-candidate/knight.html
-          test "$(git hash-object /tmp/qc41-candidate/index.html | cut -c1-8)" = 34392c38
-          test "$(git hash-object /tmp/qc41-candidate/knight.html | cut -c1-8)" = b910b529
+          test "$(git hash-object /tmp/qc41-candidate/index.html | cut -c1-8)" = dd5e5a8e
+          test "$(git hash-object /tmp/qc41-candidate/knight.html | cut -c1-8)" = 596718e8
           python qc41-independent.py
       - uses: actions/upload-artifact@v4
         if: always()
