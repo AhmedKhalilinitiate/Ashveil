@@ -1,0 +1,59 @@
+name: Independent PR38 counter exact pages
+on:
+  push:
+    branches: [qc/pr38-counter-exact-409e7d9]
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir -p /tmp/riposte-base
+          git show f47bfd31dd4a36797ce34efc399349e869d90d67:index.html >/tmp/riposte-base/index.html
+          git show f47bfd31dd4a36797ce34efc399349e869d90d67:knight.html >/tmp/riposte-base/knight.html
+          pip install playwright
+          playwright install --with-deps chromium
+      - run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import subprocess
+          base=Path('/tmp/riposte-base'); cand=Path.cwd()
+          print(subprocess.check_output(['git','hash-object',str(cand/'index.html'),str(cand/'knight.html')]).decode())
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
+           for mode in ['webgl','classic']:
+            for k,style in [(0,0),(0,2),(1,0),(1,1)]:
+             page=b.new_page(viewport={'width':390,'height':844} if mode=='classic' else {'width':960,'height':600},has_touch=True,is_mobile=mode=='classic',reduced_motion='reduce')
+             errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
+             page.add_init_script('window.requestAnimationFrame=()=>0;Math.random=()=>.7')
+             name='knight.html' if mode=='classic' else 'index.html'; url='http://qc.invalid/'+name+('?classic=1' if mode=='classic' else '')
+             version=[cand]
+             page.route('http://qc.invalid/**',lambda r:r.fulfill(status=200,content_type='text/html',body=(version[0]/name).read_bytes()) if r.request.resource_type=='document' else r.abort())
+             page.goto(url); j=page.evaluate
+             j("""([k,i])=>{slots[k]=null;start(k);sound=false;frame(0);time=10;p.x=cx=-110;p.y=cy=-97;p.l=12;p.skill=24;p.tree=48;p.hp=life();p.mp=60;shield=0;heading=face=Math.PI;p.style=i;paintActions();mobs=[];shots=[];fx=[];queued=null;swing=dash=0;target=null;respawn=[];for(let ix=0;ix<camps.length;ix++)respawn[ix]=1000;spawn(-170,-97,5,1);let m=mobs.at(-1);m.hp=m.max=1000;m.wait=99;m.home={x:-170,y:-97};m.arrival=0;target=m;hudText();draw()}""",[k,style])
+             assert j('!!view3()')==(mode=='webgl')
+             btn=page.locator('#weaponTechnique')
+             if mode=='classic':page.locator('#actions button').nth(1).tap()
+             else:page.keyboard.press('Space')
+             j("dodgeTest(mobs[0],[{x:evade.x,y:evade.y,r:1}]);dash=0;swing=0;hudText()")
+             assert j('riposte===2.5')
+             assert 'Counter' in btn.locator('small').text_content()
+             bb=btn.bounding_box(); assert bb['height']>=44 and bb['width']>=44 and bb['x']+bb['width']<=page.viewport_size['width']+1
+             if mode=='classic':btn.tap()
+             else:page.keyboard.press('l')
+             q=j('({ready:techniqueReady,hp:mobs[0].hp,riposte})')
+             assert q['riposte']==2.5 and j('!!queued?.technique')
+             j('for(let i=0;i<40&&queued;i++)step(.02);hudText();draw()')
+             q2=j('({ready:techniqueReady,hp:mobs[0].hp,riposte})')
+             assert abs(q['ready']-q2['ready']-2)<.001 and q2['hp']<q['hp'] and q2['riposte']==0,(mode,k,style,q,q2)
+             j("p.boss=1;p.kills=4;p.bell={v:1,accepted:true,found:127,bound:true,tracking:false};if(!save())throw Error('save')")
+             saved=j('encode(snapshot())')
+             for version[0] in [base,cand]:
+              page.goto(url);j(f"start({k});if(!save())throw Error('rollback save')");assert j('encode(snapshot())')==saved
+             assert not errs,errs
+             print('PASS',mode,k,style,q,q2,flush=True);page.close()
+           b.close()
+          PY
