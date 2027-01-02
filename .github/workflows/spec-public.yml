@@ -1,0 +1,30 @@
+name: Stage B public release verification
+on:
+  push:
+    branches: [research/p2-specialization-public-20270102]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [spec-public-four, spec-public]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: ASHVEIL_RELEASE=67b8898d ASHVEIL_INDEX=aa64214ae126f8374cbe062358e9524d2e65fe0d ASHVEIL_CLASSIC=0c03baf4dbde694d5425b21860cb4a8317216e56 python research/${{ matrix.script }}.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-${{ matrix.script }}
+          path: live-playtest/
