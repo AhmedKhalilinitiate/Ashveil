@@ -20,12 +20,21 @@ def case(b,mode,k,night):
    page.get_by_role('button',name='Specialize '+('Frost staff' if k else 'Longsword'),exact=False).click()
    assert page.get_by_role('heading',name='Technique specialization').is_visible()
    if choice:
+    if choice==1:
+     old=j('encode(snapshot())')
+     j("()=>{window.oldSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===active(p.k))throw Error('quota fixture');return oldSet.call(this,k,v)}}")
+     page.get_by_role('button',name='Glacial focus' if k else 'Judgment thrust',exact=False).click()
+     assert j('p.v')==2 and j('encode(snapshot())')==old and j('localStorage.getItem(active(p.k))')==old
+     j('Storage.prototype.setItem=oldSet')
+     j('p.x=200;chooseSpecialization(1);p.x=0')
+     assert j('p.v')==2
     page.get_by_role('button',name=['','Glacial focus' if k else 'Judgment thrust','Winter field' if k else 'Reaping circle'][choice],exact=False).click()
     assert j('p.v')==3 and j('specializationChoice(p.k,p.style)')==choice
     assert j('JSON.parse(localStorage.getItem(active(p.k))).specializations.choices[specializationId(p.k,p.style)]')==choice
    else: assert j('p.v')==2
    page.screenshot(path=str(OUT/f'{mode}-{k}-{night}-{choice}.png'))
-  j('resume();p.x=cx=-110;p.y=cy=-97;time=10;p.mp=100;shield=0;fx=[];mobs=[];shots=[];queued=null;swing=dash=0;techniqueReady=0;target=null;for(const [x,y,id] of [[-170,-97,1],[-182,-62,2],[-55,-97,3],[-170,-190,4]]){spawn(x,y,5,id);const m=mobs.at(-1);m.hp=m.max=10000;m.wait=99;m.home={x,y};m.arrival=0}target=mobs[0];paintActions();hudText()')
+  j('resume();p.x=cx=-110;p.y=cy=-97;time=10;p.mp=100;shield=0;fx=[];mobs=[];shots=[];queued=null;swing=dash=0;techniqueReady=0;target=null;for(const [x,y,id] of [[-170,-97,1],[-182,-62,2],[-55,-97,3],[-170,-190,4]]){spawn(x,y,5,id);const m=mobs.at(-1);m.hp=m.max=10000;m.wait=99;m.home={x,y};m.arrival=0}target=mobs[0];if(p.k){let m=mobs[3],a=mobs[0],point;for(let n=0;n<72&&!point;n++){let r=138,ang=n*Math.PI/36,q={x:a.x+r*Math.cos(ang),y:a.y+r*Math.sin(ang)};if(dist(q)<325&&!obstruction(p,q)&&!obstruction(a,q)&&barriers().every(([x,y])=>Math.hypot(q.x-x,q.y-y)>45)&&mobs.slice(0,3).every(e=>dist(q,e)>45))point=q}if(!point)throw Error(\'fixture blocked\');m.x=point.x;m.y=point.y;m.home=point};paintActions();hudText()')
+  if k and choice==2:assert j('techniqueTargets(activeTechnique(),Math.atan2(target.y-p.y,target.x-p.x)).length')==4
   if mode=='classic':page.locator('#weaponTechnique').tap()
   else:page.keyboard.press('l')
   assert j('!!queued?.technique')
