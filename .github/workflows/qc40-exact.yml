@@ -27,7 +27,7 @@ jobs:
             c=b.new_context(viewport={"width":390,"height":844} if mode=="classic" else {"width":960,"height":640},has_touch=mode=="classic")
             c.add_init_script("window.requestAnimationFrame=()=>0;Math.random=()=>0.7")
             errors=[];dialogs=[]
-            name="knight.html" if mode=="classic" else "index.html"
+            name="knight.html" if mode=="classic" and k==0 else "index.html"
             url="http://qa.local/"+name+("?classic=1" if mode=="classic" else "")
             def open(ver):
               p=c.new_page();p.on("pageerror",lambda e:errors.append(str(e)))
