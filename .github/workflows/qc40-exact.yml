@@ -69,9 +69,11 @@ jobs:
             assert dl.value.path().read_text()==saved
             # Same candidate tabs conflict, even when both know v3.
             s=open("candidate");s.evaluate("(k)=>{if(p?.k!==k){if(p)heroSelect();start(k)};if(p?.k!==k)throw Error('wrong class')}",k)
+            assert s.evaluate("(k)=>seen[k]",k)==saved
             ev("p.gold++;if(!save())throw Error('save failed')")
             updated=get(key);assert json.loads(updated)["gold"]==v3["gold"]+1
-            assert s.evaluate("p.gold+=7;save()")==False
+            s.wait_for_function("([key,value])=>localStorage.getItem(key)===value",arg=[key,updated]);stale=s.evaluate("(k)=>({seen:seen[k],actual:localStorage.getItem(active(k)),hero:p.k})",k);assert stale["seen"]==saved and stale["actual"]==updated and stale["hero"]==k,stale
+            result=s.evaluate("p.gold+=7;save()");assert result is False,("stale CAS result",result,stale,s.evaluate("(k)=>localStorage.getItem(active(k))",k))
             assert get(key)==updated
             s.close()
             # Actual upload cannot replace valid v3 with canonical v2 or malformed v3.
