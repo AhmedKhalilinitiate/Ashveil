@@ -46,8 +46,13 @@ with sync_playwright() as pw:
   a.reload();a.wait_for_function('p?.v===3&&p.bell?.bound&&live',timeout=30000)
   assert a.evaluate('activeTechnique().name')==area
   # Reposition via ordinary file import only. Real key/tap and strike release against a nearby actual foe.
-  fight=dict(saved,x=-110,y=-97,hp=100,mp=100)
+  fight=dict(saved,x=-58,y=-97,hp=100,mp=100) # Wolf camps spawn only when their initial distance exceeds 117.
   a.set_input_files('#file',dict(name='disposable-combat.json',mimeType='application/json',buffer=json.dumps(fight).encode()))
+  a.wait_for_function('p?.v===3&&live&&mobs.some(m=>m.id===0&&m.hp>0&&!(m.arrival>0))',timeout=30000)
+  print('Spawn confirmed',mode,k,a.evaluate('({pos:[p.x,p.y],wolf:mobs.find(m=>m.id===0),reach:activeTechnique().reach})'),flush=True)
+  if mode=='desktop':a.keyboard.down('a');a.wait_for_timeout(120);a.keyboard.up('a')
+  else:
+   xy=a.evaluate('place(p.x-20,p.y,0)');a.touchscreen.tap(*xy);a.wait_for_timeout(120)
   a.wait_for_function('p?.v===3&&live&&mobs.some(m=>m.hp>0&&!(m.arrival>0)&&dist(m)<activeTechnique().reach&&!obstruction(p,m))',timeout=30000)
   before=a.evaluate('p.mp')
   if mode=='desktop':a.keyboard.press('l')
