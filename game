@@ -917,8 +917,8 @@ function sellAt(i){
 INVENTORY_VIEW
 
 const disciplines=[
- [['Keen edge','+20% basic attack damage'],['Execution','+50% against foes below 35% life'],['Firebrand','Inferno deals 35% more damage'],['Wildfire','Inferno also hits a wider area'],['Iron stride','Roll recharges 25% faster'],['Second wind','Roll restores 8 life']],
- [['Crystal lance','+20% shard damage'],['Shatter','+50% against slowed foes'],['Deep freeze','+35% Nova damage'],['Winter reach','Nova gains 55 radius'],['Slipstream','Blink recharges 25% faster'],['Mana tide','Blink restores 18 mana']]]
+ [['Keen edge','+20% basic attack damage'],['Execution','+50% against foes below 35% life'],['Firebrand','Inferno deals 35% more damage'],['Wildfire','Inferno also hits a wider area'],['Iron stride','Roll recharges 25% faster'],['Second wind','Roll restores 8 life · Spend a perfect-evade Counter on a damaging weapon technique to cut its cooldown by 2s']],
+ [['Crystal lance','+20% shard damage'],['Shatter','+50% against slowed foes'],['Deep freeze','+35% Nova damage'],['Winter reach','Nova gains 55 radius'],['Slipstream','Blink recharges 25% faster'],['Mana tide','Blink restores 18 mana · Spend a perfect-evade Counter on a damaging weapon technique to cut its cooldown by 2s']]]
 const learned=i=>!!(p.tree&(1<<i))
 const unspent=()=>min(6,floor(p.l/2))-p.tree.toString(2).split('1').length+1
 function learn(i){if(unspent()>0&&(!(i%2)||learned(i-1)))p.tree|=1<<i;paths()}
@@ -1207,14 +1207,14 @@ const activeTechnique=()=>techniqueFor(p.k,p.style)
 function techniqueHUD(){
  const t=activeTechnique(),b=$('weaponTechnique'),wait=max(0,techniqueReady-time),locked=p.l<2
  const ward=max(0,techWardUntil-time),secs=v=>(Math.ceil(v*10)/10).toFixed(1)
- const short=p.mp<t.cost
- b.hidden=!!duel;const label=t.name+(t.mastered?' II':''),status=locked?'Unlock at Lv 2':ward>0?'Ward '+secs(ward)+'s · CD '+secs(wait)+'s':wait>0?'CD '+secs(wait)+'s · L':short?'Need '+t.cost+' mana · L':t.cost+' mana · L'
+ const short=p.mp<t.cost,reprise=learned(5)&&riposte>0&&!duel
+ b.hidden=!!duel;const label=t.name+(t.mastered?' II':''),status=locked?'Unlock at Lv 2':ward>0?'Ward '+secs(ward)+'s · CD '+secs(wait)+'s':wait>0?'CD '+secs(wait)+'s · L':short?'Need '+t.cost+' mana · L':reprise?'Counter · −2s CD':t.cost+' mana · L'
  if(b.querySelector('b').textContent!==label)b.querySelector('b').textContent=label
  if(b.querySelector('small').textContent!==status)b.querySelector('small').textContent=status
  b.classList.toggle('locked',locked);b.classList.toggle('cooling',wait>0);b.classList.toggle('mana-short',!locked&&wait<=0&&short);b.classList.toggle('ward-active',!locked&&ward>0)
- const aria=label+'; '+status+(ward>0?'; Aegis reduces incoming injury by 25%':'')+'; '+t.detail+(t.mastered?'; Mastery: '+t.mastery:'')
+ const aria=label+'; '+status+(ward>0?'; Aegis reduces incoming injury by 25%':'')+'; '+t.detail+(t.mastered?'; Mastery: '+t.mastery:'')+(reprise?'; Damaging hit spends your Counter for 2 seconds less cooldown':'')
  if(b.getAttribute('aria-label')!==aria)b.setAttribute('aria-label',aria)
- const tip=t.detail+(t.mastered?' · Mastery: '+t.mastery:'')
+ const tip=t.detail+(t.mastered?' · Mastery: '+t.mastery:'')+(learned(5)?' · Counter technique: damaging hit within the perfect-evade window spends your doubled basic strike for −2s cooldown.':'')
  if(b.title!==tip)b.title=tip
 }
 function techniqueTargets(t,angle){
@@ -1241,18 +1241,21 @@ function castTechnique(){
  queued={technique:t,angle};techniqueHUD()
 }
 function releaseTechnique(q){
- const t=q.technique,color=p.k?'#8be9ff':'#ffd592',targets=techniqueTargets(t,q.angle)
+ const t=q.technique,color=p.k?'#8be9ff':'#ffd592',targets=techniqueTargets(t,q.angle),reprise=learned(5)&&riposte>0&&!duel,hero=p
+ let landed=false
  if(t.mode==='ward'){techWardUntil=time+(targets.length?(t.wardHit||2):2);if(!reduced)effect(p,70,'#c5eeff',.6,'Aegis · '+(targets.length?(t.wardHit||2):2)+'s')}
  else if(!reduced)effect(t.mode==='bloom'&&targets[0]?targets[0]:p,t.mode==='bloom'?96:t.mode==='line'?60:t.reach,color,.44,t.name)
  fx.push({techArt:true,x:p.x,y:p.y,mode:t.mode,angle:q.angle,reach:t.reach,radius:t.radius,mastered:t.mastered,targets:targets.map(m=>({x:m.x,y:m.y})),color,t:.4,max:.4})
  for(const m of targets){
   if(t.guardBreak&&m.type===2&&m.guard>time&&!m.trial&&!m.divine){m.guard=0;if(!reduced)effect(m,35,'#ffd592',.4,'Guard opened')}
   effect(m,28,color,.36)
-  hit(m,power()*t.scale,false,CombatArt.profileKey(p.k,p.style))
+  const hpBefore=m.hp;hit(m,power()*t.scale,false,CombatArt.profileKey(p.k,p.style));if(m.hp<hpBefore)landed=true
   if(p.k&&t.mode==='bloom'&&m.hp>0)m.slow=max(m.slow,3)
  }
  if(t.mode==='split'&&targets.length)p.mp=min(100,p.mp+(targets.length>=2?(t.dualRefund||12):12))
- soundFx(p.k?1100:620,p.k?330:92,.32,.22);say(t.name+(targets.length?' · '+targets.length+' hit':''))
+ const credited=reprise&&landed&&p===hero&&riposte>0&&!duel&&techniqueReady>time
+ if(credited){riposte=0;techniqueReady=max(time,techniqueReady-2);if(!reduced)effect(p,66,'#99ffdf',.32)}
+ soundFx(p.k?1100:620,p.k?330:92,.32,.22);say(t.name+(targets.length?' · '+targets.length+' hit':'')+(credited?' · Counter: CD −2s':''))
 }
 function levelCelebration(before){
  const box=$('levelCelebration')
@@ -1273,7 +1276,7 @@ function crest(k,i){
 }
 function armory(){
  if(!p||duel)return
- show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity. At level 2, each style unlocks its own technique (L). All techniques share one cooldown. Mastery rank 2 (24 marks) evolves every weapon technique.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+(p.k&&i===2?'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.':desc)+'</i>'+'<i><b>'+techniques[p.k][i].name+'</b> · '+techniques[p.k][i].detail+' · '+techniques[p.k][i].cost+' mana / '+techniques[p.k][i].cool+'s</i><i><b>Mastery II '+(rank()>=2?'unlocked':'· 24 marks')+'</b> · '+skillMastery[p.k][i].mastery+'</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
+ show('<small>'+names[p.k]+' · Weapon styles</small><h2>Armory</h2><p>Switch freely. Your weapon keeps its upgrades, bonuses and rarity. At level 2, each style unlocks its own technique (L). All techniques share one cooldown. Mastery rank 2 (24 marks) evolves every weapon technique. The second Evasion path talent lets a damaging technique spend your perfect-evade Counter for 2s less cooldown instead of doubling your next basic strike. Paths are cumulative and resettable.</p><div class="rack">'+arsenals[p.k].map(([name,key,reach,rate,scale,desc],i)=>'<button class="'+(p.style===i?'chosen':'')+'" onclick="stylePick('+i+')">'+crest(p.k,i)+'<span><strong>'+name+'</strong><small>'+M.round(power()*scale)+' base damage · '+(reach>200?'Ranged':'Melee')+'</small><i>'+(p.k&&i===2?'Pierce up to three foes. In the Vale, stand still during an attack warning and Blink toward the blue diamond. Steer to override.':desc)+'</i>'+'<i><b>'+techniques[p.k][i].name+'</b> · '+techniques[p.k][i].detail+' · '+techniques[p.k][i].cost+' mana / '+techniques[p.k][i].cool+'s</i><i><b>Mastery II '+(rank()>=2?'unlocked':'· 24 marks')+'</b> · '+skillMastery[p.k][i].mastery+'</i>'+(p.craft?.forged&(1<<i)?'<i>Bound relic · '+CraftRules.RELICS[p.k][i][0]+' · '+CraftRules.RELICS[p.k][i][1]+'</i>':'')+'</span><b>'+(p.style===i?'◆':'›')+'</b></button>').join('')+'</div><button onclick="menu()">Hero</button><button onclick="resume()">Resume</button>')
 }
 function stylePick(i){
  if(duel||!arsenals[p.k][i])return
@@ -2460,7 +2463,7 @@ function firstHunt(){
  }
  let wolf=mobs.find(m=>m.id===0&&m.hp>0);
  if(!wolf)return {title:'Follow the old road',hint:'Leave the sanctuary toward the west.',point:{x:-185,y:-97}};
- if(riposte>0)return {title:'Counter now',hint:'Your next strike deals double damage.',point:wolf};
+ if(riposte>0)return {title:'Counter now',hint:learned(5)?'Double your next basic strike, or land a weapon technique for 2s less cooldown.':'Your next strike deals double damage.',point:wolf};
  if(wolf.cast){
   const key=touch?skills[p.k][1]:'Space'
   let hint=dist(wolf.cast)>=wolf.cast.r?'Stay outside the ring.':cd[1]>0?'Move out of the ring.':wolf.cast.t<=.21?key+' now for a counter!':'Use '+key+' when the teeth close.'
