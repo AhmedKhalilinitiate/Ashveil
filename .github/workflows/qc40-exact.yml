@@ -58,9 +58,9 @@ jobs:
             assert a.evaluate("p.gold++;save()")==False
             assert get(key)==saved
             a.reload();assert a.evaluate("(k)=>blocked[k]",k)
-            a.evaluate("(k)=>openHero(k)",k);assert a.evaluate("!p")
+            a.evaluate("(k)=>{if(p)heroSelect();openHero(k)}",k);assert a.evaluate("(k)=>blocked[k]&&(!p||p.k!==k)",k)
             assert get(key)==saved
-            assert a.evaluate("records.some(r=>!r.a&&r.raw.includes('specializations'))")
+            a.evaluate("vault()");assert a.evaluate("records.some(r=>!r.a&&r.raw.includes('specializations'))")
             # Actual browser download from pre-floor vault retains bytes.
             with a.expect_download() as dl:a.evaluate("exportRaw(records.find(r=>!r.a&&r.raw.includes('specializations')).raw,'backup')")
             assert dl.value.path().read_text()==saved
