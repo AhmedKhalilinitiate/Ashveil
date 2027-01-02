@@ -51,9 +51,10 @@ jobs:
             ev("([k,s])=>localStorage.setItem(k,s)",[other,ov])
             z.reload()
             upload(z,v2);assert get(key)==v2
-            a.reload();a.evaluate("(k)=>{if(!p)start(k)}",k)
+            a.reload();a.evaluate("(k)=>{if(p?.k!==k){if(p)heroSelect();start(k)};if(!p||p.k!==k)throw Error('wrong class')}",k)
+            ov=get(other);assert json.loads(ov)["k"]==1-k
             upload(z,v3);saved=get(key);assert json.loads(saved)==v3
-            assert get(other)==ov
+            assert get(other)==ov,("other slot changed",mode,k,json.loads(ov),json.loads(get(other)))
             assert a.evaluate("p.gold++;save()")==False
             assert get(key)==saved
             a.reload();assert a.evaluate("(k)=>blocked[k]",k)
@@ -63,11 +64,11 @@ jobs:
             # Actual browser download from pre-floor vault retains bytes.
             with a.expect_download() as dl:a.evaluate("exportRaw(records.find(r=>!r.a&&r.raw.includes('specializations')).raw,'backup')")
             assert dl.value.path().read_text()==saved
-            z.reload();ev("(k)=>{if(!p)start(k)}",k);assert get(key)==saved
+            z.reload();ev("(k)=>{if(p?.k!==k){if(p)heroSelect();start(k)};if(p?.k!==k)throw Error('wrong class')}",k);assert get(key)==saved
             with z.expect_download() as dl:ev("downloadSave()")
             assert dl.value.path().read_text()==saved
             # Same candidate tabs conflict, even when both know v3.
-            s=open("candidate");s.evaluate("(k)=>{if(!p)start(k)}",k)
+            s=open("candidate");s.evaluate("(k)=>{if(p?.k!==k){if(p)heroSelect();start(k)};if(p?.k!==k)throw Error('wrong class')}",k)
             ev("p.gold++;if(!save())throw Error('save failed')")
             updated=get(key);assert json.loads(updated)["gold"]==v3["gold"]+1
             assert s.evaluate("p.gold+=7;save()")==False
@@ -97,7 +98,7 @@ jobs:
             q=copy.deepcopy(v3);q["specializations"]["choices"]={s:0 for s in IDS[k]}
             upload(z,q);zero=get(key);assert json.loads(zero)["v"]==3
             ev("p.tree=0;paths()");assert json.loads(get(key))["v"]==3;zero=get(key)
-            z.reload();ev("(k)=>{if(!p)start(k)}",k);assert get(key)==zero
+            z.reload();ev("(k)=>{if(p?.k!==k){if(p)heroSelect();start(k)};if(p?.k!==k)throw Error('wrong class')}",k);assert get(key)==zero
             assert not errors,errors
             c.close()
             return {"mode":mode,"class":k,"malformed":len(bads),"cas":True,"prior_and_current_quota":True,"raw_vault":True,"other_slot_exact":True}
