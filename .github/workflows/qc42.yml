@@ -1,0 +1,35 @@
+name: Independent S01 exact HUD acceptance
+on:
+  push:
+    branches: [qc/pr42-status-exact-64622d3]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: |
+          mkdir -p /tmp/qc42/{base,candidate,floor,out}
+          for p in index.html knight.html; do
+            git show 67b8898d18a12cf97d91cd3cbfc792c8dbce6ee2:$p > /tmp/qc42/base/$p
+            git show 64622d319c5f474566b2aba5ae1c630cf06a4327:$p > /tmp/qc42/candidate/$p
+            git show a2504ede5634081b08536964adc3b7e33899b1a9:$p > /tmp/qc42/floor/$p
+            git hash-object /tmp/qc42/candidate/$p
+          done
+          python qc42.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qc42-independent
+          path: /tmp/qc42/out/
