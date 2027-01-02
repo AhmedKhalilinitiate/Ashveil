@@ -1,0 +1,33 @@
+name: P2 combat status readability
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - name: Browser
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: |
+          mkdir -p /tmp/status-base
+          git show 67b8898d18a12cf97d91cd3cbfc792c8dbce6ee2:index.html > /tmp/status-base/index.html
+          git show 67b8898d18a12cf97d91cd3cbfc792c8dbce6ee2:knight.html > /tmp/status-base/knight.html
+          STATUS_BASE=/tmp/status-base python combat_status_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combat-status-evidence
+          path: /tmp/combat-status-evidence/
