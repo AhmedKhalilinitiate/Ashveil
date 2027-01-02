@@ -1,0 +1,27 @@
+name: Counter technique matched pressure study
+on:
+  push:
+    branches: [research/p2-counter-balance-20270102]
+permissions:
+  contents: read
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: |
+          git show f47bfd31dd4a36797ce34efc399349e869d90d67:index.html >/tmp/counter-base.html
+          COUNTER_BASE=/tmp/counter-base.html python research/p2-counter-balance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: counter-balance
+          path: /tmp/counter-technique-sustained.json
