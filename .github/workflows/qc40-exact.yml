@@ -40,7 +40,7 @@ jobs:
             other="ashveil.2."+str(1-k)
             get=lambda key:ev("(k)=>localStorage.getItem(k)",key)
             v1=a.evaluate("(k)=>fresh(k)",k)
-            v1.update(l=12,skill=24,boss=1,vale=True,intro=True,bell=dict(v=1,accepted=True,found=127,bound=True,tracking=False),abyss=dict(v=1,cleared=3,claimed=True),pack=[[0,5,24,k]],floorLoot=[dict(x=12,y=15,zone=0,a=[0,3,4,0])],gold=999)
+            v1.update(l=12,skill=24,boss=1,hunt=1,vale=True,intro=True,bell=dict(v=1,accepted=True,found=127,bound=True,tracking=False),abyss=dict(v=1,cleared=3,claimed=True),pack=[[0,5,24,k]],floorLoot=[dict(x=12,y=15,zone=0,a=[0,3,4,0])],gold=999)
             v2=a.evaluate("(a)=>encode(a)",v1)
             assert ev("(a)=>encode(a)",v1)==v2
             assert ev("(k)=>JSON.parse(encode(fresh(k))).v",k)==2
@@ -87,7 +87,7 @@ jobs:
               upload(z,q);assert get(key)==updated
             # Previous snapshot and quota failure at previous, then current write.
             for which in [key+".previous",key]:
-              ev("(key)=>{window.orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('full','QuotaExceededError');return orig.call(this,k,v)}}",which)
+              ev("(key)=>{window.orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('full','QuotaExceededError');return orig.call(this,k,v)};return true}",which)
               assert ev("p.gold++;save()")==False
               assert get(key)==updated
               ev("Storage.prototype.setItem=orig;p.gold--")
