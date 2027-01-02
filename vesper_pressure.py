@@ -3,7 +3,7 @@ import os,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 BASE=Path(os.environ['VESPER_BASE'])
-CODE="""([k,i,night,seed,react])=>{ sound=false;slots[k]=null;start(k);frame(0);let state=seed;Math.random=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296);p.vale=true;p.boss=2;p.kills=4;p.l=8;p.skill=24;p.tree=48;p.style=i;p.night=night;p.hp=life();p.mp=100;p.flask=3;p.x=cx=0;p.y=cy=1440;world();let v=mobs.find(m=>m.tidekeeper);if(!v)throw Error('Vesper missing');mobs=[v];v.x=0;v.y=1380;v.home={x:0,y:1380};v.hp=v.max=Math.round(v.max*4);v.arrival=0;v.wait=.2;shield=0;shots=[];fx=[];target=v;for(let ix=0;ix<camps.length+12;ix++)respawn[ix]=9999;
+CODE="""([k,i,night,seed,react])=>{ sound=false;slots[k]=null;start(k);frame(0);window.rngState=seed;p.vale=true;p.boss=2;p.kills=4;p.l=8;p.skill=24;p.tree=48;p.style=i;p.night=night;p.hp=life();p.mp=100;p.flask=3;p.x=cx=0;p.y=cy=1440;world();let v=mobs.find(m=>m.tidekeeper);if(!v)throw Error('Vesper missing');mobs=[v];v.x=0;v.y=1380;v.home={x:0,y:1380};v.hp=v.max=Math.round(v.max*4);v.arrival=0;v.wait=.2;shield=0;shots=[];fx=[];target=v;for(let ix=0;ix<camps.length+12;ix++)respawn[ix]=9999;
  let startHP=p.hp,damageTaken=0,lastHp=p.hp,opened=0,spentL=0,casts=0,lastReady=techniqueReady,elapsed=0,lastOpen=0,oldHp=v.hp;
  for(let n=0;n<3000&&v.hp>0&&mobs.includes(v);n++){elapsed=n*.02;
   if(react&&v.cast&&v.cast.t<=.18&&v.cast.t>0){let a=v.cast;if(a.breaker){p.x=a.x+62;p.y=a.y+62;}else if(a.inner){p.x=a.x;p.y=a.y;}else {p.x=a.x+70;p.y=a.y+70;}}
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
        pair=[]
        for folder in [BASE,Path.cwd()]:
         page=b.new_page(viewport={'width':960,'height':600} if mode=='webgl' else {'width':390,'height':844},has_touch=True)
-        errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.add_init_script('window.requestAnimationFrame=()=>0')
+        errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.add_init_script(f'window.requestAnimationFrame=()=>0;window.rngState={seed};Math.random=()=>((window.rngState=(Math.imul(1664525,window.rngState)+1013904223)>>>0)/4294967296)')
         page.goto((folder/name).resolve().as_uri()+('?classic=1' if mode=='classic' else ''));pair.append(page.evaluate(CODE,[k,i,night,seed,react]));assert not errs,errs;page.close()
        rows.append(dict(mode=mode,k=k,style=i,night=night,seed=seed,react=react,base=pair[0],candidate=pair[1]))
     print('PASS',mode,k,i,flush=True)
