@@ -44,6 +44,7 @@ def route(b,k,classic):
    assert j('specializationChoice(p.k,0)')==choice and j('p.v')==3 and j('techniqueReady')==oldcd
   j(COMBAT)
   label=pg.locator('#weaponTechnique').get_attribute('aria-label')
+  assert (choice1 if choice==1 else choice2 if choice==2 else ('Frost bloom' if k else 'Sundering arc')).lower() in label.lower(),label
   if classic:pg.locator('#weaponTechnique').tap()
   else:pg.keyboard.press('l')
   assert j('!!queued?.technique')
@@ -51,6 +52,7 @@ def route(b,k,classic):
   assert cost==(34 if k and choice==2 else 28 if k else 26)
   assert cool==(8 if k else 7)
   j('for(let i=0;i<50&&queued;i++)step(.02);hudText();draw()')
+  if k:assert j('fx.find(f=>f.techArt)?.radius')==({1:32,2:155,0:120}[choice])
   assert j('riposte')==0 and abs(j('techniqueReady')-(10+cool-2))<1e-6
   rows.append(j('({hp:mobs.map(m=>m.hp),targets:fx.find(f=>f.techArt)?.targets.length??0,ready:techniqueReady,mana:p.mp})'))
   pg.screenshot(path=str(OUT/f'{classic}-{k}-{choice}.png'))
