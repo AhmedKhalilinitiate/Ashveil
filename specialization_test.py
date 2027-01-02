@@ -25,7 +25,7 @@ def case(b,mode,k,night):
      j("()=>{window.oldSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===active(p.k))throw Error('quota fixture');return oldSet.call(this,k,v)}}")
      page.get_by_role('button',name='Glacial focus' if k else 'Judgment thrust',exact=False).click()
      assert j('p.v')==2 and j('encode(snapshot())')==old and j('localStorage.getItem(active(p.k))')==old
-     j('Storage.prototype.setItem=oldSet')
+     j('()=>{Storage.prototype.setItem=oldSet}')
      j('p.x=200;chooseSpecialization(1);p.x=0')
      assert j('p.v')==2
     page.get_by_role('button',name=['','Glacial focus' if k else 'Judgment thrust','Winter field' if k else 'Reaping circle'][choice],exact=False).click()
