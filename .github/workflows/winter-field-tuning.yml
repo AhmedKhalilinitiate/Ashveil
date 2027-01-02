@@ -1,0 +1,31 @@
+name: Isolated specialization pressure
+on: [push]
+permissions:
+  contents: read
+jobs:
+  rotation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - run: |
+          mkdir -p /tmp/spec-base
+          git show a2504ede5634081b08536964adc3b7e33899b1a9:index.html > /tmp/spec-base/index.html
+          git show a2504ede5634081b08536964adc3b7e33899b1a9:knight.html > /tmp/spec-base/knight.html
+          SPEC_BASE=/tmp/spec-base python specialization_pressure.py
+          SPEC_BASE=/tmp/spec-base python specialization_pack.py
+          SPEC_BASE=/tmp/spec-base python specialization_spaced.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spec-pressure
+          path: /tmp/spec-*-results.json
